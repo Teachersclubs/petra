@@ -268,7 +268,8 @@
     return out;
   }
 
-  async function signatureBlock(S, type) {
+  async function signatureBlock(S, type) { S._ctx = type; try { return await signatureBlock0(S, type); } finally { delete S._ctx; } }
+  async function signatureBlock0(S, type) {
     const w = mm(App.SG.W), d = S[type], who = App.signers(d), fin = type === 'assign' && !!d.showFinance;
     if (!who.length && !fin) return mkPara([], {});
     const O = { valign: docx.VerticalAlign.TOP, nomargin: true };
@@ -586,13 +587,10 @@
     out.push(mkPara([mkRun(App.certTitle(d) || ' ', { font: fnt(d.titleFont), size: d.titleSize, b: true, color: hx(d.titleColor) })], { align: 'center', after: mm(Math.max(0, 3 + (+d.textY || 0) - (+d.titleY || 0))), indent: ind(+d.titleX || 0) }));
     const tf = fnt(d.textFont), ts = d.textSize, tc = hx(d.textColor), ta = d.textAlign;
     const nm = variant || d.name;
-    if (d.leadOn) {
-      out.push(mkPara([
-        mkRun(App.certLead(S) + (d.honorific ? ' ' + d.honorific : '') + ' ', { font: tf, size: ts, b: d.textBold, color: tc }),
-        mkRun(nm || ' ', { font: tf, size: ts * 1.12, b: true, color: tc })
-      ], { align: ta, line: 400, after: mm(1), indent: ind(+d.textX || 0) }));
-    }
-    if (d.text.trim()) out.push(mkPara(d.text.trim().split('\n').map((x, i) => mkRun(x, { font: tf, size: ts, b: d.textBold, color: tc, br: i > 0 })), { align: ta, line: 400, after: mm(6), indent: ind(+d.textX || 0) }));
+    if (d.leadOn) out.push(mkPara([mkRun(App.certLead(S), { font: tf, size: ts, b: d.textBold, color: tc })], { align: ta, line: 400, after: mm(1), indent: ind(+d.textX || 0) }));
+    const nY = +d.nameY || 0, mY = +d.mainY || 0;
+    out.push(mkPara([mkRun(((d.honorific ? d.honorific + ' ' : '') + (nm || '')) || ' ', { font: fnt(d.nameFont), size: d.nameSize, b: d.nameBold, color: hx(d.nameColor) })], { align: 'center', line: 400, before: mm(Math.max(0, nY)), after: mm(Math.max(0, 1 - nY)), indent: ind((+d.textX || 0) + (+d.nameX || 0)) }));
+    out.push(mkPara((d.text.trim() || ' ').split('\n').map((x, i) => mkRun(x, { font: fnt(d.mainFont), size: d.mainSize, b: d.mainBold, color: hx(d.mainColor), br: i > 0 })), { align: ta, line: 400, before: mm(Math.max(0, mY)), after: mm(6), indent: ind((+d.textX || 0) + (+d.mainX || 0)) }));
     out.push(await signatureBlock(S, 'cert'));
     if (S.cert.dateOn) { const dp = certDatePara(S, +S.cert.dateX || 0, { font: S.cert.dateFont || S.font, size: +S.cert.dateSize || 11, bold: S.cert.dateBold, color: S.cert.dateColor }); if (dp) out.push(dp); }
     return {

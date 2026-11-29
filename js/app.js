@@ -134,7 +134,7 @@
 
   function bindNudge() {
     const lim0 = { 'thanks.toY': [-30, 80], 'thanks.toX': [-40, 40], 'cert.logoX': [-120, 120], 'cert.logoY': [-10, 120] };
-    ['club', 'title', 'text'].forEach(k => { lim0['cert.' + k + 'X'] = [-120, 120]; lim0['cert.' + k + 'Y'] = [-60, 120]; });
+    ['club', 'title', 'text', 'name', 'main'].forEach(k => { lim0['cert.' + k + 'X'] = [-120, 120]; lim0['cert.' + k + 'Y'] = [-60, 120]; });
     const lim = new Proxy(lim0, { get: (t, p) => t[p] || (/^cert\.q_.*_[xy]$/.test(p) || /^cert\.date[XY]$/.test(p) ? [-150, 150] : /\.subY$/.test(p) ? [-30, 80] : [-60, 60]) });
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-nudge]');
@@ -148,7 +148,7 @@
       const ct = e.target.closest('[data-cert-tpl]');
       if (ct) { applyCertTpl(ct.dataset.certTpl); return; }
       const rc = e.target.closest('[data-cert-reset]');
-      if (rc) { const k = rc.dataset.certReset || 'logo'; S.cert[k + 'X'] = k === 'date' ? -76 : 0; S.cert[k + 'Y'] = 0; refreshControls(); changed(); return; }
+      if (rc) { const k = rc.dataset.certReset || 'logo';  S.cert[k + 'X'] = k === 'date' ? -76 : 0; S.cert[k + 'Y'] = 0; refreshControls(); changed(); return; }
       const rt = e.target.closest('[data-t2-reset]');
       if (rt) { S.cert['q_' + rt.dataset.t2Reset + '_x'] = 0; S.cert['q_' + rt.dataset.t2Reset + '_y'] = 0; refreshControls(); changed(); return; }
       const rs2 = e.target.closest('[data-sub-reset]');
@@ -157,7 +157,7 @@
   }
   function applyCertTpl(id) {
     const t = App.CERT_TPLS.find(x => x.id === id); if (!t) return;
-    S.cert.tpl = id; S.cert.clubColor = t.c.club; S.cert.titleColor = t.c.title; S.cert.textColor = t.c.text;
+    S.cert.tpl = id; S.cert.clubColor = t.c.club; S.cert.titleColor = t.c.title; S.cert.textColor = t.c.text; S.cert.nameColor = t.c.text; S.cert.mainColor = t.c.text;
     refreshControls(); changed();
   }
 
@@ -965,7 +965,7 @@
         '<label class="check"><input type="checkbox" data-doc-bind="' + k + 'on"> <span>إظهار</span></label>' + f + t2Pos(e.id) + '</div></details>';
     }).join('');
     return '<fieldset class="group"><legend>المكرَّم</legend>' +
-      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.q_honor"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالب</option><option>الطالبة</option></select></label>' +
+      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.q_honor"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالب</option><option>الطالبة</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option></select></label>' +
       '<label class="field"><span>الاسم</span><input type="text" data-doc-bind="cert.name" placeholder="اسم المكرَّم"></label></div>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.q_suffix"> <span>إضافة «المحترم/المحترمة،» بعد الاسم</span></label>' +
       '<div class="row2"><label class="field"><span>التاريخ (الموافق)</span><input type="date" data-doc-bind="cert.date"></label>' +
@@ -995,13 +995,19 @@
       '<fieldset class="group"><legend>٤) النص</legend>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.leadOn"> <span>إظهار الجملة التمهيدية «يتقدّم نادي … بالشكر والتقدير إلى»</span></label>' +
       '<label class="field"><span>تعديل الجملة التمهيدية <small>(اتركه فارغًا للجملة التلقائية)</small></span><input type="text" data-doc-bind="cert.leadText" placeholder="يتقدّم نادي معلمي ... بالشكر والتقدير إلى"></label>' +
-      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.honorific"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالبة</option><option>الطالب</option></select></label>' +
+      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.honorific"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالبة</option><option>الطالب</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option></select></label>' +
       '<label class="field"><span>الاسم</span><input type="text" data-doc-bind="cert.name" placeholder="اسم المكرَّم"></label></div>' +
-      '<label class="field"><span>النص المراد كتابته</span><textarea rows="4" data-doc-bind="cert.text"></textarea></label>' +
-      certStyle('text') +
+      '<details class="t2-el" open><summary>الجملة التمهيدية (الخط والمكان)</summary><div>' + certStyle('text') +
       '<div class="row2"><label class="field"><span>المحاذاة</span><select data-doc-bind="cert.textAlign"><option value="center">وسط</option><option value="right">يمين</option><option value="left">يسار</option><option value="justify">ضبط</option></select></label>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.textBold"> <span>خط عريض</span></label></div>' +
-      certPos('text', 'مكان النص') +
+      certPos('text', 'مكان الجملة التمهيدية والاسم والنص (معًا)') + '</div></details>' +
+      '<details class="t2-el" open><summary>اسم المكرَّم — سطر مستقل (الخط والمكان)</summary><div>' + certStyle('name') +
+      '<label class="check"><input type="checkbox" data-doc-bind="cert.nameBold"> <span>خط عريض (سماكة الخط)</span></label>' +
+      certPos('name', 'مكان اسم المكرَّم') + '</div></details>' +
+      '<label class="field"><span>النص أسفل الاسم</span><textarea rows="4" data-doc-bind="cert.text"></textarea></label>' +
+      '<details class="t2-el" open><summary>النص أسفل الاسم (الخط والمكان)</summary><div>' + certStyle('main') +
+      '<label class="check"><input type="checkbox" data-doc-bind="cert.mainBold"> <span>خط عريض (سماكة الخط)</span></label>' +
+      certPos('main', 'مكان النص أسفل الاسم') + '</div></details>' +
       '</fieldset>' +
       '<fieldset class="group"><legend>٥) التاريخ (ميلادي وهجري تلقائي)</legend>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.dateOn"> <span>إظهار التاريخ أسفل توقيع مدير النادي</span></label>' +
@@ -1016,6 +1022,8 @@
       '<fieldset class="group"><legend>التوقيع</legend>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.showHead"> <span>إظهار رئيس الهيئة الإدارية (واسمه)</span></label>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.showManager"> <span>إظهار مدير النادي (واسمه)</span></label>' +
+      '<label class="check"><input type="checkbox" data-doc-bind="cert.stampOver"> <span>وضع ختم مدير النادي فوق اسمه</span></label>' +
+      '<div class="row2"><label class="field"><span>إزاحة الختم أفقيًا (مم)</span><input type="number" min="-40" max="40" step="0.5" data-doc-bind="cert.stampOverX"></label><label class="field"><span>إزاحة الختم رأسيًا (مم)</span><input type="number" min="-40" max="40" step="0.5" data-doc-bind="cert.stampOverY"></label></div>' +
       '<p class="hint">أسماء الرئيس والمدير وتواقيعهم وأختامهم تُعدَّل من تبويب «الإعدادات».</p></fieldset>');
     $$('.doc-form[data-form="cert"] select[data-fonts2]').forEach(sel => {
       sel.innerHTML = '<option value="">خط القالب</option>' + App.FONTS.map(f => '<option value="' + f[0] + '">' + f[1] + '</option>').join('');

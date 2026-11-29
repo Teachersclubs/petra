@@ -686,3 +686,5 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .lv-t,.lv-t *,.sheet.bare .lv-t *{font-family:Arial,Tahoma,sans-serif!important}
 .sheet.bare,.sheet.bare *{font-family:Arial,Tahoma,sans-serif!important}
 @media (min-width:900px){.doc-tabs{gap:2px;padding:0 2px}.doc-tabs .doc-tab{padding:8px 6px 7px;font-size:13px;gap:4px}.doc-tabs .doc-tab.active{padding-bottom:9px}.doc-tab .tab-ico{width:14px;height:14px}}
+
+.ct-name{line-height:1.7;text-align:center;position:relative}.ct-main{position:relative}

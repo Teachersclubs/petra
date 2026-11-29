@@ -163,6 +163,9 @@
       clubX: 0, clubY: 0, clubSize: 26, clubFont: '', clubColor: '#1f2233',
       titleX: 0, titleY: 0, titleSize: 46, titleFont: '', titleColor: '#9a7425',
       textX: 0, textY: 0, textSize: 18, textFont: '', textColor: '#1f2233', textBold: false, textAlign: 'center',
+      nameX: 0, nameY: 0, nameSize: 20, nameFont: '', nameColor: '#1f2233', nameBold: true,
+      mainX: 0, mainY: 0, mainSize: 18, mainFont: '', mainColor: '#1f2233', mainBold: false,
+      stampOver: false, stampOverX: 0, stampOverY: 0,
       showHead: true, showManager: true,
       dateOn: true, date: todayISO(), dateManual: false, hijri: '', hijriManual: false,
       dateX: -76, dateY: 0, dateSize: 11, dateFont: '', dateColor: '#3a3a3a', dateBold: false
@@ -356,8 +359,11 @@
     d.members.rows = (Array.isArray(d.members.rows) ? d.members.rows : []).filter(r => r && typeof r === 'object').map(r => { const o = mbRow(); Object.keys(o).forEach(f => { if (typeof r[f] === 'string') o[f] = r[f]; }); return o; });
     // القالب الذهبي: التوقيعات من إعدادات الموقع بدل أسماء الملف، والختم الافتراضي محذوف (مرة واحدة)
     if (!(raw && raw.cert && raw.cert.q_ver)) { d.cert.q_ver = 2; }
+    { const rc = (raw && raw.cert) || {}, c = d.cert;
+      if (rc.nameSize == null) { c.nameSize = Math.round((+rc.textSize || 18) * 1.12); c.nameColor = rc.textColor || c.nameColor; c.nameFont = rc.textFont || ''; }
+      if (rc.mainSize == null) { c.mainSize = +rc.textSize || 18; c.mainColor = rc.textColor || c.mainColor; c.mainFont = rc.textFont || ''; c.mainBold = !!rc.textBold; } }
     if (d.cert.text === CERT_TEXT_OLD) d.cert.text = certDefaults().text;
-    ['clubFont', 'titleFont', 'textFont'].forEach(k => { if (d.cert[k] && !known(d.cert[k])) d.cert[k] = ''; });
+    ['clubFont', 'titleFont', 'textFont', 'nameFont', 'mainFont'].forEach(k => { if (d.cert[k] && !known(d.cert[k])) d.cert[k] = ''; });
     if (d.members.amount === 'دينارا واحدا') d.members.amount = 'دينار واحد';
     if (d.delegation.kindName === 'كرة القدم للمربع الذهبي لدورة ميلاد القائد 23') d.delegation.kindName = 'المربع الذهبي لبطولة كرة القدم';
     if (!d.cert.hijri && !d.cert.hijriManual) d.cert.hijri = formatHijri(d.cert.date);
