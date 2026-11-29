@@ -688,15 +688,3 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 @media (min-width:900px){.doc-tabs{gap:2px;padding:0 2px}.doc-tabs .doc-tab{padding:8px 6px 7px;font-size:13px;gap:4px}.doc-tabs .doc-tab.active{padding-bottom:9px}.doc-tab .tab-ico{width:14px;height:14px}}
 
 .ct-name{line-height:1.7;text-align:center;position:relative}.ct-main{position:relative}
-
-/* الكتاب الرسمي للوزارة */
-.doc-tab[data-doc="moe"]{--tc:#0369a1}:root[data-theme="dark"] .doc-tab[data-doc="moe"]{--tc:#38bdf8}
-.moe{position:relative;width:210mm;height:297mm;color:#000;font-size:12pt;direction:rtl;overflow:hidden}
-.moe-head{position:absolute;left:50%;top:5mm;width:57.6mm;height:34.4mm;transform:translateX(-50%);object-fit:contain}
-.moe-f{position:absolute;right:5mm;line-height:6mm;font-size:12pt}.moe-f.b{font-weight:700}.moe-f:nth-of-type(1){top:50mm}.moe-f:nth-of-type(2){top:56.5mm}.moe-f:nth-of-type(3){top:63mm}
-.moe-flow{position:absolute;left:15.9mm;right:17.5mm;top:74mm;bottom:38mm;overflow:hidden}
-.moe-body{white-space:normal}
-.moe-copies{margin-top:3mm;font-weight:700;font-size:12pt;line-height:6mm}
-.moe-foot{position:absolute;left:15.9mm;right:17.5mm;bottom:6mm;text-align:center;font-size:12pt;line-height:1.25}
-.moe-foot i{display:block;border-top:1.3pt solid #000;margin-bottom:1.2mm}.moe-foot i.s{margin-left:22%;margin-right:22%}
-@media (min-width:900px){.doc-tabs .doc-tab{padding:8px 4px 7px;font-size:12.5px;gap:3px}.doc-tabs .doc-tab.active{padding-bottom:9px}.doc-tab .tab-ico{width:13px;height:13px}}

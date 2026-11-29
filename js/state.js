@@ -107,10 +107,6 @@
       date: todayISO(), dateManual: false
     };
   }
-  function moeDefaults() {
-    return { number: '', date: todayISO(), dateManual: false, hijri: '', hijriManual: false, body: '', bodySize: 14, lineHeight: 1.5, bodyAlign: 'right', bodyBold: false,
-      copiesOn: true, copies: ['', '', ''], showHead: true, showFoot: true };
-  }
   function delegationDefaults() {
     return {
       subX: 0, subY: 0, number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
@@ -258,7 +254,6 @@
         showClaimDate: true, claimDate: '', claimDateText: '', showHead: false, showManager: false
       },
       leave: leaveDefaults(),
-      moe: moeDefaults(),
       delegation: delegationDefaults(),
       members: membersDefaults(),
       cert: certDefaults(),
@@ -374,7 +369,6 @@
     if (!d.cert.hijri && !d.cert.hijriManual) d.cert.hijri = formatHijri(d.cert.date);
     if (!d.members.hijri && !d.members.hijriManual) d.members.hijri = formatHijri(d.members.date);
     if (d.leave && d.leave.section === 'قسم أندية المعلمين والعاملين') d.leave.section = 'أندية المعلمين والعاملين';
-    if (d.moe && !d.moe.hijri && !d.moe.hijriManual) d.moe.hijri = formatHijri(d.moe.date);
     if (!d.delegation.hijri && !d.delegation.hijriManual) d.delegation.hijri = formatHijri(d.delegation.date);
     if (!d.circular.hijri && !d.circular.hijriManual) d.circular.hijri = formatHijri(d.circular.date);
     return d;
@@ -438,7 +432,7 @@
   }
 
   g.App = Object.assign(g.App || {}, {
-    leaveDefaults, moeDefaults, KEY, FONTS, T2_SPEC, T2_TXT_DEF, defaults, build, loadAsync, save, flush, wipe, getPath, setPath, migrate,
+    leaveDefaults, KEY, FONTS, T2_SPEC, T2_TXT_DEF, defaults, build, loadAsync, save, flush, wipe, getPath, setPath, migrate,
     isPersisted: () => App_persisted,
     todayISO, certDateText, formatGregorian, formatHijri, DG_ROLES, DG_STD, dgAdmin, dgPlayer, mbRow, parseMembers, ASSIGN_TOKEN, ASSIGN_BODY, CLAIM_BODY
   });

@@ -87,7 +87,7 @@
   }
 
   async function buildPdf(S, type) {
-    if (type === 'leave' || type === 'moe') return buildLeavePdf(S, type);
+    if (type === 'leave') return buildLeavePdf(S, type);
     if (type === 'cert') return buildCertPdf(S, type);
     const pdf = new g.jspdf.jsPDF({ orientation: 'p', unit: 'px', format: [PAGE_W, PAGE_H], compress: true, hotfixes: ['px_scaling'] });
     let first = true;

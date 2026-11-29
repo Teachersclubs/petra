@@ -119,7 +119,7 @@
     if (path === 'leave.date') S.leave.dateManual = true;
     if (path === 'leave.days') S.leave.daysManual = true;
     if (/^leave\.(start|end|startTime|endTime)$/.test(path)) { const l = S.leave; if (!l.daysManual) l.days = App.leave.calcDays(l.start, l.end, l.startTime, l.endTime); }
-    const m = /^(letter|internal|thanks|circular|assign|claim|delegation|members|cert|moe)\.(date|hijri|showHijri)$/.exec(path);
+    const m = /^(letter|internal|thanks|circular|assign|claim|delegation|members|cert)\.(date|hijri|showHijri)$/.exec(path);
     if (m) {
       const d = S[m[1]];
       if (m[2] === 'date') { d.dateManual = true; if (!d.hijriManual) d.hijri = App.formatHijri(v); }
@@ -571,29 +571,6 @@
     const f = document.createElement('div');
     f.className = 'doc-form'; f.dataset.form = type; f.hidden = true; f.innerHTML = html;
     $('#sec-doc').insertBefore(f, $('#peopleBox'));
-  }
-  function buildMoeForm() {
-    addForm('moe',
-      '<h2 class="panel-title">الكتاب الرسمي لوزارة التعليم وتنمية الموارد البشرية</h2>' +
-      '<p class="hint">ورقة الوزارة الرسمية كما في الأصل: الشعار في الأعلى، الرقم والتاريخ والموافق، نص الكتاب، النسخ، وتذييل العنوان.</p>' +
-      '<fieldset class="group"><legend>الرقم والتاريخ</legend>' +
-      '<label class="field"><span>الرقم</span><input type="text" data-doc-bind="moe.number" placeholder="رقم الكتاب"></label>' +
-      '<div class="row2"><label class="field"><span>التاريخ (الموافق) <small id="moeDateNote"></small></span><input type="date" data-doc-bind="moe.date"></label>' +
-      '<label class="field"><span>الهجري <small>(فارغ = تلقائي)</small></span><input type="text" data-doc-bind="moe.hijri"></label></div>' +
-      '<div class="ed-btnrow"><button type="button" class="btn sm" id="moeToday">اليوم (تلقائي)</button></div></fieldset>' +
-      '<fieldset class="group"><legend>نص الكتاب</legend>' +
-      '<label class="field"><span>اكتب نص الكتاب (كل سطر جديد = فقرة)</span><textarea rows="9" data-doc-bind="moe.body" placeholder="اكتب هنا نص الكتاب…"></textarea></label>' +
-      '<div class="row2"><label class="field"><span>حجم الخط (نقطة)</span><input type="number" min="9" max="24" step="0.5" data-doc-bind="moe.bodySize"></label>' +
-      '<label class="field"><span>تباعد الأسطر</span><input type="number" min="1" max="2.5" step="0.1" data-doc-bind="moe.lineHeight"></label></div>' +
-      '<div class="row2"><label class="field"><span>المحاذاة</span><select data-doc-bind="moe.bodyAlign"><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option><option value="justify">ضبط</option></select></label>' +
-      '<label class="check"><input type="checkbox" data-doc-bind="moe.bodyBold"> <span>خط عريض</span></label></div></fieldset>' +
-      '<fieldset class="group"><legend>النسخ</legend><label class="check"><input type="checkbox" data-doc-bind="moe.copiesOn"> <span>إظهار سطور «نسخة/»</span></label>' +
-      [0, 1, 2].map(i => '<label class="field"><span>نسخة ' + (i + 1) + '</span><input type="text" data-doc-bind="moe.copies.' + i + '" placeholder="الجهة المنسوب لها"></label>').join('') + '</fieldset>' +
-      '<fieldset class="group"><legend>الورقة</legend><label class="check"><input type="checkbox" data-doc-bind="moe.showHead"> <span>إظهار شعار وترويسة الوزارة</span></label>' +
-      '<label class="check"><input type="checkbox" data-doc-bind="moe.showFoot"> <span>إظهار التذييل (المملكة الأردنية الهاشمية والعنوان)</span></label></fieldset>');
-    const form = $('.doc-form[data-form="moe"]'), note = () => { const b = $('#moeDateNote'); if (b) b.textContent = S.moe.dateManual ? '(يدوي)' : '(تلقائي — يتبع اليوم)'; };
-    form.addEventListener('click', e => { if (e.target.closest('#moeToday')) { const l = S.moe; l.dateManual = false; l.date = App.todayISO(); l.hijriManual = false; l.hijri = App.formatHijri(l.date); refreshControls(); note(); changed(); } });
-    form.addEventListener('input', note); form.addEventListener('change', note); note();
   }
   function buildLeaveForm() {
     addForm('leave',
@@ -1244,7 +1221,7 @@
   function setDoc(type) {
     S.activeDoc = type;
     App.attach.renderList();
-    App.editor.show(type === 'edit'); document.body.classList.toggle('mode-leave', type === 'leave' || type === 'moe');
+    App.editor.show(type === 'edit'); document.body.classList.toggle('mode-leave', type === 'leave');
     $$('.doc-tab').forEach(b => { const on = b.dataset.doc === type; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
     $$('.doc-form').forEach(f => { f.hidden = f.dataset.form !== type; });
     changed();
@@ -1360,7 +1337,7 @@
   }
   function init() {
     const bl = document.getElementById('brandLogo'); if (bl && window.DEFAULT_CLUB_LOGO) bl.src = window.DEFAULT_CLUB_LOGO;
-    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildMoeForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); buildSubjectPos(); setupAssign(); setupAutoDate();
+    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); buildSubjectPos(); setupAssign(); setupAutoDate();
     bindAll(); setupRte(); setupLogos(); setupPeople(); setupFonts(); setupPositions(); setupDrag(); syncPos(); fillAR(); setupActions(); setupZoom(); setupTheme(); applyTheme();
     App.attach.init(() => S.activeDoc, changed); App.editor.init(); App.initSend(() => S); App.drive.init(() => S);
     $$('.doc-tab').forEach(b => b.addEventListener('click', () => setDoc(b.dataset.doc)));
