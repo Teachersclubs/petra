@@ -125,7 +125,9 @@
     const fit = (h, ar) => { let w = h * ar; if (w > SG.MAXW) { h = h * SG.MAXW / w; w = SG.MAXW; } return { w, h }; };
     const items = [];
     if (p.showSign && p.signImg) { const f = fit(o.signSize, p.signAR || 2.2); items.push({ k: 'sign', w: f.w, h: f.h }); }
-    if (p.showStamp && p.stampImg) { const f = fit(o.stampSize, p.stampAR || 1); items.push({ k: 'stamp', w: f.w, h: f.h }); }
+    const over = key === 'manager' && S._ctx === 'cert' && S.cert && S.cert.stampOver && p.showStamp && p.stampImg;
+    let overF = null;
+    if (p.showStamp && p.stampImg) { const f = fit(o.stampSize, p.stampAR || 1); if (over) overF = f; else items.push({ k: 'stamp', w: f.w, h: f.h }); }
     // ترتيب العرض الفيزيائي من اليسار إلى اليمين
     const order = o.stampPos === 'left' ? ['stamp', 'sign'] : ['sign', 'stamp'];
     items.sort((x, y) => order.indexOf(x.k) - order.indexOf(y.k));
@@ -149,6 +151,7 @@
     const nw = nameWidth(S, p), tw = SG.W * 0.7;
     rects.name = { x: (SG.W - nw) / 2 + pos.name.x, y: nameY + pos.name.y, w: nw, h: SG.NAME_H, text: !!(p.name || '').trim() };
     rects.title = { x: (SG.W - tw) / 2 + pos.name.x, y: titleY + pos.name.y, w: tw, h: SG.TITLE_H };
+    if (overF) rects.stamp = { x: (SG.W - overF.w) / 2 + pos.name.x + (+S.cert.stampOverX || 0), y: nameY + pos.name.y + (SG.NAME_H - overF.h) / 2 + (+S.cert.stampOverY || 0), w: overF.w, h: overF.h };
     return { H: heightOf(rects), nameY0: nameY, titleY0: titleY, rects, zoneH };
   }
   function heightOf(rects) {
@@ -224,7 +227,8 @@
   }
 
   /** رئيس الهيئة يمينًا ثم مدير النادي؛ لكل منهما خيار إظهار */
-  function signHTML(S, type) {
+  function signHTML(S, type) { S._ctx = type; try { return signHTML0(S, type); } finally { delete S._ctx; } }
+  function signHTML0(S, type) {
     const d = S[type], who = signers(d), fin = type === 'assign' && d.showFinance;
     if (!who.length && !fin) return '';
     const col = k => '<div class="sg-col">' + (who.includes(k) ? signBox(S, k, who, fin) : '') + (k === 'head' && fin ? financeHTML(S, d) : '') + '</div>';

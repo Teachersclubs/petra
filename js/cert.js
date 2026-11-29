@@ -79,14 +79,15 @@
     const wm = S.wmShow !== false ? '<img class="ct-wm" alt="" src="' + g.WM_LOGO + '" style="opacity:' + (Math.min(100, Math.max(2, +S.wmOpacity || 8)) / 100) + '">' : '';
     const lg = d.logoShow && logo && logo.data
       ? '<img class="ct-logo" alt="" src="' + logo.data + '" style="width:' + d.logoSize + 'mm;left:calc(50% + ' + d.logoX + 'mm);top:' + (14 + (+d.logoY || 0)) + 'mm">' : '';
-    const lead = d.leadOn
-      ? '<div class="ct-lead">' + esc(leadText(S)) + (d.honorific ? ' ' + esc(d.honorific) : '') + ' <b class="ct-nm">' + (name ? esc(name) : ph('اسم المكرَّم')) + '</b></div>' : '';
-    const main = d.text.trim() ? '<div class="ct-main">' + esc(d.text.trim()).replace(/\n/g, '<br>') + '</div>' : (d.leadOn ? '' : '<div class="ct-main">' + ph('نص الشهادة') + '</div>');
+    const lead = d.leadOn ? '<div class="ct-lead">' + esc(leadText(S)) + '</div>' : '';
+    const nm = '<div class="ct-name" style="font-size:' + d.nameSize + 'pt;color:' + esc(d.nameColor) + ';font-weight:' + (d.nameBold ? 800 : 400) + ';' + fontCss(d.nameFont) + off(d.nameX, d.nameY) + '">' + (d.honorific ? esc(d.honorific) + ' ' : '') + (name ? esc(name) : ph('اسم المكرَّم')) + '</div>';
+    const mst = 'font-size:' + d.mainSize + 'pt;color:' + esc(d.mainColor) + ';font-weight:' + (d.mainBold ? 700 : 400) + ';' + fontCss(d.mainFont) + off(d.mainX, d.mainY);
+    const main = d.text.trim() ? '<div class="ct-main" style="' + mst + '">' + esc(d.text.trim()).replace(/\n/g, '<br>') + '</div>' : '<div class="ct-main" style="' + mst + '">' + ph('نص الشهادة') + '</div>';
     const tx = 'font-size:' + d.textSize + 'pt;color:' + esc(d.textColor) + ';text-align:' + d.textAlign + ';' + (d.textBold ? 'font-weight:700;' : '') + fontCss(d.textFont) + off(d.textX, d.textY);
     return '<div class="cert">' + wm + lg + '<div class="ct-body">' +
       '<div class="ct-club" style="font-size:' + d.clubSize + 'pt;color:' + esc(d.clubColor) + ';' + fontCss(d.clubFont) + off(d.clubX, d.clubY) + '">' + esc(clubLine(S)) + '</div>' +
       '<div class="ct-title" style="font-size:' + d.titleSize + 'pt;color:' + esc(d.titleColor) + ';' + fontCss(d.titleFont) + off(d.titleX, d.titleY) + '">' + (ttl ? esc(ttl) : ph('العنوان')) + '</div>' +
-      '<div class="ct-text" style="' + tx + '">' + lead + main + '</div></div>' +
+      '<div class="ct-text" style="' + tx + '">' + lead + nm + main + '</div></div>' +
       '<div class="ct-sign"' + (d.dateOn ? ' style="bottom:25mm"' : '') + '>' + App.signHTML(S, 'cert') + '</div>' +
       (d.dateOn ? '<div class="ct-date" style="left:calc(50% + ' + (+d.dateX || 0) + 'mm);bottom:calc(16.5mm - ' + (+d.dateY || 0) + 'mm);font-size:' + d.dateSize + 'pt;color:' + esc(d.dateColor) + ';' + (d.dateBold ? 'font-weight:700;' : '') + fontCss(d.dateFont) + '">' + esc(App.certDateText(d)) + '</div>' : '') + '</div>';
   }

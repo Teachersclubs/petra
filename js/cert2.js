@@ -6,7 +6,7 @@
   const spec = () => App.T2_SPEC;
   const A = () => g.CERT_CANVA || {};
 
-  const FEM = ['المعلمة', 'السيدة', 'الطالبة'];
+  const FEM = ['المعلمة', 'السيدة', 'الطالبة', 'المديرة', 'المشرفة التربوية', 'الدكتورة'];
   /** نص العنصر النهائي (بدون HTML) */
   function t2Text(S, id, variant) {
     const d = S.cert, v = k => d['q_' + id + '_' + k];
