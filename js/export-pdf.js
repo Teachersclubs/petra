@@ -40,31 +40,56 @@
   }
 
   /* --- PDF: التقاط صفحة الرأس/المحتوى والذيل ثم تقطيعهما إلى صفحات A4 --- */
-  async function buildCertPdf(S, type) {
+  /** رسم صفحة الشهادة على كانفاس بدقة عالية (dpi): 96 نقطة = 1 للمعاينة، 300 = جودة طباعة. يتراجع تلقائيًا إن عجز المتصفح عن الحجم. */
+  async function certCanvas(S, type, vi, dpi) {
     const CW = 1123, CH = 794;
-    const pdf = new g.jspdf.jsPDF({ orientation: 'l', unit: 'px', format: [CW, CH], compress: true, hotfixes: ['px_scaling'] });
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const { r } = sheetWrapper(S, type, false, vi);
+    const stage = document.createElement('div');
+    stage.className = 'sheet land';
+    stage.style.cssText = 'position:fixed;left:-20000px;top:0;box-shadow:none;-webkit-text-size-adjust:none;text-size-adjust:none';
+    stage.setAttribute('style', stage.getAttribute('style') + ';' + r.style);
+    stage.innerHTML = '<div class="sheet-main">' + r.main + '</div>';
+    document.body.appendChild(stage);
+    stage.querySelectorAll('.ph').forEach(e => { e.style.visibility = 'hidden'; });
+    try {
+      for (let d = dpi; d >= 150; d = d > 300 ? 300 : d - 75) {
+        try {
+          const c = await html2canvas(stage, { scale: d / 96, backgroundColor: '#ffffff', useCORS: true, logging: false, width: CW, height: CH, windowWidth: CW, onclone: async doc => {
+            try { await Promise.all(['400', '700', '800'].map(w => doc.fonts.load(w + " 16px '" + S.font + "'", 'ابجد 123'))); await doc.fonts.ready; } catch (e) { /* نكمل */ }
+          } });
+          if (c.toDataURL('image/jpeg', 0.5).length > 100) return c;
+        } catch (e) { /* نجرب دقة أقل */ }
+        if (d <= 150) break;
+      }
+      throw new Error('تعذّر رسم الشهادة بالدقة المطلوبة');
+    } finally { stage.remove(); }
+  }
+  const certDpi = S => Math.min(450, Math.max(150, +(S.cert && S.cert.dpi) || 300));
+  async function buildCertPdf(S, type) {
+    const CW = 1123, CH = 794, dpi = certDpi(S);
+    const pdf = new g.jspdf.jsPDF({ orientation: 'l', unit: 'px', format: [CW, CH], compress: true, hotfixes: ['px_scaling'] });
     const vars = App.variants(S, type);
     for (let vi = 0; vi < vars.length; vi++) {
-      const { r } = sheetWrapper(S, type, false, vi);
-      const stage = document.createElement('div');
-      stage.className = 'sheet land';
-      stage.style.cssText = 'position:fixed;left:-20000px;top:0;box-shadow:none;-webkit-text-size-adjust:none;text-size-adjust:none';
-      stage.setAttribute('style', stage.getAttribute('style') + ';' + r.style);
-      stage.innerHTML = '<div class="sheet-main">' + r.main + '</div>';
-      document.body.appendChild(stage);
-      stage.querySelectorAll('.ph').forEach(e => { e.style.visibility = 'hidden'; });
-      try {
-        const c = await html2canvas(stage, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false, width: CW, height: CH, windowWidth: CW, onclone: async d => {
-          try { await Promise.all(['400', '700', '800'].map(w => d.fonts.load(w + " 16px '" + S.font + "'", 'ابجد 123'))); await d.fonts.ready; } catch (e) { /* نكمل */ }
-        } });
-        if (vi > 0) pdf.addPage([CW, CH], 'l');
-        pdf.addImage(c.toDataURL('image/jpeg', 0.94), 'JPEG', 0, 0, CW, CH, undefined, 'FAST');
-        if (App.setBusyMsg) App.setBusyMsg('جارٍ تجهيز PDF… صفحة ' + (vi + 1));
-        await new Promise(res => setTimeout(res, 0));
-      } finally { stage.remove(); }
+      const c = await certCanvas(S, type, vi, dpi);
+      if (vi > 0) pdf.addPage([CW, CH], 'l');
+      pdf.addImage(c.toDataURL('image/jpeg', dpi >= 300 ? 0.98 : 0.94), 'JPEG', 0, 0, CW, CH, undefined, 'FAST');
+      if (App.setBusyMsg) App.setBusyMsg('جارٍ تجهيز PDF… صفحة ' + (vi + 1));
+      await new Promise(res => setTimeout(res, 0));
     }
     return finishPdf(pdf, S, type);
+  }
+  /** PNG بدقة الطباعة (بلا ضغط فاقد): ملف واحد، أو ZIP إذا تعددت الشهادات */
+  async function buildCertPng(S, type) {
+    const vars = App.variants(S, type), dpi = certDpi(S), out = [];
+    for (let vi = 0; vi < vars.length; vi++) {
+      const c = await certCanvas(S, type, vi, dpi);
+      out.push(await new Promise(res => c.toBlob(res, 'image/png')));
+      if (App.setBusyMsg) App.setBusyMsg('جارٍ تجهيز الصور… ' + (vi + 1) + ' / ' + vars.length);
+    }
+    if (out.length === 1) return { blob: out[0], ext: 'png' };
+    const z = new g.JSZip(); out.forEach((b, i) => z.file('certificate-' + String(i + 1).padStart(2, '0') + '.png', b));
+    return { blob: await z.generateAsync({ type: 'blob' }), ext: 'zip' };
   }
 
   async function buildLeavePdf(S, type) {
@@ -255,5 +280,5 @@
     }
   }
 
-  g.App = Object.assign(App, { printDoc, buildPdf });
+  g.App = Object.assign(App, { printDoc, buildPdf, buildCertPng });
 })(window);

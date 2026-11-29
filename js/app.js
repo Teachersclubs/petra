@@ -976,6 +976,10 @@
     addForm('cert',
       '<h2 class="panel-title">شهادة شكر وتقدير</h2>' +
       '<label class="field"><span>اسم النادي <small>(يظهر في سطر النادي والجملة التمهيدية تلقائيًا)</small></span><input type="text" data-bind="clubName" placeholder="مثال: البتراء"></label>' +
+      '<fieldset class="group"><legend>جودة التحميل للطباعة</legend>' +
+      '<label class="field"><span>دقة ملف PDF والصورة <small>(300 نقطة/بوصة = جودة الطباعة المعتمدة)</small></span><select data-doc-bind="cert.dpi"><option value="150">عادية — 150 dpi (ملف أخف)</option><option value="300">عالية للطباعة — 300 dpi (موصى بها)</option><option value="450">فائقة — 450 dpi (ملف كبير)</option></select></label>' +
+      '<div class="ed-btnrow"><button type="button" class="btn sm primary" id="certPng">تنزيل صورة PNG بأعلى جودة</button></div>' +
+      '<p class="hint">زر «طباعة» يطبع مباشرة من المتصفح بأعلى جودة متجهة (نصوص حادة). يُحفظ ملف Word بخلفية 300 dpi.</p></fieldset>' +
       '<fieldset class="group"><legend>قالب التصميم</legend>' +
       '<label class="field"><span>اختر قالبًا <small>(يضبط الإطار وألوان النصوص، ويمكنك تعديل أي لون بعده)</small></span><select id="certTplSel">' + App.CERT_TPLS.map(t => '<option value="' + t.id + '">' + t.name + '</option>').join('') + '</select></label>' +
       '<div class="tpl-grid" id="certTplGrid">' + App.CERT_TPLS.map(t => '<button type="button" class="tpl" data-cert-tpl="' + t.id + '" title="' + t.name + '"><img alt="" src="' + t.url + '"><span>' + t.name + '</span></button>').join('') + '</div></fieldset>' +
@@ -1252,6 +1256,11 @@
       const f = S.activeDoc === 'edit' ? await App.editor.getFile(fmt) : await App.getFile(S, S.activeDoc, fmt);
       if (await App.saveFile(f.blob, f.name)) toast('تم تنزيل الملف: ' + f.name);
     }));
+    const pngBtn = () => approve('التنزيل').then(ok => ok && App.run('جارٍ تجهيز صورة الشهادة بدقة الطباعة…', async () => {
+      const r = await App.buildCertPng(S, 'cert'), nm = App.fileName(S, 'cert') + '.' + r.ext;
+      if (await App.saveFile(r.blob, nm)) toast('تم تنزيل الملف: ' + nm);
+    }));
+    document.addEventListener('click', e => { if (e.target.closest('#certPng')) pngBtn(); });
     $('#btnWord').addEventListener('click', () => exportAs('docx'));
     $('#btnPdf').addEventListener('click', () => exportAs('pdf'));
     $('#btnPrint').addEventListener('click', async () => { if (await approve('الطباعة')) { if (S.activeDoc === 'edit') App.editor.print(); else App.printDoc(S, S.activeDoc); } });

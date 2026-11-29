@@ -67,7 +67,22 @@
     ['Almarai', 'Almarai (المراعي — مضمَّن)'],
     ['IBM Plex Sans Arabic', 'IBM Plex Sans Arabic (مضمَّن)'],
     ['Amiri', 'Amiri (أميري — نسخ تقليدي، مضمَّن)'],
-    ['Noto Naskh Arabic', 'Noto Naskh Arabic (نسخ — مضمَّن)']
+    ['Noto Naskh Arabic', 'Noto Naskh Arabic (نسخ — مضمَّن)'],
+    ['Reem Kufi', 'ريم كوفي — Reem Kufi (كوفي عصري)'] ,
+    ['Aref Ruqaa', 'عارف رقعة — Aref Ruqaa (خط رقعة)'] ,
+    ['El Messiri', 'المسيري — El Messiri (فاخر)'] ,
+    ['Lalezar', 'لالزار — Lalezar (عناوين عريضة)'] ,
+    ['Markazi Text', 'مركزي — Markazi Text (نسخ كتابي)'] ,
+    ['Scheherazade New', 'شهرزاد — Scheherazade New (نسخ تقليدي)'] ,
+    ['Katibeh', 'كاتبة — Katibeh (ثلث تزييني)'] ,
+    ['Harmattan', 'هرمتان — Harmattan (نسخ أنيق)'] ,
+    ['Mada', 'مدى — Mada (واضح حديث)'] ,
+    ['Changa', 'تشانجا — Changa (عصري)'] ,
+    ['Noto Kufi Arabic', 'نوتو كوفي — Noto Kufi Arabic'] ,
+    ['Vazirmatn', 'وزير — Vazirmatn (حديث نظيف)'] ,
+    ['Rakkas', 'رقّاص — Rakkas (عناوين زخرفية)'] ,
+    ['Lemonada', 'ليمونادة — Lemonada (ودّي)'] ,
+    ['Readex Pro', 'ريدكس — Readex Pro (حديث)'] 
   ];
 
   function person() {
@@ -165,7 +180,7 @@
       textX: 0, textY: 0, textSize: 18, textFont: '', textColor: '#1f2233', textBold: false, textAlign: 'center',
       nameX: 0, nameY: 0, nameSize: 20, nameFont: '', nameColor: '#1f2233', nameBold: true,
       mainX: 0, mainY: 0, mainSize: 18, mainFont: '', mainColor: '#1f2233', mainBold: false,
-      stampOver: false, stampOverX: 0, stampOverY: 0,
+      stampOver: false, stampOverX: 0, stampOverY: 0, dpi: 300,
       showHead: true, showManager: true,
       dateOn: true, date: todayISO(), dateManual: false, hijri: '', hijriManual: false,
       dateX: -76, dateY: 0, dateSize: 11, dateFont: '', dateColor: '#3a3a3a', dateBold: false

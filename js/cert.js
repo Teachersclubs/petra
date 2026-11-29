@@ -18,6 +18,8 @@
   const grad = (id, a, b) => '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset=".5" stop-color="' + b + '"/><stop offset="1" stop-color="' + a + '"/></linearGradient></defs>';
   const diamonds = (c1, c2) => { let o = ''; for (let i = 0, x = 20; x < 280; x += 7, i++) { const c = i % 2 ? c1 : c2; o += P((x) + ',7 ' + (x + 2.6) + ',9.6 ' + x + ',12.2 ' + (x - 2.6) + ',9.6', 'fill="' + c + '"') + P(x + ',197.8 ' + (x + 2.6) + ',200.4 ' + x + ',203 ' + (x - 2.6) + ',200.4', 'fill="' + c + '"'); }
     for (let i = 0, y = 20; y < 195; y += 7, i++) { const c = i % 2 ? c1 : c2; o += P('9.6,' + (y - 2.6) + ' 12.2,' + y + ' 9.6,' + (y + 2.6) + ' 7,' + y, 'fill="' + c + '"') + P('287.4,' + (y - 2.6) + ' 290,' + y + ' 287.4,' + (y + 2.6) + ' 284.8,' + y, 'fill="' + c + '"'); } return o; };
+  const star = (cx, cy, R1, R2, fill) => { let p = ''; for (let i = 0; i < 16; i++) { const r = i % 2 ? R2 : R1, a = Math.PI / 8 * i - Math.PI / 2; p += (cx + r * Math.cos(a)).toFixed(2) + ',' + (cy + r * Math.sin(a)).toFixed(2) + ' '; } return P(p.trim(), 'fill="' + fill + '"'); };
+  const starBand = (c1, c2) => { let o = ''; for (let x = 28; x < 275; x += 11) { o += star(x, 11.5, 4.3, 2, (x / 11 | 0) % 2 ? c1 : c2) + star(x, 198.5, 4.3, 2, (x / 11 | 0) % 2 ? c1 : c2); } for (let y = 30; y < 190; y += 11) { o += star(11.5, y, 4.3, 2, (y / 11 | 0) % 2 ? c1 : c2) + star(285.5, y, 4.3, 2, (y / 11 | 0) % 2 ? c1 : c2); } return o; };
   const TPLS = [
     { id: 'classic', name: 'كلاسيكي كحلي وذهبي', c: { club: '#1f2233', title: '#9a7425', text: '#1f2233' }, svg: svg(
       R(0, 0, W, H, 'fill="#3b3d52"') + R(11, 11, 275, 188, 'fill="#fff"') + corner('translate(11,11)') + corner('translate(286,11) scale(-1,1)') + corner('translate(11,199) scale(1,-1)') + corner('translate(286,199) scale(-1,-1)')) },
@@ -48,7 +50,29 @@
       R(0, 198, W, 4, 'fill="#007a3d"') + R(0, 202, W, 4, 'fill="#e5e7eb"') + R(0, 206, W, 4, 'fill="#111"') +
       P('0,12 0,198 22,105', 'fill="#ce1126"') + P('297,12 297,198 275,105', 'fill="#ce1126"') + R(16, 18, 265, 174, 'fill="none" stroke="#007a3d" stroke-width=".6"')) },
     { id: 'geo', name: 'زخارف هندسية', c: { club: '#0f766e', title: '#9a7425', text: '#1f2937' }, svg: svg(
-      R(0, 0, W, H, 'fill="#fdfaf3"') + frame(5, '#0f766e', .8) + frame(15, '#c9a24a', .6) + diamonds('#0f766e', '#c9a24a')) }
+      R(0, 0, W, H, 'fill="#fdfaf3"') + frame(5, '#0f766e', .8) + frame(15, '#c9a24a', .6) + diamonds('#0f766e', '#c9a24a')) },
+    { id: 'navygold', name: 'أزرق ملكي ونجوم ذهبية', c: { club: '#14284b', title: '#a3792a', text: '#1b2a41' }, svg: svg(
+      grad('ng', '#0e1f3d', '#1f3a6b') + R(0, 0, W, H, 'fill="url(#ng)"') + R(9, 9, 279, 192, 'fill="#fffdf7"') + frame(12.5, '#c9a24a', .9) + frame(15, '#c9a24a', .3) +
+      four(t => '<g transform="' + t + '">' + star(14, 14, 7.5, 3.4, '#c9a24a') + star(14, 14, 4.2, 2, '#14284b') + '</g>') +
+      star(148.5, 10.5, 4, 1.8, '#c9a24a') + star(148.5, 199.5, 4, 1.8, '#c9a24a')) },
+    { id: 'redgold', name: 'أحمر وذهبي تراثي', c: { club: '#7a1020', title: '#9a7425', text: '#2d1f1f' }, svg: svg(
+      R(0, 0, W, H, 'fill="#8c1224"') + R(8, 8, 281, 194, 'fill="#fff9ee"') + frame(11, '#c9a24a', 1.2) + frame(14, '#8c1224', .5) + frame(17, '#c9a24a', .3) +
+      four(t => '<g transform="' + t + '"><circle cx="14" cy="14" r="6" fill="#8c1224"/><circle cx="14" cy="14" r="4.2" fill="none" stroke="#c9a24a" stroke-width=".7"/>' + star(14, 14, 3.4, 1.5, '#c9a24a') + '</g>')) },
+    { id: 'purple', name: 'بنفسجي أنيق بخطوط ذهبية', c: { club: '#3b1d63', title: '#8a6a1f', text: '#2a2338' }, svg: svg(
+      grad('pu', '#4c1d95', '#7c3aed') + R(0, 0, W, H, 'fill="#fff"') + '<path d="M0 0H297V30C230 14 160 40 90 26C50 18 20 28 0 36Z" fill="url(#pu)"/><path d="M297 210H0V184C70 200 140 172 210 186C250 194 276 188 297 178Z" fill="url(#pu)"/>' +
+      '<path d="M0 36C20 28 50 18 90 26C160 40 230 14 297 30" fill="none" stroke="#e9c46a" stroke-width="1"/><path d="M297 178C276 188 250 194 210 186C140 172 70 200 0 184" fill="none" stroke="#e9c46a" stroke-width="1"/>') },
+    { id: 'islamic', name: 'زخرفة إسلامية نجمية', c: { club: '#0b4f4a', title: '#9a7425', text: '#1f2d2b' }, svg: svg(
+      R(0, 0, W, H, 'fill="#fbf8ef"') + frame(4, '#0b4f4a', 1.4) + frame(19, '#0b4f4a', .5) + frame(21, '#c9a24a', .4) + starBand('#0b4f4a', '#c9a24a')) },
+    { id: 'blackgold', name: 'أسود وذهبي فاخر', c: { club: '#111111', title: '#8a6a1f', text: '#222222' }, svg: svg(
+      grad('bg2', '#d4af37', '#8a6a1f') + R(0, 0, W, H, 'fill="#111"') + R(7, 7, 283, 196, 'fill="none" stroke="url(#bg2)" stroke-width="1.4"') + R(11, 11, 275, 188, 'fill="#fffdf8"') + frame(14, '#111', .5) +
+      four(t => '<g transform="' + t + '">' + P('8,8 26,8 8,26', 'fill="url(#bg2)"') + P('8,8 18,8 8,18', 'fill="#111"') + '</g>')) },
+    { id: 'softrose', name: 'وردي ناعم', c: { club: '#7a2d4d', title: '#a14b73', text: '#3b2a33' }, svg: svg(
+      R(0, 0, W, H, 'fill="#fff8f9"') + '<circle cx="0" cy="0" r="62" fill="#f9c6d3" opacity=".75"/><circle cx="0" cy="0" r="40" fill="#f4a3b8" opacity=".7"/><circle cx="297" cy="210" r="62" fill="#f9c6d3" opacity=".75"/><circle cx="297" cy="210" r="40" fill="#f4a3b8" opacity=".7"/><circle cx="297" cy="0" r="26" fill="#fbd9e1" opacity=".8"/><circle cx="0" cy="210" r="26" fill="#fbd9e1" opacity=".8"/>' + frame(9, '#c27a96', .5)) },
+    { id: 'greenband', name: 'شريط أخضر جانبي', c: { club: '#14532d', title: '#9a7425', text: '#1f2937' }, svg: svg(
+      R(0, 0, W, H, 'fill="#fff"') + R(0, 0, 22, H, 'fill="#14532d"') + R(22, 0, 3, H, 'fill="#c9a24a"') + R(275, 0, 22, H, 'fill="#14532d"') + R(272, 0, 3, H, 'fill="#c9a24a"') + R(34, 10, 229, 190, 'fill="none" stroke="#c9a24a" stroke-width=".6"') + R(37, 13, 223, 184, 'fill="none" stroke="#14532d" stroke-width=".3"')) },
+    { id: 'ocean', name: 'تدرّج أزرق ناعم', c: { club: '#0c4a6e', title: '#0369a1', text: '#1e293b' }, svg: svg(
+      grad('oc', '#e0f2fe', '#bae6fd') + R(0, 0, W, H, 'fill="url(#oc)"') + R(10, 10, 277, 190, 'fill="#fff"') + R(10, 10, 277, 190, 'fill="none" stroke="#0369a1" stroke-width=".8"') + R(14, 14, 269, 182, 'fill="none" stroke="#38bdf8" stroke-width=".4"') +
+      '<path d="M10 180C60 168 110 192 160 182C210 172 250 186 287 176V200H10Z" fill="#bae6fd" opacity=".6"/>') }
   ];
   TPLS.push({ id: 'canva', name: 'ذهبي فاخر — من ملف القالب (تحكم كامل)', c: { club: '#3a3a3a', title: '#3a3a3a', text: '#3a3a3a' }, t2: true, svg: '' });
   const urlOf = t => t.t2 ? (g.CERT_CANVA ? g.CERT_CANVA.bg : '') : 'data:image/svg+xml;base64,' + btoa(t.svg);
@@ -98,7 +122,7 @@
       const i = new Image();
       i.onerror = rej;
       i.onload = () => {
-        const cv = document.createElement('canvas'); cv.width = 1754; cv.height = 1240;
+        const cv = document.createElement('canvas'); const dpi = Math.min(300, Math.max(150, +(S.cert && S.cert.dpi) || 300)); cv.width = Math.round(11.693 * dpi); cv.height = Math.round(8.268 * dpi);
         const cx = cv.getContext('2d'); cx.drawImage(i, 0, 0, cv.width, cv.height);
         const done = () => (S.cert.tpl === 'canva' ? App.t2Overlay(cx, cv, S).catch(() => {}) : Promise.resolve()).then(() => res(cv.toDataURL('image/png')));
         if (S.wmShow === false) return done();
