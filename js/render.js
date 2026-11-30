@@ -19,8 +19,19 @@
     'عطوفة رئيس قسم أندية المعلمين والعاملين الأكرم'
   ];
 
-  /* --- تنقية HTML نص المستند: وسوم مسموحة فقط --- */
-  const ALLOWED = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', BR: 'br', P: 'p', DIV: 'div', UL: 'ul', OL: 'ol', LI: 'li', H1: 'p', H2: 'p', H3: 'p', TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TR: 'tr', TD: 'td', TH: 'th' };
+  /* --- تنقية HTML نص المستند: وسوم وتنسيقات مسموحة فقط (جداول بدمج الخلايا والألوان والمحاذاة، ولون وحجم الخط) --- */
+  const ALLOWED = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', BR: 'br', P: 'p', DIV: 'div', UL: 'ul', OL: 'ol', LI: 'li', H1: 'p', H2: 'p', H3: 'p', TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TR: 'tr', TD: 'td', TH: 'th', COLGROUP: 'colgroup', COL: 'col' };
+  const hex2 = n => ('0' + Math.max(0, Math.min(255, Math.round(+n))).toString(16)).slice(-2);
+  /** يحوّل أي صيغة لون (#abc، #aabbcc، rgb()) إلى #rrggbb، أو '' إن كان فارغًا/شفافًا */
+  function cssColor(v) {
+    v = String(v || '').trim().toLowerCase(); if (!v || v === 'transparent' || v === 'inherit' || v === 'initial' || v === 'windowtext') return '';
+    let m = /^#([0-9a-f]{3})$/.exec(v); if (m) return '#' + m[1].split('').map(c => c + c).join('');
+    m = /^#([0-9a-f]{6})$/.exec(v); if (m) return '#' + m[1];
+    m = /^rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+%?))?\s*\)$/.exec(v);
+    if (m) { if (m[4] != null && parseFloat(m[4]) === 0) return ''; return '#' + hex2(m[1]) + hex2(m[2]) + hex2(m[3]); }
+    return '';
+  }
+  const ptOf = v => { v = String(v || '').trim(); let m = /^([\d.]+)pt$/.exec(v); if (m) return +m[1]; m = /^([\d.]+)px$/.exec(v); if (m) return +m[1] * 0.75; return 0; };
   function sanitize(html) {
     const t = document.createElement('template');
     t.innerHTML = html || '';
@@ -31,13 +42,16 @@
         if (n.nodeType !== 1) return;
         const tag = ALLOWED[n.tagName];
         const inner = walk(n);
-        let bold = false, ital = false, und = false;
+        const st = n.style || {};
         if (n.tagName === 'SPAN' || n.tagName === 'FONT') {
-          const st = n.style || {};
-          bold = st.fontWeight === 'bold' || +st.fontWeight >= 600;
-          ital = st.fontStyle === 'italic';
-          und = /underline/.test(st.textDecoration || st.textDecorationLine || '');
+          const bold = st.fontWeight === 'bold' || +st.fontWeight >= 600;
+          const ital = st.fontStyle === 'italic';
+          const und = /underline/.test(st.textDecoration || st.textDecorationLine || '');
+          const col = cssColor(st.color || n.getAttribute('color')), bg = cssColor(st.backgroundColor);
+          let pt = ptOf(st.fontSize); if (pt && (pt < 6 || pt > 60)) pt = 0;
           let r = inner;
+          const css = (col ? 'color:' + col + ';' : '') + (pt ? 'font-size:' + (Math.round(pt * 2) / 2) + 'pt;' : '') + (bg ? 'background-color:' + bg + ';' : '');
+          if (css) r = '<span style="' + css + '">' + r + '</span>';
           if (und) r = '<u>' + r + '</u>'; if (ital) r = '<i>' + r + '</i>'; if (bold) r = '<b>' + r + '</b>';
           out += r; return;
         }
@@ -51,14 +65,28 @@
         }
         if (!tag) { out += inner; return; }
         if (tag === 'br') { out += '<br>'; return; }
+        if (tag === 'col') {
+          const w = parseFloat((n.style && n.style.width) || n.getAttribute('data-w')); out += '<col' + (w > 0 && w <= 100 ? ' style="width:' + (Math.round(w * 100) / 100) + '%"' : '') + '>'; return;
+        }
         let attr = '';
-        const ta = (n.style && n.style.textAlign) || n.getAttribute('align') || '';
+        const ta = (st.textAlign) || n.getAttribute('align') || '';
         if (/^(right|left|center|justify)$/.test(ta) && ['p', 'div', 'li', 'td', 'th'].includes(tag)) attr = ' style="text-align:' + ta + '"';
-        out += '<' + tag + attr + '>' + inner + '</' + tag + '>';
+        if (tag === 'table') { const bd = n.getAttribute('data-bd'); if (/^(none|outer|thick)$/.test(bd || '')) attr = ' data-bd="' + bd + '"'; }
+        let body = inner;
+        if (tag === 'td' || tag === 'th') {
+          const cs = Math.max(1, Math.min(30, parseInt(n.getAttribute('colspan')) || 1)), rs = Math.max(1, Math.min(60, parseInt(n.getAttribute('rowspan')) || 1));
+          const bg = cssColor(st.backgroundColor || n.getAttribute('bgcolor')), col = cssColor(st.color), va = /^(top|middle|bottom)$/.test(st.verticalAlign || '') ? st.verticalAlign : '';
+          let pt = ptOf(st.fontSize); if (pt && (pt < 6 || pt > 60)) pt = 0;
+          const bold = st.fontWeight === 'bold' || +st.fontWeight >= 600, ital = st.fontStyle === 'italic';
+          let css = (ta && /^(right|left|center|justify)$/.test(ta) ? 'text-align:' + ta + ';' : '') + (va ? 'vertical-align:' + va + ';' : '') + (bg ? 'background-color:' + bg + ';' : '') + (col ? 'color:' + col + ';' : '') + (pt ? 'font-size:' + (Math.round(pt * 2) / 2) + 'pt;' : '');
+          attr = (cs > 1 ? ' colspan="' + cs + '"' : '') + (rs > 1 ? ' rowspan="' + rs + '"' : '') + (css ? ' style="' + css + '"' : '');
+          if (bold && tag === 'td') body = '<b>' + body + '</b>'; if (ital) body = '<i>' + body + '</i>';
+        }
+        out += '<' + tag + attr + '>' + (tag === 'col' ? '' : body) + '</' + tag + '>';
       });
       return out;
     };
-    return walk(t.content);
+    return walk(t.content).replace(/<col([^>]*)><\/col>/g, '<col$1>');
   }
 
   const PAGE_H = 1122;
@@ -674,5 +702,5 @@
     return list.map(p => '<div class="att-page"><div class="att-cap">' + esc(p.cap) + '</div><img src="' + p.url + '" alt=""></div>');
   }
 
-  g.App = Object.assign(App, { footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
+  g.App = Object.assign(App, { cssColor, footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
 })(window);

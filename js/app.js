@@ -218,9 +218,11 @@
   ];
 
   /* ---------- الكشيدة (التطويل) ---------- */
+  let KLEVEL = 1;
   const AR = /[\u0621-\u064A]/;
   const NOJOIN = /[\u0621\u0622\u0623\u0624\u0625\u0627\u062F\u0630\u0631\u0632\u0648\u0629\u0649]/; // حروف لا تتصل بما بعدها
-  function kashidaText(t) {
+  function kashidaText(t, n) {
+    n = n || KLEVEL;
     return t.replace(/[\u0621-\u064A\u0640\u064B-\u065F]{3,}/g, w => {
       const ch = Array.from(w); let best = -1, mid = ch.length / 2, bd = 1e9;
       for (let i = 0; i < ch.length - 1; i++) {
@@ -230,7 +232,7 @@
         const d = Math.abs(i + 0.5 - mid); if (d < bd) { bd = d; best = i; }
       }
       if (best < 0) return w;
-      ch.splice(best + 1, 0, '\u0640');
+      ch.splice(best + 1, 0, ...Array(n).fill('\u0640'));
       return ch.join('');
     });
   }
@@ -252,7 +254,7 @@
         if (v[o - 1] === '\u0640') { n.nodeValue = v.slice(0, o - 1) + v.slice(o); r.setStart(n, o - 1); r.collapse(true); }
         else if (v[o] === '\u0640') { n.nodeValue = v.slice(0, o) + v.slice(o + 1); }
         else return false;
-      } else document.execCommand('insertText', false, '\u0640');
+      } else document.execCommand('insertText', false, '\u0640'.repeat(KLEVEL));
       return true;
     }
     let changed = false, first = null, last = null, so = 0, eo = 0;
@@ -374,6 +376,11 @@
           area.focus(); document.execCommand(b[0], false, null); sync();
         });
         bar.appendChild(btn);
+        if (b[0] === 'kashida') {
+          const sl = document.createElement('select'); sl.title = 'طول الكشيدة'; sl.className = 'k-level';
+          sl.innerHTML = '<option value="1">قصيرة</option><option value="2">متوسطة</option><option value="3">طويلة</option><option value="5">ممتدة</option>';
+          sl.addEventListener('change', () => { KLEVEL = +sl.value; }); bar.appendChild(sl);
+        }
       });
       const tools = document.createElement('span'); tools.className = 'tbl-tools';
       [['row', '+ صف'], ['col', '+ عمود'], ['del', 'حذف الجدول']].forEach(([k, t]) => {
@@ -382,7 +389,6 @@
         tb.addEventListener('click', () => { tableOp(area, k); sync(); });
         tools.appendChild(tb);
       });
-      bar.appendChild(tools);
       document.addEventListener('selectionchange', () => { tools.classList.toggle('on', !!cellOf(area)); const s = getSelection(); if (s.rangeCount && area.contains(s.anchorNode)) lastRange = s.getRangeAt(0).cloneRange(); });
       // صورة داخل النص: اختيار، تكبير/تصغير، حذف
       let lastRange = null, selImg = null;
@@ -419,6 +425,7 @@
       });
       const sync = () => { App.setPath(S, path, App.sanitize(area.innerHTML)); changed(); };
       area.addEventListener('input', sync);
+      if (App.tables) App.tables.attach(area, sync, rte);
       area.addEventListener('keydown', e => {
         if (e.key !== 'Tab') return;
         const c = cellOf(area); if (!c) return;
@@ -428,12 +435,6 @@
         if (i < 0) return;
         const r = document.createRange(); r.selectNodeContents(cells[i]); r.collapse(true);
         const s2 = getSelection(); s2.removeAllRanges(); s2.addRange(r);
-      });
-      area.addEventListener('paste', e => {
-        e.preventDefault();
-        const txt = (e.clipboardData || window.clipboardData).getData('text/plain');
-        const html = txt.replace(/\r/g, '').split('\n').map(l => '<p>' + (App.esc(l) || '<br>') + '</p>').join('');
-        document.execCommand('insertHTML', false, html);
       });
       area.innerHTML = App.getPath(S, path) || '';
     });
