@@ -37,7 +37,7 @@
 
   function t2HTML(S, variant) {
     const d = S.cert, ph = t => '<span class="ph">' + t + '</span>';
-    const wm = S.wmShow !== false ? '<img class="ct-wm" alt="" src="' + g.WM_LOGO + '" style="opacity:' + (Math.min(100, Math.max(2, +S.wmOpacity || 8)) / 100) + '">' : '';
+    const wm = S.wmShow !== false ? '<img class="ct-wm" alt="" src="' + g.WM_LOGO + '" style="opacity:' + (Math.min(100, Math.max(2, +S.wmOpacity || 3)) / 100) + '">' : '';
     const out = spec().map(e => {
       if (!d['q_' + e.id + '_on']) return '';
       const [l, t, w] = box(S, e), pos = 'left:' + r2(l) + 'mm;top:' + r2(t) + 'mm;width:' + r2(w) + 'mm;';

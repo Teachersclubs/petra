@@ -15,7 +15,7 @@
   load();
 
   const num = (v, d) => { v = parseFloat(v); return isFinite(v) ? v : d; };
-  const conf = S => ({ show: S.wmShow !== false, op: Math.min(100, Math.max(2, num(S.wmOpacity, 12))), size: Math.min(100, Math.max(20, num(S.wmSize, 60))) });
+  const conf = S => ({ show: S.wmShow !== false, op: Math.min(100, Math.max(2, num(S.wmOpacity, 3))), size: Math.min(100, Math.max(20, num(S.wmSize, 60))) });
   const key = c => c.op + '|' + c.size;
 
   function build(S) {
