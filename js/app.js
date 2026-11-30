@@ -382,6 +382,26 @@
           sl.addEventListener('change', () => { KLEVEL = +sl.value; }); bar.appendChild(sl);
         }
       });
+      /* تكبير صندوق الكتابة بنافذة عائمة (قابلة للسحب وتغيير الحجم) دون تحريك بقية العناصر أو المعاينة */
+      (() => {
+        const head = document.createElement('div'); head.className = 'rte-fhead'; head.innerHTML = '<span>✎ تحرير النص — اسحب من هنا لتحريك النافذة، ومن الزاوية السفلية لتغيير حجمها</span><button type="button" title="تصغير وإعادة الصندوق (Esc)">✕ إغلاق</button>';
+        rte.insertBefore(head, bar);
+        let ph = null, drag = null;
+        const open = () => {
+          if (rte.classList.contains('rte-float')) return;
+          ph = document.createElement('div'); ph.style.height = rte.offsetHeight + 'px'; rte.parentNode.insertBefore(ph, rte);
+          rte.classList.add('rte-float'); area.focus();
+        };
+        const close = () => { if (!rte.classList.contains('rte-float')) return; rte.classList.remove('rte-float'); rte.style.cssText = ''; if (ph) { ph.remove(); ph = null; } };
+        const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'rte-expand'; eb.textContent = '⤢ تكبير'; eb.title = 'فتح صندوق الكتابة بنافذة عائمة أكبر مع بقاء المعاينة ظاهرة';
+        eb.addEventListener('mousedown', e => e.preventDefault()); eb.addEventListener('click', () => rte.classList.contains('rte-float') ? close() : open());
+        bar.insertBefore(eb, bar.firstChild);
+        head.querySelector('button').addEventListener('click', close);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && rte.classList.contains('rte-float')) close(); });
+        head.addEventListener('pointerdown', e => { if (e.target.tagName === 'BUTTON') return; const r = rte.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; head.setPointerCapture(e.pointerId); });
+        head.addEventListener('pointermove', e => { if (!drag) return; rte.style.left = Math.max(0, Math.min(innerWidth - 100, e.clientX - drag.dx)) + 'px'; rte.style.top = Math.max(0, Math.min(innerHeight - 60, e.clientY - drag.dy)) + 'px'; rte.style.right = 'auto'; });
+        head.addEventListener('pointerup', () => { drag = null; });
+      })();
       const tools = document.createElement('span'); tools.className = 'tbl-tools';
       [['row', '+ صف'], ['col', '+ عمود'], ['del', 'حذف الجدول']].forEach(([k, t]) => {
         const tb = document.createElement('button'); tb.type = 'button'; tb.textContent = t;
@@ -436,7 +456,7 @@
         const r = document.createRange(); r.selectNodeContents(cells[i]); r.collapse(true);
         const s2 = getSelection(); s2.removeAllRanges(); s2.addRange(r);
       });
-      area.innerHTML = App.getPath(S, path) || '';
+      area.innerHTML = App.sanitize(App.getPath(S, path) || '');
     });
   }
 

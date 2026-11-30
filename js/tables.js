@@ -228,10 +228,10 @@
       if (n.nodeType === 3) { out += App.esc(n.nodeValue.replace(/[\r\n\t  ]+/g, ' ')); return; }
       if (n.nodeType !== 1) return; const tg = n.tagName;
       if (tg === 'BR') { out += '<br>'; return; }
-      if (/^(STYLE|SCRIPT|META|LINK|TITLE|O:P|XML)$/.test(tg)) return;
+      if (/^(STYLE|SCRIPT|META|LINK|TITLE|O:P|XML|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|INPUT|TEMPLATE|HEAD|SVG|IFRAME|OBJECT|CANVAS)$/.test(tg) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
       if (/^(P|DIV|LI|H[1-6]|TR)$/.test(tg)) { out += inlineHTML(n, w) + '<br>'; return; }
       let r = inlineHTML(n, w); if (!r) return; const o = styleOf(n, w);
-      const own = {}; if (o.color && o.color !== inheritCol) own.color = o.color; if (o.backgroundColor && !/^(TD|TH|TABLE|TR)$/.test(tg)) own.backgroundColor = o.backgroundColor;
+      const own = {}; if (tg === 'A') { o.color = ''; o.u = false; } if (o.color && o.color !== inheritCol) own.color = o.color; if (o.backgroundColor && !/^(TD|TH|TABLE|TR)$/.test(tg)) own.backgroundColor = o.backgroundColor;
       const css = (own.color ? 'color:' + own.color + ';' : '') + (own.backgroundColor ? 'background-color:' + own.backgroundColor + ';' : '');
       if (css) r = '<span style="' + css + '">' + r + '</span>'; if (o.u) r = '<u>' + r + '</u>'; if (o.fontStyle) r = '<i>' + r + '</i>'; if (o.fontWeight && (tg === 'B' || tg === 'STRONG' || tg === 'SPAN' || tg === 'FONT' || /^H/.test(tg))) r = '<b>' + r + '</b>';
       out += r;
@@ -244,7 +244,7 @@
     node.childNodes.forEach(n => {
       if (n.nodeType === 3) { buf += App.esc(n.nodeValue.replace(/[\r\n\t  ]+/g, ' ')); return; }
       if (n.nodeType !== 1) return; const tg = n.tagName;
-      if (/^(STYLE|SCRIPT|META|LINK|TITLE|O:P|XML)$/.test(tg)) return;
+      if (/^(STYLE|SCRIPT|META|LINK|TITLE|O:P|XML|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|INPUT|TEMPLATE|HEAD|SVG|IFRAME|OBJECT|CANVAS)$/.test(tg) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
       if (tg === 'TABLE') { flush(); out += tableHTML(n, w); return; }
       if (/^(UL|OL)$/.test(tg)) { flush(); out += '<' + tg.toLowerCase() + '>' + Array.from(n.children).filter(x => x.tagName === 'LI').map(li => '<li>' + inlineHTML(li, w) + '</li>').join('') + '</' + tg.toLowerCase() + '>'; return; }
       if (/^(P|DIV|H[1-6]|LI|BLOCKQUOTE|SECTION|ARTICLE|CENTER)$/.test(tg)) { flush(); if (n.querySelector('table,ul,ol,p,div')) { out += blockHTML(n, w); } else { const o = styleOf(n, w), h = inlineHTML(n, w); if (h.replace(/<br>|\s/g, '')) { const al = o.textAlign && o.textAlign !== 'right' ? ' style="text-align:' + o.textAlign + '"' : ''; let hh = h; if (o.color) hh = '<span style="color:' + o.color + ';">' + hh + '</span>'; if (o.fontWeight || /^H/.test(tg)) hh = '<b>' + hh + '</b>'; out += '<p' + al + '>' + hh + '</p>'; } } return; }
