@@ -296,6 +296,26 @@ fieldset.group legend { padding: 0 6px; font-weight: 700; font-size: 13px; color
 .body td p, .body td div, .body th p { margin: 0; }
 .body tr { break-inside: avoid; }
 
+/* حدود الجدول وأدوات الجداول الاحترافية */
+.body table[data-bd=outer] td, .body table[data-bd=outer] th, .rte-area table[data-bd=outer] td, .rte-area table[data-bd=outer] th { border-color: transparent; }
+.body table[data-bd=outer], .rte-area table[data-bd=outer] { outline: 1px solid #000; }
+.body table[data-bd=none] td, .body table[data-bd=none] th { border-color: transparent; }
+.rte-area table[data-bd=none] td, .rte-area table[data-bd=none] th { border: 1px dashed #cbd5e1; }
+.body table[data-bd=thick] td, .body table[data-bd=thick] th, .rte-area table[data-bd=thick] td, .rte-area table[data-bd=thick] th { border-width: 2px; }
+.rte-area td.sel-c, .rte-area th.sel-c { background-image: linear-gradient(rgba(59,130,246,.28), rgba(59,130,246,.28)); outline: 1px solid #3b82f6; }
+.rte-tbar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 8px; background: #eef4ff; border: 1px solid #c7d7f5; border-bottom: 0; font-size: 12px; }
+.rte-tbar[hidden] { display: none; }
+.rte-tbar .tb-g { display: inline-flex; flex-wrap: wrap; gap: 3px; align-items: center; padding-inline-end: 10px; border-inline-end: 1px solid #c7d7f5; }
+.rte-tbar .tb-g > b { color: #1e40af; margin-inline-end: 4px; }
+.rte-tbar button, .rte-tbar select, .rte-tbar label { font: inherit; font-size: 11.5px; padding: 2px 7px; border: 1px solid #b6c6e6; background: #fff; border-radius: 4px; cursor: pointer; color: #1f2937; }
+.rte-tbar button:hover { background: #dbe7ff; }
+.rte-tbar label { display: inline-flex; gap: 3px; align-items: center; }
+.rte-tbar input[type=color] { width: 20px; height: 18px; padding: 0; border: 0; background: none; }
+.rte-tbar .tb-stat { color: #475569; font-weight: 600; margin-inline-start: auto; }
+.rte-bar .k-level { font-size: 11px; height: 26px; width: auto; min-width: 0; padding: 0 4px; }
+.rte-tbar select { width: auto; min-width: 0; height: 24px; }
+.rte-tbar button { width: auto; min-width: 0; height: auto; }
+
 /* ===== التوقيع والمرفقات والإرسال ===== */
 .sign-img-box { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
 .logo-thumb.sm { width: 120px; height: 60px; }

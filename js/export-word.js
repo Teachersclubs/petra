@@ -54,6 +54,10 @@
     if (n.tagName === 'B') f.b = true;
     if (n.tagName === 'I') f.i = true;
     if (n.tagName === 'U') f.u = true;
+    if (n.style) {
+      const c = App.cssColor ? App.cssColor(n.style.color) : ''; if (c) f.color = c;
+      const m = /([\d.]+)pt/.exec(n.style.fontSize || ''); if (m) f.size = parseFloat(m[1]);
+    }
     n.childNodes.forEach(c => inlineNode(c, f, para));
   }
 
@@ -69,18 +73,19 @@
         else { const p = { runs: [], align: al }; inlineNode(n, {}, p); out.push(p); }
       } else if (tag === 'TABLE') {
         cur = null;
-        const rows = [];
+        const rows = [], cg = Array.from(n.querySelectorAll(':scope > colgroup > col')).map(c => parseFloat(c.style.width) || 0);
         n.querySelectorAll('tr').forEach(tr => {
           const cells = [];
           Array.from(tr.children).forEach(c => {
             if (!/^(TD|TH)$/.test(c.tagName)) return;
-            const blocks = []; walkBlocks(c, blocks, 'right');
+            const blocks = []; walkBlocks(c, blocks, c.style.textAlign || 'right');
             if (!blocks.length) blocks.push({ runs: [], align: 'right' });
-            cells.push({ blocks, head: c.tagName === 'TH' });
+            const st = c.style, sz = /([\d.]+)pt/.exec(st.fontSize || '');
+            cells.push({ blocks, head: c.tagName === 'TH', cs: c.colSpan || 1, rs: c.rowSpan || 1, bg: App.cssColor ? App.cssColor(st.backgroundColor) : '', color: App.cssColor ? App.cssColor(st.color) : '', size: sz ? parseFloat(sz[1]) : 0, bold: st.fontWeight === '700' || st.fontWeight === 'bold', va: st.verticalAlign || '' });
           });
           if (cells.length) rows.push(cells);
         });
-        if (rows.length) out.push({ table: rows });
+        if (rows.length) out.push({ table: rows, widths: cg, bd: n.getAttribute('data-bd') || 'all' });
       } else if (tag === 'UL' || tag === 'OL') {
         cur = null; let i = 0;
         n.childNodes.forEach(li => {
@@ -118,26 +123,45 @@
     });
   }
 
-  function tableFromRows(rows, S, line) {
-    const cols = Math.max.apply(null, rows.map(r => r.length));
-    const w = Math.floor(CONTENT_W / cols);
-    const B = { style: docx.BorderStyle.SINGLE, size: 4, color: '000000' };
+  function tableFromRows(rows, S, line, tb) {
+    tb = tb || {};
+    // عدد الأعمدة الفعلي مع مراعاة الدمج
+    const occ = []; let cols = 0;
+    rows.forEach((r, ri) => { let c = 0; occ[ri] = occ[ri] || [];
+      r.forEach(cell => { while (occ[ri][c]) c++; for (let i = 0; i < cell.rs; i++) for (let j = 0; j < cell.cs; j++) { occ[ri + i] = occ[ri + i] || []; occ[ri + i][c + j] = 1; } c += cell.cs; });
+      cols = Math.max(cols, c, (occ[ri] || []).length); });
+    let ws = (tb.widths && tb.widths.length === cols && tb.widths.every(x => x > 0)) ? tb.widths.slice() : Array(cols).fill(100 / cols);
+    const tot = ws.reduce((a, b) => a + b, 0); let cw = ws.map(x => Math.max(300, Math.floor(CONTENT_W * x / tot)));
+    const sum = cw.reduce((a, b) => a + b, 0), W = CONTENT_W; cw[cw.length - 1] += W - sum;
+    const bd = tb.bd || 'all', sz = bd === 'thick' ? 12 : 4, NONE = { style: docx.BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+    const B = { style: docx.BorderStyle.SINGLE, size: sz, color: '000000' }, inner = bd === 'all' || bd === 'thick' ? B : NONE, outer = bd === 'none' ? NONE : B;
     return new docx.Table({
-      width: { size: w * cols, type: docx.WidthType.DXA }, columnWidths: Array(cols).fill(w),
+      width: { size: W, type: docx.WidthType.DXA }, columnWidths: cw,
       layout: docx.TableLayoutType.FIXED, visuallyRightToLeft: true,
-      borders: { top: B, bottom: B, left: B, right: B, insideHorizontal: B, insideVertical: B },
-      rows: rows.map(r => new docx.TableRow({
-        cantSplit: true,
-        children: Array.from({ length: cols }, (_, i) => {
-          const c = r[i] || { blocks: [{ runs: [], align: 'right' }], head: false };
-          return new docx.TableCell({
-            width: { size: w, type: docx.WidthType.DXA },
-            shading: c.head ? { type: docx.ShadingType.CLEAR, fill: 'F0F0F0', color: 'auto' } : undefined,
-            margins: { top: 50, bottom: 50, left: 80, right: 80 },
-            children: c.blocks.map(b => blockToPara(Object.assign({}, b, { align: b.align === 'justify' ? 'right' : b.align }), S, line, c.head, w / 56.69 - 4))
-          });
-        })
-      }))
+      borders: { top: outer, bottom: outer, left: outer, right: outer, insideHorizontal: inner, insideVertical: inner },
+      rows: rows.map((r, ri) => { 
+        return new docx.TableRow({
+          cantSplit: true,
+          children: r.map((cell, idx) => {
+            let w = 0; // موضع بداية الخلية
+            const startCol = (() => { const rowCells = r.slice(0, idx); let pos = 0; const taken = {}; 
+              for (let rr = 0; rr < ri; rr++) { let p = 0; rows[rr].forEach(cc => { while (taken[rr + ':' + p]) p++; for (let a = 0; a < cc.rs; a++) for (let b = 0; b < cc.cs; b++) taken[(rr + a) + ':' + (p + b)] = 1; p += cc.cs; }); }
+              let p = 0; for (let k = 0; k <= idx; k++) { while (taken[ri + ':' + p]) p++; if (k === idx) return p; p += r[k].cs; } return p; })();
+            for (let k = 0; k < cell.cs; k++) w += cw[startCol + k] || 0; w = w || cw[0];
+            const fill = cell.bg || (cell.head ? 'F0F0F0' : '');
+            const bold = cell.head || cell.bold;
+            const va = { top: docx.VerticalAlign.TOP, middle: docx.VerticalAlign.CENTER, bottom: docx.VerticalAlign.BOTTOM }[cell.va] || undefined;
+            return new docx.TableCell({
+              width: { size: w, type: docx.WidthType.DXA }, columnSpan: cell.cs > 1 ? cell.cs : undefined, rowSpan: cell.rs > 1 ? cell.rs : undefined, verticalAlign: va,
+              shading: fill ? { type: docx.ShadingType.CLEAR, fill: fill.replace('#', '').toUpperCase(), color: 'auto' } : undefined,
+              margins: { top: 50, bottom: 50, left: 80, right: 80 },
+              children: cell.blocks.map(b => { const bb = Object.assign({}, b, { align: b.align === 'justify' ? 'right' : b.align });
+                if (cell.color || cell.size) bb.runs = (b.runs || []).map(x => x.text != null ? Object.assign({}, cell.color ? { color: cell.color } : {}, cell.size ? { size: cell.size } : {}, x) : x);
+                return blockToPara(bb, S, line, bold, w / 56.69 - 4); })
+            });
+          })
+        });
+      })
     });
   }
 
@@ -149,7 +173,7 @@
     const line = Math.round(S.lineHeight * 240);
     const out = [];
     blocks.forEach(b => {
-      if (b.table) { out.push(tableFromRows(b.table, S, line)); out.push(mkPara([], { after: 80 })); }
+      if (b.table) { out.push(tableFromRows(b.table, S, line, b)); out.push(mkPara([], { after: 80 })); }
       else out.push(blockToPara(b, S, line));
     });
     return out;
