@@ -32,6 +32,7 @@
     return '';
   }
   const ptOf = v => { v = String(v || '').trim(); let m = /^([\d.]+)pt$/.exec(v); if (m) return +m[1]; m = /^([\d.]+)px$/.exec(v); if (m) return +m[1] * 0.75; return 0; };
+  const DROP = /^(SCRIPT|STYLE|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|INPUT|TEMPLATE|HEAD|TITLE|SVG|IFRAME|OBJECT|CANVAS|O:P|XML)$/;
   function sanitize(html) {
     const t = document.createElement('template');
     t.innerHTML = html || '';
@@ -40,6 +41,7 @@
       node.childNodes.forEach(n => {
         if (n.nodeType === 3) { out += esc(n.nodeValue); return; }
         if (n.nodeType !== 1) return;
+        if (DROP.test(n.tagName) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
         const tag = ALLOWED[n.tagName];
         const inner = walk(n);
         const st = n.style || {};

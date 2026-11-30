@@ -436,7 +436,7 @@
         const r = document.createRange(); r.selectNodeContents(cells[i]); r.collapse(true);
         const s2 = getSelection(); s2.removeAllRanges(); s2.addRange(r);
       });
-      area.innerHTML = App.getPath(S, path) || '';
+      area.innerHTML = App.sanitize(App.getPath(S, path) || '');
     });
   }
 
