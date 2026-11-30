@@ -100,7 +100,7 @@
     const name = variant || d.name;
     const logo = S.logos && S.logos.club;
     const ttl = title(d);
-    const wm = S.wmShow !== false ? '<img class="ct-wm" alt="" src="' + g.WM_LOGO + '" style="opacity:' + (Math.min(100, Math.max(2, +S.wmOpacity || 8)) / 100) + '">' : '';
+    const wm = S.wmShow !== false ? '<img class="ct-wm" alt="" src="' + g.WM_LOGO + '" style="opacity:' + (Math.min(100, Math.max(2, +S.wmOpacity || 3)) / 100) + '">' : '';
     const lg = d.logoShow && logo && logo.data
       ? '<img class="ct-logo" alt="" src="' + logo.data + '" style="width:' + d.logoSize + 'mm;left:calc(50% + ' + d.logoX + 'mm);top:' + (14 + (+d.logoY || 0)) + 'mm">' : '';
     const lead = d.leadOn ? '<div class="ct-lead">' + esc(leadText(S)) + '</div>' : '';
@@ -128,7 +128,7 @@
         if (S.wmShow === false) return done();
         const w = new Image(); w.onload = () => {
           const h = cv.height * 0.62, ww = h * w.width / w.height;
-          cx.globalAlpha = Math.min(100, Math.max(2, +S.wmOpacity || 8)) / 100;
+          cx.globalAlpha = Math.min(100, Math.max(2, +S.wmOpacity || 3)) / 100;
           cx.drawImage(w, (cv.width - ww) / 2, cv.height * 0.54 - h / 2, ww, h); done();
         }; w.onerror = done; w.src = g.WM_LOGO;
       };
