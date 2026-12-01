@@ -11,14 +11,20 @@
   function t2Text(S, id, variant) {
     const d = S.cert, v = k => d['q_' + id + '_' + k];
     if (id === 'date') return (d.q_date_t || '').trim() || App.certDateText(d);
-    if (id === 'lead') return (v('t') || '').trim() || 'يتقدم ' + App.certClub(S) + ' بخالص الشكر والتقدير إلى';
+    if (id === 'lead') return (v('t') || '').trim() || (App.certGen && App.certGen.leadFor(S)) || 'يتقدم ' + App.certClub(S) + ' بخالص الشكر والتقدير إلى';
     if (id === 'name') {
       const nm = (variant || d.name || '').trim(), h = d.q_honor || '';
       if (!nm) return '';
-      return (h ? h + ' ' : '') + nm + (d.q_suffix && h ? ' ' + (FEM.includes(h) ? 'المحترمة' : 'المحترم') + '،' : '');
+      const G = App.certGen, hh = G.honor(S, nm, 'q_honor'), gd = G.resolve(S, nm);
+      return (hh ? hh + ' ' : '') + nm + (d.q_suffix && hh ? ' ' + (gd.src === 'default' && FEM.includes(hh) || gd.g === 'f' ? 'المحترمة' : 'المحترم') + '،' : '');
     }
     const t = v('t') || '';
-    if (id === 'body' && t === App.T2_TXT_DEF.body) return t.replace('نادي معلمي البترا', App.certClub(S));
+    if (id === 'title' && d.kind !== 'custom') { const K = App.certGen.KIND_TITLE; if (!t.trim() || Object.values(K).includes(t.trim())) return K[d.kind] || K.thanks; }
+    if (id === 'body') {
+      const base = App.T2_TXT_DEF.body.replace('نادي معلمي البترا', App.certClub(S));
+      if (d.bodyAuto !== false) return App.certGen.bodyAddr(S, variant || d.name, base);
+      return App.certGen.tokens(t === App.T2_TXT_DEF.body ? base : t, App.certGen.genderOf(S, variant || d.name));
+    }
     return t;
   }
 
