@@ -32,7 +32,14 @@
     return '';
   }
   const ptOf = v => { v = String(v || '').trim(); let m = /^([\d.]+)pt$/.exec(v); if (m) return +m[1]; m = /^([\d.]+)px$/.exec(v); if (m) return +m[1] * 0.75; return 0; };
-  const DROP = /^(SCRIPT|STYLE|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|INPUT|TEMPLATE|HEAD|TITLE|SVG|IFRAME|OBJECT|CANVAS|O:P|XML)$/;
+  /* عناصر واجهة الموقع (أزرار/قوائم/ألوان/شرائط أدوات) لا يجوز أن تدخل نص أي مستند إطلاقًا، ولو لُصقت أو سُحبت بالخطأ */
+  const DROP = /^(SCRIPT|STYLE|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|OPTGROUP|DATALIST|INPUT|LABEL|LEGEND|FIELDSET|FORM|NAV|ASIDE|DIALOG|MENU|OUTPUT|PROGRESS|METER|TEMPLATE|HEAD|TITLE|SVG|IFRAME|OBJECT|EMBED|CANVAS|AUDIO|VIDEO|O:P|XML)$/;
+  const UI_SEL = '[data-ui],.rte-bar,.rte-tbar,.rte-fhead,.rte-bigbtn,.rte-expand,.tb-g,.tb-stat,.hn-panel,.hn-row,.pos-row,.pos-pad,.wd-bar,.wd-b,.wd-sep,.ed-tb,.doc-tab,.btn,.field,.group,.check,.switch,.sel-c-ui';
+  const isUI = n => !!(n && n.nodeType === 1 && ((DROP.test(n.tagName)) || (n.matches && n.matches(UI_SEL))));
+  /** يحذف من عنصر قابل للتحرير أي عنصر واجهة تسلّل إليه (يرجع true إن حذف شيئًا) */
+  function purgeUI(root) { let k = 0; root.querySelectorAll('*').forEach(n => { if (n.isConnected !== false && root.contains(n) && n !== root && isUI(n) && !n.closest('table[data-keep]')) { n.remove(); k++; } }); return k > 0; }
+  /** يزيل عناصر الواجهة من نص HTML قادم من الحافظة قبل إدراجه */
+  function stripUI(html) { const t = document.createElement('template'); t.innerHTML = html || ''; t.content.querySelectorAll('*').forEach(n => { if (isUI(n)) n.remove(); }); return t.innerHTML; }
   function sanitize(html) {
     const t = document.createElement('template');
     t.innerHTML = html || '';
@@ -41,7 +48,7 @@
       node.childNodes.forEach(n => {
         if (n.nodeType === 3) { out += esc(n.nodeValue); return; }
         if (n.nodeType !== 1) return;
-        if (DROP.test(n.tagName) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
+        if (isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
         const tag = ALLOWED[n.tagName];
         const inner = walk(n);
         const st = n.style || {};
@@ -706,5 +713,5 @@
     return list.map(p => '<div class="att-page"><div class="att-cap">' + esc(p.cap) + '</div><img src="' + p.url + '" alt=""></div>');
   }
 
-  g.App = Object.assign(App, { cssColor, footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
+  g.App = Object.assign(App, { isUI, purgeUI, stripUI, cssColor, footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
 })(window);

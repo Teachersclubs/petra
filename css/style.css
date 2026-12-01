@@ -777,3 +777,8 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .hn-row select { width: 150px; }
 
 .salam { text-align: center; font-weight: 700; font-size: var(--body-size); margin: -1mm 0 calc(3mm * var(--sp, 1)); }
+
+/* أشرطة الأدوات والأزرار ليست نصًا: لا تُحدَّد ولا تُنسخ ولا تُسحب مع نص المستند */
+.rte-bar, .rte-tbar, .rte-fhead, .rte-bigbtn, .wd-bar, .ed-bar, .hn-panel, .rte-bar *, .rte-tbar *, .wd-bar * { user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.tb-i { vertical-align: -2px; }
+.rte-tbar label { gap: 3px; }
