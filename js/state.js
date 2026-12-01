@@ -101,7 +101,7 @@
 
   function letterDefaults(internal) {
     return {
-      subX: 0, subY: 0,
+      subX: 0, subY: 0, salam: true,
       number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
       to0: !internal, to1: !internal, to3: !internal, to2: !internal,
       toDir: !!internal, dirName: '', toCustom: '',
@@ -127,7 +127,7 @@
   }
   function delegationDefaults() {
     return {
-      subX: 0, subY: 0, number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
+      subX: 0, subY: 0, salam: true, number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
       to0: false, to1: false, to3: false, to2: false, toCustom: '',
       subject: '',
       kind: 'qualifiers', kindName: 'المربع الذهبي لبطولة كرة القدم', eventName: 'دورة ميلاد القائد الثالثة والعشرين', venue: 'مدينة العقبة',
@@ -191,7 +191,7 @@
   }
   function membersDefaults() {
     return {
-      subX: 0, subY: 0,
+      subX: 0, subY: 0, salam: true,
       number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
       to0: false, to1: false, to3: false, to2: false, toCustom: '',
       subject: 'الانتساب الجديد/الاقتطاع الشهري', amount: 'دينار واحد',
@@ -277,7 +277,7 @@
       members: membersDefaults(),
       cert: certDefaults(),
       circular: {
-        subX: 0, subY: 0,
+        subX: 0, subY: 0, salam: true,
         number: '', subject: '', body: '',
         date: todayISO(), dateManual: false, showDate: true, showHijri: true, hijri: '', hijriManual: false,
         showNumUnder: false, showTitleNum: true,

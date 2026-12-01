@@ -414,6 +414,7 @@
         mkRun('الموضوع:', { font: f, size, b: true, u: true }),
         mkRun(d.subject ? '  ( ' + d.subject + ' )' : '  (        )', { font: f, size, b: true })
       ], { align: 'right', before: sy > 0 ? mm(sy) : 0, indent: sx ? { start: -mm(sx) } : undefined, after: sp(3), keepNext: true }));
+      if (d.salam !== false) out.push(mkPara([mkRun('السلام عليكم ورحمة الله وبركاته', { font: f, size, b: true })], { align: 'center', after: sp(3), keepNext: true }));
     } else {
       if (d.lineShow) {
         const dash = { solid: docx.BorderStyle.SINGLE, dashed: docx.BorderStyle.DASHED, dotted: docx.BorderStyle.DOTTED, double: docx.BorderStyle.DOUBLE }[d.lineStyle] || docx.BorderStyle.SINGLE;
@@ -440,6 +441,7 @@
         mkRun('الموضوع:', { font: f, size, b: true, u: true }),
         mkRun(d.subject ? ' ' + d.subject : '', { font: f, size, b: true })
       ], { align: 'right', before: (+d.subY || 0) > 0 ? mm(+d.subY) : 0, indent: (+d.subX || 0) ? { start: -mm(+d.subX) } : undefined, after: sp(3), keepNext: true }));
+      if (d.salam !== false) out.push(mkPara([mkRun('السلام عليكم ورحمة الله وبركاته', { font: f, size, b: true })], { align: 'center', after: sp(3), keepNext: true }));
     }
 
     if (type === 'members') {
