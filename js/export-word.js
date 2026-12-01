@@ -18,7 +18,7 @@
     return new docx.TextRun({
       text, font: fontOf(o.font), size: Math.round(o.size * 2), sizeComplexScript: Math.round(o.size * 2),
       bold: !!o.b, boldComplexScript: !!o.b, italics: !!o.i, italicsComplexScript: !!o.i,
-      underline: o.u ? { type: docx.UnderlineType.SINGLE } : undefined,
+      underline: o.u ? { type: o.ut || docx.UnderlineType.SINGLE } : undefined,
       rightToLeft: o.rtl !== false, color: o.color ? o.color.replace('#', '') : undefined,
       break: o.br ? 1 : undefined
     });
@@ -32,6 +32,23 @@
       indent: o.indent, border: o.border, keepNext: o.keepNext, keepLines: o.keepLines,
       tabStops: o.tabStops
     });
+  }
+
+  /** سطر «الموضوع» (+ السلام): الموضع بجانب الكلمة أو أسفلها، التسطير ونمطه، المحاذاة والإزاحة */
+  function subjectParas(d, f, size, paren, sp, mm) {
+    const U = docx.UnderlineType, ut = { solid: U.SINGLE, dotted: U.DOTTED, dashed: U.DASH, double: U.DOUBLE }[d.subLineStyle] || U.SINGLE, ln = d.subLine || 'word';
+    const wordU = ln === 'word' || ln === 'both', txtU = (ln === 'text' || ln === 'both') && !!d.subject, below = d.subPos === 'below';
+    const sy = +d.subY || 0, sx = +d.subX || 0, al = /^(center|left)$/.test(d.subAlign) ? d.subAlign : 'right';
+    const base = { align: al, before: sy > 0 ? mm(sy) : 0, indent: sx ? { start: -mm(sx) } : undefined, keepNext: true };
+    const txtRuns = d.subject ? (paren ? [mkRun('( ', { font: f, size, b: true }), mkRun(d.subject, { font: f, size, b: true, u: txtU, ut }), mkRun(' )', { font: f, size, b: true })] : [mkRun(d.subject, { font: f, size, b: true, u: txtU, ut })]) : (paren ? [mkRun('(        )', { font: f, size, b: true })] : []);
+    const word = mkRun('الموضوع:', { font: f, size, b: true, u: wordU, ut });
+    const out = below ? [mkPara([word], Object.assign({}, base, { after: 0 })), mkPara(txtRuns.length ? txtRuns : [mkRun(' ', { font: f, size })], { align: al, after: sp(3), keepNext: true, indent: base.indent })]
+      : [mkPara([word, mkRun('  ', { font: f, size, b: true })].concat(txtRuns), Object.assign({}, base, { after: sp(3) }))];
+    if (d.salam !== false) {
+      const y = +d.salamY || 0, x = +d.salamX || 0;
+      out.push(mkPara([mkRun('السلام عليكم ورحمة الله وبركاته', { font: f, size, b: true })], { align: /^(center|left)$/.test(d.salamAlign) ? d.salamAlign : 'right', before: y > 0 ? mm(y) : 0, indent: x ? { start: -mm(x) } : undefined, after: sp(3), keepNext: true }));
+    }
+    return out;
   }
 
   /* --- HTML نص المستند ← فقرات --- */
@@ -410,11 +427,7 @@
       out.push(...to);
       const sy = +d.subY || 0, sx = +d.subX || 0;
       if (to.length) out.push(spacer(Math.max(0, sp(3) + (sy < 0 ? mm(sy) : 0))));
-      out.push(mkPara([
-        mkRun('الموضوع:', { font: f, size, b: true, u: true }),
-        mkRun(d.subject ? '  ( ' + d.subject + ' )' : '  (        )', { font: f, size, b: true })
-      ], { align: 'right', before: sy > 0 ? mm(sy) : 0, indent: sx ? { start: -mm(sx) } : undefined, after: sp(3), keepNext: true }));
-      if (d.salam !== false) out.push(mkPara([mkRun('السلام عليكم ورحمة الله وبركاته', { font: f, size, b: true })], { align: 'center', after: sp(3), keepNext: true }));
+      out.push(...subjectParas(d, f, size, true, sp, mm));
     } else {
       if (d.lineShow) {
         const dash = { solid: docx.BorderStyle.SINGLE, dashed: docx.BorderStyle.DASHED, dotted: docx.BorderStyle.DOTTED, double: docx.BorderStyle.DOUBLE }[d.lineStyle] || docx.BorderStyle.SINGLE;
@@ -437,11 +450,7 @@
       out.push(mkPara([mkRun(App.circTitle(S), { font: f, size: d.titleSize, b: true })], { align: d.titleAlign }));
       if (d.showTitleNum) out.push(mkPara([mkRun('تعميم رقم ' + (d.number || ''), { font: f, size: 14, b: true })], { align: d.titleAlign, after: sp(6) }));
       else out.push(spacer(Math.max(0, sp(4) + ((+d.subY || 0) < 0 ? mm(+d.subY) : 0))));
-      out.push(mkPara([
-        mkRun('الموضوع:', { font: f, size, b: true, u: true }),
-        mkRun(d.subject ? ' ' + d.subject : '', { font: f, size, b: true })
-      ], { align: 'right', before: (+d.subY || 0) > 0 ? mm(+d.subY) : 0, indent: (+d.subX || 0) ? { start: -mm(+d.subX) } : undefined, after: sp(3), keepNext: true }));
-      if (d.salam !== false) out.push(mkPara([mkRun('السلام عليكم ورحمة الله وبركاته', { font: f, size, b: true })], { align: 'center', after: sp(3), keepNext: true }));
+      out.push(...subjectParas(d, f, size, false, sp, mm));
     }
 
     if (type === 'members') {

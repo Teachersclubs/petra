@@ -352,12 +352,28 @@
   }
   /** موضع كلمة «الموضوع» (مم): subY رأسي (+ للأسفل)، subX أفقي (+ لليمين) */
   function subStyle(d) {
-    const y = +d.subY || 0, x = +d.subX || 0;
-    if (!y && !x) return '';
-    return ' style="' + (y > 0 ? 'padding-top:' + y + 'mm;' : y < 0 ? 'margin-top:' + y + 'mm;' : '') + (x ? 'position:relative;left:' + x + 'mm;' : '') + '"';
+    const y = +d.subY || 0, x = +d.subX || 0, al = /^(center|left)$/.test(d.subAlign) ? d.subAlign : '';
+    if (!y && !x && !al) return '';
+    return ' style="' + (al ? 'text-align:' + al + ';' : '') + (y > 0 ? 'padding-top:' + y + 'mm;' : y < 0 ? 'margin-top:' + y + 'mm;' : '') + (x ? 'position:relative;left:' + x + 'mm;' : '') + '"';
+  }
+  /** سطر الموضوع: نص بجانب الكلمة أو أسفلها، وتسطير للكلمة و/أو للنص (بعرض النص تلقائيًا) بنمط اختياري */
+  const ULST = { solid: 'solid', dotted: 'dotted', dashed: 'dashed', double: 'double' };
+  function subjectHTML(d, paren) {
+    const ln = d.subLine || 'word', st = ULST[d.subLineStyle] || 'solid', ud = 'text-decoration:underline;text-decoration-style:' + st + ';text-underline-offset:3px;';
+    const word = (ln === 'word' || ln === 'both') ? '<u style="text-decoration-style:' + st + '">الموضوع:</u>' : 'الموضوع:';
+    let txt;
+    if (d.subject) { let t = esc(d.subject); if (ln === 'text' || ln === 'both') t = '<span style="' + ud + '">' + t + '</span>'; txt = paren ? '( ' + t + ' )' : t; }
+    else txt = paren ? ph('(&nbsp;&nbsp;&nbsp;&nbsp;)') : '';
+    const below = d.subPos === 'below';
+    return '<div class="subject' + (below ? ' sub-below' : '') + '"' + subStyle(d) + '>' + word + (below ? '<span class="sub-l2">' + txt + '</span>' : ' ' + txt) + '</div>';
   }
   /** «السلام عليكم ورحمة الله وبركاته» بعد الموضوع (اختياري) */
-  const salamHTML = d => d.salam === false ? '' : '<div class="salam">السلام عليكم ورحمة الله وبركاته</div>';
+  const salamHTML = d => {
+    if (d.salam === false) return '';
+    const y = +d.salamY || 0, x = +d.salamX || 0, al = /^(center|left)$/.test(d.salamAlign) ? d.salamAlign : '';
+    const st = (al ? 'text-align:' + al + ';' : '') + (y > 0 ? 'padding-top:' + y + 'mm;' : y < 0 ? 'margin-top:' + y + 'mm;' : '') + (x ? 'position:relative;left:' + x + 'mm;' : '');
+    return '<div class="salam"' + (st ? ' style="' + st + '"' : '') + '>السلام عليكم ورحمة الله وبركاته</div>';
+  };
   function recipStyle(S, type) {
     if (type !== 'thanks') return '';
     const y = +S.thanks.toY || 0, x = +S.thanks.toX || 0;
@@ -389,7 +405,7 @@
     return headerHTML(S, E) +
       '<div class="date-row">' + numCell + dateCells + '</div>' +
       (list.length ? '<div class="recipients"' + recipStyle(S, type) + '>' + list.join('') + '</div>' : '') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' + salamHTML(d) +
+      subjectHTML(d, true) + salamHTML(d) +
       '<div class="body">' + (body || ph('نص الكتاب…')) + '</div>' +
       '<div class="closing">' + CLOSING + '</div>' +
       signHTML(S, type);
@@ -414,7 +430,7 @@
     return headerHTML(S, E) + line + dateBlock +
       '<div class="c-title" style="font-size:' + d.titleSize + 'pt;text-align:' + d.titleAlign + '">' + esc(circTitle(S)) + '</div>' +
       (d.showTitleNum ? '<div class="c-num" style="text-align:' + d.titleAlign + '">تعميم رقم ' + (d.number ? esc(d.number) : '') + '</div>' : '<div style="height:4mm"></div>') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? esc(d.subject) : '') + '</div>' + salamHTML(d) +
+      subjectHTML(d, false) + salamHTML(d) +
       '<div class="body" style="text-align:' + d.bodyAlign + '">' + (body || ph('نص التعميم…')) + '</div>' +
       '<div class="closing">' + CLOSING + '</div>' +
       signHTML(S, 'circular');
@@ -582,7 +598,7 @@
     const intro = d.showIntro ? (d.introText.trim() ? esc(d.introText.trim()).replace(/\n/g, '<br>') : esc(dgIntro(S))) : '';
     return headerHTML(S, E) + dateRowHTML(d) +
       (list.length ? '<div class="recipients">' + list.join('') + '</div>' : '') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' + salamHTML(d) +
+      subjectHTML(d, true) + salamHTML(d) +
       (intro ? '<div class="body dg-intro">' + intro + '</div>' : '') +
       (body ? '<div class="body dg-body">' + body + '</div>' : '') +
       (d.showAdmins ? dgTableHTML(S, 'admins', d.titleAdmin) : '') +
@@ -609,7 +625,7 @@
     const intro = d.showIntro ? (d.introText.trim() ? esc(d.introText.trim()).replace(/\n/g, '<br>') : esc(mbIntro(S))) : '';
     return headerHTML(S, E) + dateRowHTML(d) +
       (list.length ? '<div class="recipients">' + list.join('') + '</div>' : '') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' + salamHTML(d) +
+      subjectHTML(d, true) + salamHTML(d) +
       (intro ? '<div class="body dg-intro">' + intro + '</div>' : '') +
       (body ? '<div class="body dg-body">' + body + '</div>' : '') +
       dgTableHTML(memView(S), 'admins', d.tableTitle.trim() ? d.tableTitle : null) +
