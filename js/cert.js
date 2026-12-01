@@ -104,7 +104,7 @@
     const lg = d.logoShow && logo && logo.data
       ? '<img class="ct-logo" alt="" src="' + logo.data + '" style="width:' + d.logoSize + 'mm;left:calc(50% + ' + d.logoX + 'mm);top:' + (14 + (+d.logoY || 0)) + 'mm">' : '';
     const lead = d.leadOn ? '<div class="ct-lead">' + esc(leadText(S)) + '</div>' : '';
-    const nm = '<div class="ct-name" style="font-size:' + d.nameSize + 'pt;color:' + esc(d.nameColor) + ';font-weight:' + (d.nameBold ? 800 : 400) + ';' + fontCss(d.nameFont) + off(d.nameX, d.nameY) + '">' + (d.honorific ? esc(App.certGen.honor(S, name)) + ' ' : '') + (name ? esc(name) : ph('اسم المكرَّم')) + '</div>';
+    const nm = '<div class="ct-name" style="font-size:' + d.nameSize + 'pt;color:' + esc(d.nameColor) + ';font-weight:' + (d.nameBold ? 800 : 400) + ';' + fontCss(d.nameFont) + off(d.nameX, d.nameY) + '">' + esc(App.certGen.honorPrefix(S, name)) + (name ? esc(name) : ph('اسم المكرَّم')) + '</div>';
     const mst = 'font-size:' + d.mainSize + 'pt;color:' + esc(d.mainColor) + ';font-weight:' + (d.mainBold ? 700 : 400) + ';' + fontCss(d.mainFont) + off(d.mainX, d.mainY);
     const bodyTxt = App.certGen.classicBody(S, name);
     const main = bodyTxt ? '<div class="ct-main" style="' + mst + '">' + esc(bodyTxt).replace(/\n/g, '<br>') + '</div>' : '<div class="ct-main" style="' + mst + '">' + ph('نص الشهادة') + '</div>';

@@ -16,7 +16,7 @@
       const nm = (variant || d.name || '').trim(), h = d.q_honor || '';
       if (!nm) return '';
       const G = App.certGen, hh = G.honor(S, nm, 'q_honor'), gd = G.resolve(S, nm);
-      return (hh ? hh + ' ' : '') + nm + (d.q_suffix && hh ? ' ' + (gd.src === 'default' && FEM.includes(hh) || gd.g === 'f' ? 'المحترمة' : 'المحترم') + '،' : '');
+      return G.honorPrefix(S, nm, 'q_honor') + nm + (d.q_suffix && hh ? ' ' + (gd.src === 'default' && FEM.includes(hh) || gd.g === 'f' ? 'المحترمة' : 'المحترم') + '،' : '');
     }
     const t = v('t') || '';
     if (id === 'title' && d.kind !== 'custom') { const K = App.certGen.KIND_TITLE; if (!t.trim() || Object.values(K).includes(t.trim())) return K[d.kind] || K.thanks; }
