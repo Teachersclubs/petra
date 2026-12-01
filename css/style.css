@@ -143,6 +143,9 @@ fieldset.group legend { padding: 0 6px; font-weight: 700; font-size: 13px; color
 .rte-bar button:hover { background: var(--brand-soft); color: var(--brand); }
 .rte-fhead { display: none; }
 .rte-expand { font-size: 12px; padding: 0 8px; }
+.rte-bigbtn { display: block; width: 100%; padding: 8px 10px; margin: 0 0 6px; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
+.rte-bigbtn:hover { filter: brightness(1.12); }
+.rte.rte-float .rte-bigbtn { display: none; }
 .rte.rte-float { position: fixed; z-index: 70; top: 76px; right: 16px; width: min(700px, 94vw); height: 72vh; min-width: 320px; min-height: 260px; display: flex; flex-direction: column; resize: both; overflow: hidden; box-shadow: 0 18px 60px rgba(15,23,42,.35), 0 0 0 1px var(--line); border-radius: 10px; background: var(--surface); }
 .rte.rte-float .rte-fhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 12px; background: var(--brand); color: #fff; font-size: 12px; font-weight: 700; cursor: move; touch-action: none; user-select: none; }
 .rte.rte-float .rte-fhead button { background: rgba(255,255,255,.2); color: #fff; border: 0; border-radius: 6px; padding: 3px 10px; cursor: pointer; font: inherit; }
