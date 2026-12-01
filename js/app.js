@@ -450,7 +450,7 @@
           sync(); toast('تم إدراج الصورة — انقر عليها للتكبير أو التصغير');
         } catch (err) { toast('تعذّر قراءة الصورة'); }
       });
-      const sync = () => { App.setPath(S, path, App.sanitize(area.innerHTML)); changed(); };
+      const sync = () => { App.purgeUI(area); App.setPath(S, path, App.sanitize(area.innerHTML)); changed(); };
       area.addEventListener('input', sync);
       if (App.tables) App.tables.attach(area, sync, rte);
       area.addEventListener('keydown', e => {

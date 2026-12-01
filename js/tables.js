@@ -24,7 +24,7 @@
   const ncols = grid => grid.reduce((m, r) => Math.max(m, (r || []).length), 0);
 
   function attach(area, sync, rte) {
-    const bar = doc.createElement('div'); bar.className = 'rte-tbar'; bar.hidden = true;
+    const bar = doc.createElement('div'); bar.className = 'rte-tbar'; bar.setAttribute('data-ui', ''); bar.setAttribute('contenteditable', 'false'); bar.draggable = false; bar.hidden = true;
     rte.insertBefore(bar, area);
     let sel = [], anchor = null, status = null;
     const tableOf = n => { if (!n) return null; if (n.nodeType === 3) n = n.parentNode; return n.closest ? n.closest('table') : null; };
@@ -136,7 +136,7 @@
     bar.innerHTML =
       '<span class="tb-g"><b>جدول</b>' + B('rowA', '↑ صف', 'إضافة صف فوق') + B('rowB', '↓ صف', 'إضافة صف تحت') + B('colR', '→ عمود', 'إضافة عمود على اليمين') + B('colL', '← عمود', 'إضافة عمود على اليسار') + B('delRow', '✕ صف', 'حذف الصف') + B('delCol', '✕ عمود', 'حذف العمود') + B('delTbl', '🗑 جدول', 'حذف الجدول') + '</span>' +
       '<span class="tb-g"><b>خلايا</b>' + B('merge', '⊞ دمج', 'دمج الخلايا المحددة (حدّد بالسحب)') + B('split', '⊟ فصل', 'فصل الخلية المدموجة') + B('header', 'صف عناوين', 'تحويل الصف إلى عناوين/عادي') + B('zebra', 'تظليل متناوب', 'تلوين الصفوف بالتناوب') + '</span>' +
-      '<span class="tb-g"><b>تنسيق</b><label title="لون تعبئة الخلية">🎨<input type="color" data-t="fill" value="#fff2cc"></label>' + B('noFill', 'بلا تعبئة', 'إزالة لون الخلية') + '<label title="لون النص">A<input type="color" data-t="color" value="#c00000"></label>' + B('bold', '<b>B</b>', 'عريض للخلايا') +
+      '<span class="tb-g"><b>تنسيق</b><label title="لون تعبئة الخلية"><svg class="tb-i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 11 12 4l7 7-6 6a2 2 0 0 1-3 0zM20 15s2 2.3 2 3.5a2 2 0 0 1-4 0C18 17.3 20 15 20 15z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><input type="color" data-t="fill" value="#fff2cc"></label>' + B('noFill', 'بلا تعبئة', 'إزالة لون الخلية') + '<label title="لون النص"><svg class="tb-i" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 19 12 4l7 15M8.5 14h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><input type="color" data-t="color" value="#c00000"></label>' + B('bold', '<b>B</b>', 'عريض للخلايا') +
       '<select data-t="size" title="حجم الخط"><option value="">حجم</option>' + [8, 9, 10, 11, 12, 14, 16, 18, 20].map(n => '<option>' + n + '</option>').join('') + '</select>' +
       B('al:right', '⇥', 'محاذاة يمين') + B('al:center', '≡', 'توسيط') + B('al:left', '⇤', 'محاذاة يسار') + B('va:top', '⤒', 'أعلى الخلية') + B('va:middle', '↕', 'وسط الخلية رأسيًا') + B('va:bottom', '⤓', 'أسفل الخلية') +
       '<select data-t="borders" title="الحدود"><option value="">الحدود</option><option value="all">كل الحدود</option><option value="outer">إطار خارجي فقط</option><option value="thick">حدود سميكة</option><option value="none">بلا حدود</option></select></span>' +
@@ -189,6 +189,18 @@
       grid = gridOf(t);
       mx.forEach((row, i) => row.forEach((cell, j) => { const x = grid[r0 + i] && grid[r0 + i][c0 + j]; if (!x) return; x.innerHTML = cell.html || '<br>'; ['backgroundColor', 'color', 'textAlign', 'verticalAlign', 'fontWeight'].forEach(k => { x.style[k] = (cell.st && cell.st[k]) || ''; }); }));
     }
+    /* الإفلات (سحب نص من أي مكان): يُنظَّف كاللصق، ولا تدخل عناصر الواجهة */
+    area.addEventListener('dragover', e => { if (e.dataTransfer && /text\/html|text\/plain/.test((e.dataTransfer.types || []).join())) e.preventDefault(); });
+    area.addEventListener('drop', e => {
+      const dt = e.dataTransfer; if (!dt || (dt.files && dt.files.length)) return;
+      const html = dt.getData('text/html'), txt = dt.getData('text/plain'); if (!html && !txt) return;
+      e.preventDefault(); e.stopPropagation();
+      let r = null; if (doc.caretRangeFromPoint) r = doc.caretRangeFromPoint(e.clientX, e.clientY); else if (doc.caretPositionFromPoint) { const cp = doc.caretPositionFromPoint(e.clientX, e.clientY); if (cp) { r = doc.createRange(); r.setStart(cp.offsetNode, cp.offset); } }
+      if (r && area.contains(r.startContainer)) { const s = g.getSelection(); s.removeAllRanges(); s.addRange(r); } else area.focus();
+      doPaste(html, txt, false);
+    });
+    /* حارس: أي عنصر واجهة يتسلل إلى الصندوق يُحذف فورًا قبل الحفظ */
+    area.addEventListener('input', () => { if (App.purgeUI(area)) sync(); });
     let plainNext = false;
     area.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') plainNext = true; });
     area.addEventListener('paste', e => {
@@ -228,7 +240,7 @@
       if (n.nodeType === 3) { out += App.esc(n.nodeValue.replace(/[\r\n\t  ]+/g, ' ')); return; }
       if (n.nodeType !== 1) return; const tg = n.tagName;
       if (tg === 'BR') { out += '<br>'; return; }
-      if (/^(STYLE|SCRIPT|META|LINK|TITLE|O:P|XML|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|INPUT|TEMPLATE|HEAD|SVG|IFRAME|OBJECT|CANVAS)$/.test(tg) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
+      if (/^(META|LINK)$/.test(tg) || App.isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
       if (/^(P|DIV|LI|H[1-6]|TR)$/.test(tg)) { out += inlineHTML(n, w) + '<br>'; return; }
       let r = inlineHTML(n, w); if (!r) return; const o = styleOf(n, w);
       const own = {}; if (tg === 'A') { o.color = ''; o.u = false; } if (o.color && o.color !== inheritCol) own.color = o.color; if (o.backgroundColor && !/^(TD|TH|TABLE|TR)$/.test(tg)) own.backgroundColor = o.backgroundColor;
@@ -244,7 +256,7 @@
     node.childNodes.forEach(n => {
       if (n.nodeType === 3) { buf += App.esc(n.nodeValue.replace(/[\r\n\t  ]+/g, ' ')); return; }
       if (n.nodeType !== 1) return; const tg = n.tagName;
-      if (/^(STYLE|SCRIPT|META|LINK|TITLE|O:P|XML|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|INPUT|TEMPLATE|HEAD|SVG|IFRAME|OBJECT|CANVAS)$/.test(tg) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
+      if (/^(META|LINK)$/.test(tg) || App.isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
       if (tg === 'TABLE') { flush(); out += tableHTML(n, w); return; }
       if (/^(UL|OL)$/.test(tg)) { flush(); out += '<' + tg.toLowerCase() + '>' + Array.from(n.children).filter(x => x.tagName === 'LI').map(li => '<li>' + inlineHTML(li, w) + '</li>').join('') + '</' + tg.toLowerCase() + '>'; return; }
       if (/^(P|DIV|H[1-6]|LI|BLOCKQUOTE|SECTION|ARTICLE|CENTER)$/.test(tg)) { flush(); if (n.querySelector('table,ul,ol,p,div')) { out += blockHTML(n, w); } else { const o = styleOf(n, w), h = inlineHTML(n, w); if (h.replace(/<br>|\s/g, '')) { const al = o.textAlign && o.textAlign !== 'right' ? ' style="text-align:' + o.textAlign + '"' : ''; let hh = h; if (o.color) hh = '<span style="color:' + o.color + ';">' + hh + '</span>'; if (o.fontWeight || /^H/.test(tg)) hh = '<b>' + hh + '</b>'; out += '<p' + al + '>' + hh + '</p>'; } } return; }
