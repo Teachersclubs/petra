@@ -400,9 +400,9 @@
           rte.classList.add('rte-float'); area.focus();
         };
         const close = () => { if (!rte.classList.contains('rte-float')) return; rte.classList.remove('rte-float'); rte.style.cssText = ''; if (ph) { ph.remove(); ph = null; } };
-        const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'rte-expand'; eb.textContent = '⤢ تكبير'; eb.title = 'فتح صندوق الكتابة بنافذة عائمة أكبر مع بقاء المعاينة ظاهرة';
+        const eb = document.createElement('button'); eb.type = 'button'; eb.className = 'rte-expand'; eb.textContent = '⤢ تكبير صندوق الكتابة (نافذة عائمة)'; eb.title = 'فتح صندوق الكتابة بنافذة عائمة أكبر مع بقاء المعاينة ظاهرة';
         eb.addEventListener('mousedown', e => e.preventDefault()); eb.addEventListener('click', () => rte.classList.contains('rte-float') ? close() : open());
-        bar.insertBefore(eb, bar.firstChild);
+        eb.className = 'rte-expand rte-bigbtn'; rte.insertBefore(eb, head);
         head.querySelector('button').addEventListener('click', close);
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && rte.classList.contains('rte-float')) close(); });
         head.addEventListener('pointerdown', e => { if (e.target.tagName === 'BUTTON') return; const r = rte.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top }; head.setPointerCapture(e.pointerId); });
