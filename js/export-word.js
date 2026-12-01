@@ -613,8 +613,8 @@
     const nm = variant || d.name;
     if (d.leadOn) out.push(mkPara([mkRun(App.certLead(S), { font: tf, size: ts, b: d.textBold, color: tc })], { align: ta, line: 400, after: mm(1), indent: ind(+d.textX || 0) }));
     const nY = +d.nameY || 0, mY = +d.mainY || 0;
-    out.push(mkPara([mkRun(((d.honorific ? d.honorific + ' ' : '') + (nm || '')) || ' ', { font: fnt(d.nameFont), size: d.nameSize, b: d.nameBold, color: hx(d.nameColor) })], { align: 'center', line: 400, before: mm(Math.max(0, nY)), after: mm(Math.max(0, 1 - nY)), indent: ind((+d.textX || 0) + (+d.nameX || 0)) }));
-    out.push(mkPara((d.text.trim() || ' ').split('\n').map((x, i) => mkRun(x, { font: fnt(d.mainFont), size: d.mainSize, b: d.mainBold, color: hx(d.mainColor), br: i > 0 })), { align: ta, line: 400, before: mm(Math.max(0, mY)), after: mm(6), indent: ind((+d.textX || 0) + (+d.mainX || 0)) }));
+    out.push(mkPara([mkRun(((d.honorific ? App.certGen.honor(S, nm) + ' ' : '') + (nm || '')) || ' ', { font: fnt(d.nameFont), size: d.nameSize, b: d.nameBold, color: hx(d.nameColor) })], { align: 'center', line: 400, before: mm(Math.max(0, nY)), after: mm(Math.max(0, 1 - nY)), indent: ind((+d.textX || 0) + (+d.nameX || 0)) }));
+    out.push(mkPara((App.certGen.classicBody(S, nm) || ' ').split('\n').map((x, i) => mkRun(x, { font: fnt(d.mainFont), size: d.mainSize, b: d.mainBold, color: hx(d.mainColor), br: i > 0 })), { align: ta, line: 400, before: mm(Math.max(0, mY)), after: mm(6), indent: ind((+d.textX || 0) + (+d.mainX || 0)) }));
     out.push(await signatureBlock(S, 'cert'));
     if (S.cert.dateOn) { const dp = certDatePara(S, +S.cert.dateX || 0, { font: S.cert.dateFont || S.font, size: +S.cert.dateSize || 11, bold: S.cert.dateBold, color: S.cert.dateColor }); if (dp) out.push(dp); }
     return {
@@ -695,7 +695,7 @@
   function fileName(S, type) {
     const d = S[type];
     if (type === 'leave') return cleanName('نموذج طلب إجازة سنوية' + (d.name ? ' - ' + d.name : '')) || 'annual-leave';
-    const n = type === 'cert' ? cleanName((d.kind === 'excel' ? 'شهادة تفوق' : 'شهادة شكر وتقدير') + (d.name ? ' - ' + d.name : '')) : cleanName(d.subject);
+    const n = type === 'cert' ? cleanName((d.kind === 'excel' ? 'شهادة تفوق' : d.kind === 'participation' ? 'شهادة مشاركة' : 'شهادة شكر وتقدير') + (d.name ? ' - ' + d.name : '')) : cleanName(d.subject);
     if (n) return n;
     const extra = type === 'assign' ? d.assignee : type === 'claim' ? d.owner : '';
     const fb = cleanName(DOC_TITLES[type] + (extra ? ' - ' + extra : '') + (d.number ? ' ' + d.number : ''));

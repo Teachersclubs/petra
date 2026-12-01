@@ -174,7 +174,7 @@
   function certDefaults() {
     return Object.assign(t2Defaults(), {
       tpl: 'classic', kind: 'thanks', customTitle: '', clubText: '', name: '',
-      leadOn: true, leadText: '', honorific: 'المعلم',
+      leadOn: true, leadText: '', honorific: 'المعلم', gender: 'auto', textAuto: true, bodyAuto: true, activity: '', genV: false,
       text: 'تقديراً للجهود المبذولة والعطاء المتميز، متمنين دوام التوفيق والنجاح.',
       copiesOn: false, copiesText: '',
       logoShow: true, logoSize: 38, logoX: 0, logoY: 0,
@@ -384,6 +384,8 @@
       if (rc.nameSize == null) { c.nameSize = Math.round((+rc.textSize || 18) * 1.12); c.nameColor = rc.textColor || c.nameColor; c.nameFont = rc.textFont || ''; }
       if (rc.mainSize == null) { c.mainSize = +rc.textSize || 18; c.mainColor = rc.textColor || c.mainColor; c.mainFont = rc.textFont || ''; c.mainBold = !!rc.textBold; } }
     if (d.cert.text === CERT_TEXT_OLD) d.cert.text = certDefaults().text;
+    // المخاطبة التلقائية: من لم يعدّل النص الافتراضي يحصل على النص التلقائي، ومن عدّله يبقى نصه كما كتب (مرة واحدة)
+    if (!d.cert.genV) { const c = d.cert; c.genV = true; c.textAuto = !String(c.text || '').trim() || c.text === certDefaults().text; c.bodyAuto = !c.q_body_t || c.q_body_t === T2_TXT_DEF.body; }
     ['clubFont', 'titleFont', 'textFont', 'nameFont', 'mainFont'].forEach(k => { if (d.cert[k] && !known(d.cert[k])) d.cert[k] = ''; });
     if (d.members.amount === 'دينارا واحدا') d.members.amount = 'دينار واحد';
     if (d.delegation.kindName === 'كرة القدم للمربع الذهبي لدورة ميلاد القائد 23') d.delegation.kindName = 'المربع الذهبي لبطولة كرة القدم';

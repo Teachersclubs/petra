@@ -87,6 +87,9 @@
     $$('[data-cert-only]').forEach(el => { el.hidden = (S.cert.tpl === 'canva') !== (el.dataset.certOnly === 't2'); });
     { const ts = $('#certTplSel'); if (ts) ts.value = S.cert.tpl; $$('[data-cert-tpl]').forEach(b => b.classList.toggle('on', b.dataset.certTpl === S.cert.tpl)); }
     $$('[data-show-if]').forEach(el => { el.hidden = !App.getPath(S, el.dataset.showIf); });
+    $$('[data-hide-if]').forEach(el => { el.hidden = !!App.getPath(S, el.dataset.hideIf); });
+    $$('[data-gender-hint]').forEach(el => { el.textContent = 'الصيغة المعتمدة الآن: ' + App.certGen.hintText(S); });
+    $$('[data-auto-prev]').forEach(el => { const G = App.certGen, nm = S.cert.name; el.textContent = S.cert.tpl === 'canva' ? G.bodyAddr(S, nm, App.T2_TXT_DEF.body.replace('نادي معلمي البترا', App.certClub(S))).split('\n')[0] : G.classicBody(S, nm); });
     $$('[data-out-path]').forEach(o => { o.textContent = App.getPath(S, o.dataset.outPath); });
     $$('.people-card').forEach(card => {
       const P = S.people[card.dataset.person];
@@ -127,6 +130,9 @@
       else if (v && !d.hijri) d.hijri = App.formatHijri(d.date);
     }
     if (el.hasAttribute && el.hasAttribute('data-geo') && !acceptGeo(path === 'people.protect')) { refreshControls(); return; }
+    if (path === 'cert.q_body_t') S.cert.bodyAuto = false;
+    if (path === 'cert.textAuto' && !v) S.cert.text = App.certGen.classicBody(Object.assign({}, S, { cert: Object.assign({}, S.cert, { textAuto: true }) }), S.cert.name);
+    if (path === 'cert.bodyAuto' && !v) S.cert.q_body_t = App.certGen.bodyAddr(S, S.cert.name, App.T2_TXT_DEF.body.replace('نادي معلمي البترا', App.certClub(S)));
     if (path === 'font' || path === 'footer.font') applyFonts();
     refreshControls(el);
     changed();
@@ -986,8 +992,13 @@
         '<label class="check"><input type="checkbox" data-doc-bind="' + k + 'on"> <span>إظهار</span></label>' + f + t2Pos(e.id) + '</div></details>';
     }).join('');
     return '<fieldset class="group"><legend>المكرَّم</legend>' +
-      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.q_honor"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالب</option><option>الطالبة</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option></select></label>' +
+      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.q_honor"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالب</option><option>الطالبة</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option><option>المشارك</option><option>المشاركة</option></select></label>' +
       '<label class="field"><span>الاسم</span><input type="text" data-doc-bind="cert.name" placeholder="اسم المكرَّم"></label></div>' +
+      '<label class="field"><span>نوع الشهادة</span><select data-doc-bind="cert.kind"><option value="thanks">شكر وتقدير</option><option value="excel">شهادة تفوق</option><option value="participation">شهادة مشاركة</option><option value="custom">نص آخر (عنوان من عنصر «عنوان الشهادة»)</option></select></label>' +
+      '<label class="field"><span>المخاطبة (مذكر / مؤنث)</span><select data-doc-bind="cert.gender"><option value="auto">تلقائي بحسب الاسم والصفة</option><option value="m">مذكر دائمًا</option><option value="f">مؤنث دائمًا</option></select><small data-gender-hint></small></label>' +
+      '<label class="field"><span>النشاط / الفعالية <small>(يظهر في «شهادة مشاركة»: شارك في …)</small></span><input type="text" data-doc-bind="cert.activity" placeholder="مثال: الدورة التدريبية للتعلّم النشط"></label>' +
+      '<label class="check"><input type="checkbox" data-doc-bind="cert.bodyAuto"> <span>نص الشهادة تلقائي بحسب النوع ومذكر/مؤنث الاسم</span></label>' +
+      '<p class="hint" data-show-if="cert.bodyAuto">بداية النص: <b data-auto-prev></b></p><p class="hint" data-hide-if="cert.bodyAuto">تستخدم نصك من عنصر «نص الشهادة» أدناه (يمكنك كتابة {له|لها} للتبديل التلقائي).</p>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.q_suffix"> <span>إضافة «المحترم/المحترمة،» بعد الاسم</span></label>' +
       '<div class="row2"><label class="field"><span>التاريخ (الموافق)</span><input type="date" data-doc-bind="cert.date"></label>' +
       '<label class="field"><span>الهجري <small>(فارغ = تلقائي)</small></span><input type="text" data-doc-bind="cert.hijri"></label></div></fieldset>' +
@@ -1014,13 +1025,13 @@
       '<label class="field"><span>السطر <small>(اتركه فارغًا ليُكتب تلقائيًا «نادي معلمي …»)</small></span><input type="text" data-doc-bind="cert.clubText" placeholder="نادي معلمي ..."></label>' +
       certStyle('club') + certPos('club', 'مكان اسم النادي') + '</fieldset>' +
       '<fieldset class="group"><legend>٣) العنوان</legend>' +
-      '<label class="field"><span>نوع الشهادة</span><select data-doc-bind="cert.kind"><option value="thanks">شكر وتقدير</option><option value="excel">شهادة تفوق</option><option value="custom">نص آخر (اكتبه أدناه)</option></select></label>' +
+      '<label class="field"><span>نوع الشهادة</span><select data-doc-bind="cert.kind"><option value="thanks">شكر وتقدير</option><option value="excel">شهادة تفوق</option><option value="participation">شهادة مشاركة</option><option value="custom">نص آخر (اكتبه أدناه)</option></select></label>' +
       '<label class="field"><span>نص العنوان الاختياري <small>(عند اختيار «نص آخر»)</small></span><input type="text" data-doc-bind="cert.customTitle" placeholder="مثال: شهادة مشاركة"></label>' +
       certStyle('title') + certPos('title', 'مكان العنوان') + '</fieldset>' +
       '<fieldset class="group"><legend>٤) النص</legend>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.leadOn"> <span>إظهار الجملة التمهيدية «يتقدّم نادي … بالشكر والتقدير إلى»</span></label>' +
       '<label class="field"><span>تعديل الجملة التمهيدية <small>(اتركه فارغًا للجملة التلقائية)</small></span><input type="text" data-doc-bind="cert.leadText" placeholder="يتقدّم نادي معلمي ... بالشكر والتقدير إلى"></label>' +
-      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.honorific"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالبة</option><option>الطالب</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option></select></label>' +
+      '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.honorific"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالبة</option><option>الطالب</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option><option>المشارك</option><option>المشاركة</option></select></label>' +
       '<label class="field"><span>الاسم</span><input type="text" data-doc-bind="cert.name" placeholder="اسم المكرَّم"></label></div>' +
       '<details class="t2-el" open><summary>الجملة التمهيدية (الخط والمكان)</summary><div>' + certStyle('text') +
       '<div class="row2"><label class="field"><span>المحاذاة</span><select data-doc-bind="cert.textAlign"><option value="center">وسط</option><option value="right">يمين</option><option value="left">يسار</option><option value="justify">ضبط</option></select></label>' +
@@ -1029,7 +1040,11 @@
       '<details class="t2-el" open><summary>اسم المكرَّم — سطر مستقل (الخط والمكان)</summary><div>' + certStyle('name') +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.nameBold"> <span>خط عريض (سماكة الخط)</span></label>' +
       certPos('name', 'مكان اسم المكرَّم') + '</div></details>' +
-      '<label class="field"><span>النص أسفل الاسم</span><textarea rows="4" data-doc-bind="cert.text"></textarea></label>' +
+      '<fieldset class="group"><legend>المخاطبة ونص التكريم</legend>' + '<label class="field"><span>المخاطبة (مذكر / مؤنث)</span><select data-doc-bind="cert.gender"><option value="auto">تلقائي بحسب الاسم والصفة</option><option value="m">مذكر دائمًا</option><option value="f">مؤنث دائمًا</option></select><small data-gender-hint></small></label>' +
+      '<label class="field"><span>النشاط / الفعالية <small>(يظهر في «شهادة مشاركة»: شارك في …)</small></span><input type="text" data-doc-bind="cert.activity" placeholder="مثال: الدورة التدريبية للتعلّم النشط"></label>' +
+      '<label class="check"><input type="checkbox" data-doc-bind="cert.textAuto"> <span>نص التكريم تلقائي (يتغيّر بحسب نوع الشهادة ومذكر/مؤنث الاسم)</span></label>' +
+      '<p class="hint" data-show-if="cert.textAuto">النص الحالي: <b data-auto-prev></b></p>' +
+      '<label class="field" data-hide-if="cert.textAuto"><span>النص أسفل الاسم <small>(للتبديل التلقائي اكتب {له|لها} أو {ه|ها} وسيُختار المناسب)</small></span><textarea rows="4" data-doc-bind="cert.text"></textarea></label></fieldset>' +
       '<details class="t2-el" open><summary>النص أسفل الاسم (الخط والمكان)</summary><div>' + certStyle('main') +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.mainBold"> <span>خط عريض (سماكة الخط)</span></label>' +
       certPos('main', 'مكان النص أسفل الاسم') + '</div></details>' +

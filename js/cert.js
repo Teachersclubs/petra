@@ -80,7 +80,7 @@
   const tplOf = S => TPLS.find(t => t.id === (S.cert && S.cert.tpl)) || TPLS[0];
   const SVG_URL = TPLS[0].url;
 
-  function title(d) { return d.kind === 'excel' ? 'شهادة تفوق' : d.kind === 'custom' ? (d.customTitle || '').trim() : 'شكر وتقدير'; }
+  function title(d) { return d.kind === 'excel' ? 'شهادة تفوق' : d.kind === 'participation' ? 'شهادة مشاركة' : d.kind === 'custom' ? (d.customTitle || '').trim() : 'شكر وتقدير'; }
   function clubLine(S) {
     const d = S.cert;
     if ((d.clubText || '').trim()) return d.clubText.trim();
@@ -91,7 +91,7 @@
   const fontCss = n => n ? "font-family:'" + n + "',Tahoma,Arial,sans-serif;" : '';
   const off = (x, y) => (+x || +y) ? 'left:' + (+x || 0) + 'mm;top:' + (+y || 0) + 'mm;' : '';
   /** الجملة التمهيدية: «يتقدّم نادي ... بالشكر والتقدير» */
-  function leadText(S) { const d = S.cert; return (d.leadText || '').trim() || 'يتقدّم ' + clubLine(S) + ' بالشكر والتقدير إلى'; }
+  function leadText(S) { const d = S.cert; return (d.leadText || '').trim() || (App.certGen && App.certGen.leadFor(S)) || 'يتقدّم ' + clubLine(S) + ' بالشكر والتقدير إلى'; }
 
   /** نص الشهادة؛ variant = اسم في نسخة مكرّرة */
   function certHTML(S, variant) {
@@ -104,9 +104,10 @@
     const lg = d.logoShow && logo && logo.data
       ? '<img class="ct-logo" alt="" src="' + logo.data + '" style="width:' + d.logoSize + 'mm;left:calc(50% + ' + d.logoX + 'mm);top:' + (14 + (+d.logoY || 0)) + 'mm">' : '';
     const lead = d.leadOn ? '<div class="ct-lead">' + esc(leadText(S)) + '</div>' : '';
-    const nm = '<div class="ct-name" style="font-size:' + d.nameSize + 'pt;color:' + esc(d.nameColor) + ';font-weight:' + (d.nameBold ? 800 : 400) + ';' + fontCss(d.nameFont) + off(d.nameX, d.nameY) + '">' + (d.honorific ? esc(d.honorific) + ' ' : '') + (name ? esc(name) : ph('اسم المكرَّم')) + '</div>';
+    const nm = '<div class="ct-name" style="font-size:' + d.nameSize + 'pt;color:' + esc(d.nameColor) + ';font-weight:' + (d.nameBold ? 800 : 400) + ';' + fontCss(d.nameFont) + off(d.nameX, d.nameY) + '">' + (d.honorific ? esc(App.certGen.honor(S, name)) + ' ' : '') + (name ? esc(name) : ph('اسم المكرَّم')) + '</div>';
     const mst = 'font-size:' + d.mainSize + 'pt;color:' + esc(d.mainColor) + ';font-weight:' + (d.mainBold ? 700 : 400) + ';' + fontCss(d.mainFont) + off(d.mainX, d.mainY);
-    const main = d.text.trim() ? '<div class="ct-main" style="' + mst + '">' + esc(d.text.trim()).replace(/\n/g, '<br>') + '</div>' : '<div class="ct-main" style="' + mst + '">' + ph('نص الشهادة') + '</div>';
+    const bodyTxt = App.certGen.classicBody(S, name);
+    const main = bodyTxt ? '<div class="ct-main" style="' + mst + '">' + esc(bodyTxt).replace(/\n/g, '<br>') + '</div>' : '<div class="ct-main" style="' + mst + '">' + ph('نص الشهادة') + '</div>';
     const tx = 'font-size:' + d.textSize + 'pt;color:' + esc(d.textColor) + ';text-align:' + d.textAlign + ';' + (d.textBold ? 'font-weight:700;' : '') + fontCss(d.textFont) + off(d.textX, d.textY);
     return '<div class="cert">' + wm + lg + '<div class="ct-body">' +
       '<div class="ct-club" style="font-size:' + d.clubSize + 'pt;color:' + esc(d.clubColor) + ';' + fontCss(d.clubFont) + off(d.clubX, d.clubY) + '">' + esc(clubLine(S)) + '</div>' +
