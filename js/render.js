@@ -349,6 +349,8 @@
     if (!y && !x) return '';
     return ' style="' + (y > 0 ? 'padding-top:' + y + 'mm;' : y < 0 ? 'margin-top:' + y + 'mm;' : '') + (x ? 'position:relative;left:' + x + 'mm;' : '') + '"';
   }
+  /** «السلام عليكم ورحمة الله وبركاته» بعد الموضوع (اختياري) */
+  const salamHTML = d => d.salam === false ? '' : '<div class="salam">السلام عليكم ورحمة الله وبركاته</div>';
   function recipStyle(S, type) {
     if (type !== 'thanks') return '';
     const y = +S.thanks.toY || 0, x = +S.thanks.toX || 0;
@@ -380,7 +382,7 @@
     return headerHTML(S, E) +
       '<div class="date-row">' + numCell + dateCells + '</div>' +
       (list.length ? '<div class="recipients"' + recipStyle(S, type) + '>' + list.join('') + '</div>' : '') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' +
+      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' + salamHTML(d) +
       '<div class="body">' + (body || ph('نص الكتاب…')) + '</div>' +
       '<div class="closing">' + CLOSING + '</div>' +
       signHTML(S, type);
@@ -405,7 +407,7 @@
     return headerHTML(S, E) + line + dateBlock +
       '<div class="c-title" style="font-size:' + d.titleSize + 'pt;text-align:' + d.titleAlign + '">' + esc(circTitle(S)) + '</div>' +
       (d.showTitleNum ? '<div class="c-num" style="text-align:' + d.titleAlign + '">تعميم رقم ' + (d.number ? esc(d.number) : '') + '</div>' : '<div style="height:4mm"></div>') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? esc(d.subject) : '') + '</div>' +
+      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? esc(d.subject) : '') + '</div>' + salamHTML(d) +
       '<div class="body" style="text-align:' + d.bodyAlign + '">' + (body || ph('نص التعميم…')) + '</div>' +
       '<div class="closing">' + CLOSING + '</div>' +
       signHTML(S, 'circular');
@@ -573,7 +575,7 @@
     const intro = d.showIntro ? (d.introText.trim() ? esc(d.introText.trim()).replace(/\n/g, '<br>') : esc(dgIntro(S))) : '';
     return headerHTML(S, E) + dateRowHTML(d) +
       (list.length ? '<div class="recipients">' + list.join('') + '</div>' : '') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' +
+      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' + salamHTML(d) +
       (intro ? '<div class="body dg-intro">' + intro + '</div>' : '') +
       (body ? '<div class="body dg-body">' + body + '</div>' : '') +
       (d.showAdmins ? dgTableHTML(S, 'admins', d.titleAdmin) : '') +
@@ -600,7 +602,7 @@
     const intro = d.showIntro ? (d.introText.trim() ? esc(d.introText.trim()).replace(/\n/g, '<br>') : esc(mbIntro(S))) : '';
     return headerHTML(S, E) + dateRowHTML(d) +
       (list.length ? '<div class="recipients">' + list.join('') + '</div>' : '') +
-      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' +
+      '<div class="subject"' + subStyle(d) + '><u>الموضوع:</u> ' + (d.subject ? '( ' + esc(d.subject) + ' )' : ph('(&nbsp;&nbsp;&nbsp;&nbsp;)')) + '</div>' + salamHTML(d) +
       (intro ? '<div class="body dg-intro">' + intro + '</div>' : '') +
       (body ? '<div class="body dg-body">' + body + '</div>' : '') +
       dgTableHTML(memView(S), 'admins', d.tableTitle.trim() ? d.tableTitle : null) +

@@ -933,6 +933,7 @@
         '<label>رأسي <input type="number" min="-30" max="80" step="0.5" data-doc-bind="' + t + '.subY"></label>' +
         '<label>أفقي <input type="number" min="-60" max="60" step="0.5" data-doc-bind="' + t + '.subX"></label>' +
         '<button type="button" class="btn sm ghost" data-sub-reset="' + t + '" title="إعادة ضبط">↺</button></div>' +
+        '<label class="check"><input type="checkbox" data-doc-bind="' + t + '.salam"> <span>إظهار «السلام عليكم ورحمة الله وبركاته» بعد الموضوع</span></label>' +
         '<p class="hint">بالمليمتر (الخطوة من «خطوة التحريك»)؛ ▲ للأعلى ▼ للأسفل ◀ يسار ▶ يمين. تُطبَّق على المعاينة وWord وPDF والطباعة.</p>';
       inp.closest('.field').after(box);
     });

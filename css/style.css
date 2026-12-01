@@ -775,3 +775,5 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .hn-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--line); }
 .hn-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 .hn-row select { width: 150px; }
+
+.salam { text-align: center; font-weight: 700; font-size: var(--body-size); margin: -1mm 0 calc(3mm * var(--sp, 1)); }
