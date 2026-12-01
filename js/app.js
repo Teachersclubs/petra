@@ -142,7 +142,7 @@
   function bindNudge() {
     const lim0 = { 'thanks.toY': [-30, 80], 'thanks.toX': [-40, 40], 'cert.logoX': [-120, 120], 'cert.logoY': [-10, 120] };
     ['club', 'title', 'text', 'name', 'main'].forEach(k => { lim0['cert.' + k + 'X'] = [-120, 120]; lim0['cert.' + k + 'Y'] = [-60, 120]; });
-    const lim = new Proxy(lim0, { get: (t, p) => t[p] || (/^cert\.q_.*_[xy]$/.test(p) || /^cert\.date[XY]$/.test(p) ? [-150, 150] : /\.subY$/.test(p) ? [-30, 80] : [-60, 60]) });
+    const lim = new Proxy(lim0, { get: (t, p) => t[p] || (/^cert\.q_.*_[xy]$/.test(p) || /^cert\.date[XY]$/.test(p) ? [-150, 150] : /\.(subY|salamY)$/.test(p) ? [-30, 80] : [-60, 60]) });
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-nudge]');
       if (b) {
@@ -933,7 +933,20 @@
         '<label>رأسي <input type="number" min="-30" max="80" step="0.5" data-doc-bind="' + t + '.subY"></label>' +
         '<label>أفقي <input type="number" min="-60" max="60" step="0.5" data-doc-bind="' + t + '.subX"></label>' +
         '<button type="button" class="btn sm ghost" data-sub-reset="' + t + '" title="إعادة ضبط">↺</button></div>' +
-        '<label class="check"><input type="checkbox" data-doc-bind="' + t + '.salam"> <span>إظهار «السلام عليكم ورحمة الله وبركاته» بعد الموضوع</span></label>' +
+        '<div class="row2"><label class="field"><span>محاذاة سطر الموضوع</span><select data-doc-bind="' + t + '.subAlign"><option value="right">يمين</option><option value="center">وسط</option><option value="left">يسار</option></select></label>' +
+        '<label class="field"><span>مكان نص الموضوع</span><select data-doc-bind="' + t + '.subPos"><option value="beside">بجانب كلمة «الموضوع»</option><option value="below">أسفل كلمة «الموضوع»</option></select></label></div>' +
+        '<div class="row2"><label class="field"><span>الخط (التسطير)</span><select data-doc-bind="' + t + '.subLine"><option value="word">تحت كلمة «الموضوع» فقط</option><option value="text">تحت نص الموضوع (بعرض النص تلقائيًا)</option><option value="both">تحت الكلمة والنص معًا</option><option value="none">بدون خط</option></select></label>' +
+        '<label class="field"><span>نمط الخط</span><select data-doc-bind="' + t + '.subLineStyle"><option value="solid">متصل</option><option value="dotted">منقّط</option><option value="dashed">متقطّع</option><option value="double">مزدوج</option></select></label></div>' +
+        '<fieldset class="group"><legend>جملة «السلام عليكم ورحمة الله وبركاته»</legend>' +
+        '<label class="check"><input type="checkbox" data-doc-bind="' + t + '.salam"> <span>إظهار الجملة بعد الموضوع</span></label>' +
+        '<div class="row2"><label class="field"><span>المحاذاة</span><select data-doc-bind="' + t + '.salamAlign"><option value="right">يمين (الافتراضي)</option><option value="center">وسط</option><option value="left">يسار</option></select></label>' +
+        '<div class="pos-row"><div class="pos-pad">' +
+        '<button type="button" data-nudge="' + t + '.salamY" data-d="-1" title="للأعلى" aria-label="للأعلى">▲</button>' +
+        '<button type="button" data-nudge="' + t + '.salamX" data-d="-1" title="يسار" aria-label="يسار">◀</button>' +
+        '<button type="button" data-nudge="' + t + '.salamX" data-d="1" title="يمين" aria-label="يمين">▶</button>' +
+        '<button type="button" data-nudge="' + t + '.salamY" data-d="1" title="للأسفل" aria-label="للأسفل">▼</button></div></div></div>' +
+        '<div class="row2"><label class="field"><span>رأسي (مم)</span><input type="number" min="-30" max="80" step="0.5" data-doc-bind="' + t + '.salamY"></label>' +
+        '<label class="field"><span>أفقي (مم)</span><input type="number" min="-60" max="60" step="0.5" data-doc-bind="' + t + '.salamX"></label></div></fieldset>' +
         '<p class="hint">بالمليمتر (الخطوة من «خطوة التحريك»)؛ ▲ للأعلى ▼ للأسفل ◀ يسار ▶ يمين. تُطبَّق على المعاينة وWord وPDF والطباعة.</p>';
       inp.closest('.field').after(box);
     });
