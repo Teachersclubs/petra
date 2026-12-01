@@ -88,6 +88,7 @@
     { const ts = $('#certTplSel'); if (ts) ts.value = S.cert.tpl; $$('[data-cert-tpl]').forEach(b => b.classList.toggle('on', b.dataset.certTpl === S.cert.tpl)); }
     $$('[data-show-if]').forEach(el => { el.hidden = !App.getPath(S, el.dataset.showIf); });
     $$('[data-hide-if]').forEach(el => { el.hidden = !!App.getPath(S, el.dataset.hideIf); });
+    renderHonorList();
     $$('[data-gender-hint]').forEach(el => { el.textContent = 'الصيغة المعتمدة الآن: ' + App.certGen.hintText(S); });
     $$('[data-auto-prev]').forEach(el => { const G = App.certGen, nm = S.cert.name; el.textContent = S.cert.tpl === 'canva' ? G.bodyAddr(S, nm, App.T2_TXT_DEF.body.replace('نادي معلمي البترا', App.certClub(S))).split('\n')[0] : G.classicBody(S, nm); });
     $$('[data-out-path]').forEach(o => { o.textContent = App.getPath(S, o.dataset.outPath); });
@@ -994,6 +995,7 @@
     return '<fieldset class="group"><legend>المكرَّم</legend>' +
       '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.q_honor"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالب</option><option>الطالبة</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option><option>المشارك</option><option>المشاركة</option></select></label>' +
       '<label class="field"><span>الاسم</span><input type="text" data-doc-bind="cert.name" placeholder="اسم المكرَّم"></label></div>' +
+      '<label class="field"><span>الفاصل بعد الصفة</span><select data-doc-bind="cert.honorSep"><option value="">بدون فاصل (مسافة)</option><option value=":">نقطتان ( : )</option><option value="/">شرطة مائلة ( / )</option><option value="-">شرطة ( - )</option></select></label>' +
       '<label class="field"><span>نوع الشهادة</span><select data-doc-bind="cert.kind"><option value="thanks">شكر وتقدير</option><option value="excel">شهادة تفوق</option><option value="participation">شهادة مشاركة</option><option value="custom">نص آخر (عنوان من عنصر «عنوان الشهادة»)</option></select></label>' +
       '<label class="field"><span>المخاطبة (مذكر / مؤنث)</span><select data-doc-bind="cert.gender"><option value="auto">تلقائي بحسب الاسم والصفة</option><option value="m">مذكر دائمًا</option><option value="f">مؤنث دائمًا</option></select><small data-gender-hint></small></label>' +
       '<label class="field"><span>النشاط / الفعالية <small>(يظهر في «شهادة مشاركة»: شارك في …)</small></span><input type="text" data-doc-bind="cert.activity" placeholder="مثال: الدورة التدريبية للتعلّم النشط"></label>' +
@@ -1003,6 +1005,30 @@
       '<div class="row2"><label class="field"><span>التاريخ (الموافق)</span><input type="date" data-doc-bind="cert.date"></label>' +
       '<label class="field"><span>الهجري <small>(فارغ = تلقائي)</small></span><input type="text" data-doc-bind="cert.hijri"></label></div></fieldset>' +
       '<fieldset class="group"><legend>عناصر القالب</legend><p class="hint">لكل عنصر إظهار/إخفاء وحجم وخط ولون ومكان. ويمكنك أيضًا سحب أي عنصر بالفأرة مباشرة على المعاينة.</p>' + els + '</fieldset>';
+  }
+  /* الصفة لكل اسم: تخصيص لاسم واحد أو تطبيق صفة على الجميع */
+  let hnSig = '';
+  function certNames() { const o = [(S.cert.name || '').trim()]; if (S.cert.copiesOn) (S.cert.copiesText || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x => o.push(x)); return o; }
+  function renderHonorList(force) {
+    const host = $('#certHonorList'); if (!host) return;
+    const names = certNames(), ov = App.certGen.ovMap(S), sig = JSON.stringify([names, ov, S.cert.honorific, S.cert.q_honor, S.cert.tpl]);
+    if (!force && sig === hnSig) return; hnSig = sig;
+    const opts = sel => '<option value="__"' + (sel === '__' ? ' selected' : '') + '>الصفة العامة</option><option value="-"' + (sel === '-' ? ' selected' : '') + '>بدون صفة</option>' + '<option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالب</option><option>الطالبة</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option><option>المشارك</option><option>المشاركة</option>'.replace(/<option>([^<]+)<\/option>/g, (m, t) => '<option' + (sel === t ? ' selected' : '') + '>' + t + '</option>');
+    host.innerHTML = names.map((n, i) => '<div class="hn-row"><span class="hn-n">' + (i ? (i + 1) + '. ' : '1. ') + (n ? App.esc(n) : '<i>(الاسم الأساسي فارغ)</i>') + '</span><select data-hn="' + i + '" title="صفة هذا الاسم فقط">' + opts(ov[n] || '__') + '</select></div>').join('');
+  }
+  function setOverrides(o) { S.cert.honorOv = JSON.stringify(o); renderHonorList(true); changed(); }
+  function initHonorList() {
+    document.addEventListener('change', e => {
+      const sel = e.target.closest && e.target.closest('select[data-hn]'); if (!sel) return;
+      const n = certNames()[+sel.dataset.hn], o = Object.assign({}, App.certGen.ovMap(S));
+      if (sel.value === '__') delete o[n]; else o[n] = sel.value;
+      setOverrides(o);
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest || !e.target.closest('#hnAllBtn')) return;
+      const v = $('#hnAll').value; if (v === '__') { toast('اختر الصفة أولًا'); return; }
+      S.cert.honorific = v === '-' ? '' : v; S.cert.q_honor = v === '-' ? '' : v; setOverrides({}); refreshControls(); toast('تم تطبيق الصفة على جميع الأسماء');
+    });
   }
   function buildCertForm() {
     addForm('cert',
@@ -1033,6 +1059,7 @@
       '<label class="field"><span>تعديل الجملة التمهيدية <small>(اتركه فارغًا للجملة التلقائية)</small></span><input type="text" data-doc-bind="cert.leadText" placeholder="يتقدّم نادي معلمي ... بالشكر والتقدير إلى"></label>' +
       '<div class="row2"><label class="field"><span>الصفة</span><select data-doc-bind="cert.honorific"><option value="">بدون</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالبة</option><option>الطالب</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option><option>المشارك</option><option>المشاركة</option></select></label>' +
       '<label class="field"><span>الاسم</span><input type="text" data-doc-bind="cert.name" placeholder="اسم المكرَّم"></label></div>' +
+      '<label class="field"><span>الفاصل بعد الصفة</span><select data-doc-bind="cert.honorSep"><option value="">بدون فاصل (مسافة)</option><option value=":">نقطتان ( : )</option><option value="/">شرطة مائلة ( / )</option><option value="-">شرطة ( - )</option></select></label>' +
       '<details class="t2-el" open><summary>الجملة التمهيدية (الخط والمكان)</summary><div>' + certStyle('text') +
       '<div class="row2"><label class="field"><span>المحاذاة</span><select data-doc-bind="cert.textAlign"><option value="center">وسط</option><option value="right">يمين</option><option value="left">يسار</option><option value="justify">ضبط</option></select></label>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.textBold"> <span>خط عريض</span></label></div>' +
@@ -1058,7 +1085,10 @@
       '<fieldset class="group"><legend>تكرار الشهادة</legend>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.copiesOn"> <span>تكرار الشهادة في صفحات جديدة لأسماء أخرى</span></label>' +
       '<label class="field" data-show-if="cert.copiesOn"><span>الأسماء الإضافية <small>(اكتب كل اسم في سطر؛ تُستخدم مع الصفة نفسها)</small></span>' +
-      '<textarea rows="4" data-doc-bind="cert.copiesText" placeholder="الاسم الأول&#10;الاسم الثاني"></textarea></label></fieldset>' +
+      '<textarea rows="4" data-doc-bind="cert.copiesText" placeholder="الاسم الأول&#10;الاسم الثاني"></textarea></label>' +
+      '<div class="hn-panel" data-show-if="cert.copiesOn"><p class="hint"><b>الصفة لكل اسم:</b> الصفة العامة أعلاه تُطبَّق على الجميع، ويمكنك هنا تخصيص صفة لاسم واحد فقط.</p>' +
+      '<div class="row2"><label class="field"><span>تطبيق صفة على الجميع</span><select id="hnAll"><option value="__">اختر الصفة…</option><option value="-">بدون صفة</option><option>المعلم</option><option>المعلمة</option><option>السيد</option><option>السيدة</option><option>الطالب</option><option>الطالبة</option><option>المدير</option><option>المديرة</option><option>المشرف التربوي</option><option>المشرفة التربوية</option><option>الدكتور</option><option>الدكتورة</option><option>المشارك</option><option>المشاركة</option></select></label><button type="button" class="btn sm" id="hnAllBtn">طبّق على الجميع</button></div>' +
+      '<div id="certHonorList"></div></div></fieldset>' +
       '<fieldset class="group"><legend>التوقيع</legend>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.showHead"> <span>إظهار رئيس الهيئة الإدارية (واسمه)</span></label>' +
       '<label class="check"><input type="checkbox" data-doc-bind="cert.showManager"> <span>إظهار مدير النادي (واسمه)</span></label>' +
@@ -1382,7 +1412,7 @@
   }
   function init() {
     const bl = document.getElementById('brandLogo'); if (bl && window.DEFAULT_CLUB_LOGO) bl.src = window.DEFAULT_CLUB_LOGO;
-    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); buildSubjectPos(); setupAssign(); setupAutoDate();
+    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); initHonorList(); buildSubjectPos(); setupAssign(); setupAutoDate();
     bindAll(); setupRte(); setupLogos(); setupPeople(); setupFonts(); setupPositions(); setupDrag(); syncPos(); fillAR(); setupActions(); setupZoom(); setupTheme(); applyTheme();
     App.attach.init(() => S.activeDoc, changed); App.editor.init(); App.initSend(() => S); App.drive.init(() => S);
     $$('.doc-tab').forEach(b => b.addEventListener('click', () => setDoc(b.dataset.doc)));

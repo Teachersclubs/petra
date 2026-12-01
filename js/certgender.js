@@ -57,6 +57,15 @@
     return null;
   }
 
+  /* تخصيص الصفة لاسم بعينه: {الاسم: الصفة} ('-' = بدون صفة) */
+  const ovMap = S => { try { const o = JSON.parse((S.cert && S.cert.honorOv) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
+  const keyOf = S => S.cert && S.cert.tpl === 'canva' ? 'q_honor' : 'honorific';
+  /** الصفة قبل مطابقة الجنس (مع تخصيص الاسم إن وُجد) */
+  function effHonor(S, name, key) {
+    const ov = ovMap(S)[String(name == null ? (S.cert && S.cert.name) || '' : name).trim()];
+    if (ov === '-') return '';
+    return ov || (S.cert && S.cert[key || keyOf(S)]) || '';
+  }
   /** الجنس المعتمد: يدوي ثم الاسم ثم الصفة ثم مذكر. يرجع {g, src} */
   function resolve(S, name) {
     const d = S.cert || {}, mode = d.gender || 'auto';
@@ -64,7 +73,7 @@
     const nm = (name != null ? name : d.name) || '';
     const dn = detect(nm);
     if (dn) return { g: dn, src: 'name' };
-    const h = honorGender(d.honorific || d.q_honor || '');
+    const h = honorGender(effHonor(S, nm));
     if (h) return { g: h, src: 'honor' };
     return { g: 'm', src: 'default' };
   }
@@ -74,10 +83,16 @@
 
   /** الصفة بعد مطابقتها للجنس */
   function honor(S, name, key) {
-    const h = (S.cert && S.cert[key || 'honorific']) || ''; if (!h) return '';
+    const h = effHonor(S, name, key); if (!h) return '';
     const r = resolve(S, name);
     return (r.src === 'manual' || r.src === 'name') ? honorTo(h, r.g) : h;
   }
+
+  /** الفاصل بعد الصفة: ' ' أو ': ' أو ' / ' أو ' - ' */
+  const SEPS = { '': ' ', ':': ': ', '/': ' / ', '-': ' - ' };
+  const sepOf = S => SEPS[(S.cert && S.cert.honorSep) || ''] || ' ';
+  /** الصفة مع الفاصل، جاهزة قبل الاسم (فارغة إن لم توجد صفة) */
+  const honorPrefix = (S, name, key) => { const h = honor(S, name, key); return h ? h + sepOf(S) : ''; };
 
   /** ضمائر الجنس */
   const P = gd => gd === 'f'
@@ -117,5 +132,5 @@
   }
   const KIND_TITLE = { thanks: 'شهادة شكر وتقدير', excel: 'شهادة تفوق', participation: 'شهادة مشاركة' };
 
-  g.App = Object.assign(App, { certGen: { detect, resolve, genderOf, hintText, honor, honorTo, classicBody, bodyAddr, tokens, leadFor, KIND_TITLE, norm, PAIRS } });
+  g.App = Object.assign(App, { certGen: { detect, resolve, genderOf, hintText, honor, honorPrefix, ovMap, effHonor, honorTo, classicBody, bodyAddr, tokens, leadFor, KIND_TITLE, norm, PAIRS } });
 })(window);

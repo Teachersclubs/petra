@@ -174,7 +174,7 @@
   function certDefaults() {
     return Object.assign(t2Defaults(), {
       tpl: 'classic', kind: 'thanks', customTitle: '', clubText: '', name: '',
-      leadOn: true, leadText: '', honorific: 'المعلم', gender: 'auto', textAuto: true, bodyAuto: true, activity: '', genV: false,
+      leadOn: true, leadText: '', honorific: 'المعلم', gender: 'auto', honorSep: '', honorOv: '{}', textAuto: true, bodyAuto: true, activity: '', genV: false,
       text: 'تقديراً للجهود المبذولة والعطاء المتميز، متمنين دوام التوفيق والنجاح.',
       copiesOn: false, copiesText: '',
       logoShow: true, logoSize: 38, logoX: 0, logoY: 0,
