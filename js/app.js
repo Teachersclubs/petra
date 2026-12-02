@@ -134,7 +134,7 @@
     if (path === 'cert.q_body_t') S.cert.bodyAuto = false;
     if (path === 'cert.textAuto' && !v) S.cert.text = App.certGen.classicBody(Object.assign({}, S, { cert: Object.assign({}, S.cert, { textAuto: true }) }), S.cert.name);
     if (path === 'cert.bodyAuto' && !v) S.cert.q_body_t = App.certGen.bodyAddr(S, S.cert.name, App.T2_TXT_DEF.body.replace('نادي معلمي البترا', App.certClub(S)));
-    if (path === 'font' || path === 'footer.font') applyFonts();
+    if (path === 'font' || path === 'footer.font' || /^(letter|internal)\.font[A-Z]/.test(path)) applyFonts();
     refreshControls(el);
     changed();
   }
@@ -529,7 +529,7 @@
   /** تحميل الخط المختار (للخطوط المضمّنة) ثم إعادة رسم المعاينة */
   function applyFonts() {
     if (!(document.fonts && document.fonts.load)) return;
-    const names = [S.font, S.footer.font, S.circular.bodyFont, S.cert.clubFont, S.cert.titleFont, S.cert.textFont].concat(App.T2_SPEC.filter(e => e.k === 'txt').map(e => S.cert['q_' + e.id + '_f'])).concat(['Afeesh', '29LT Azer Bold', 'FS Albert Arabic', 'FS Albert Arabic Bold', 'MediaPro Medium'].filter(() => S.cert.tpl === 'canva')).filter(Boolean);
+    const names = [S.font, S.footer.font, S.circular.bodyFont].concat(['letter', 'internal'].flatMap(t => App.LETTER_FONT_KEYS.map(k => S[t][k])).filter(Boolean)).concat([S.cert.clubFont, S.cert.titleFont, S.cert.textFont]).concat(App.T2_SPEC.filter(e => e.k === 'txt').map(e => S.cert['q_' + e.id + '_f'])).concat(['Afeesh', '29LT Azer Bold', 'FS Albert Arabic', 'FS Albert Arabic Bold', 'MediaPro Medium'].filter(() => S.cert.tpl === 'canva')).filter(Boolean);
     Promise.all(names.map(n => Promise.all(['400', '700'].map(w => document.fonts.load(w + " 14px '" + n + "'").catch(() => {}))))).then(() => { if (S) renderPreview(); });
   }
 
@@ -949,6 +949,29 @@
         '<label class="field"><span>أفقي (مم)</span><input type="number" min="-60" max="60" step="0.5" data-doc-bind="' + t + '.salamX"></label></div></fieldset>' +
         '<p class="hint">بالمليمتر (الخطوة من «خطوة التحريك»)؛ ▲ للأعلى ▼ للأسفل ◀ يسار ▶ يمين. تُطبَّق على المعاينة وWord وPDF والطباعة.</p>';
       inp.closest('.field').after(box);
+    });
+  }
+
+  /* ---------- خط مستقل لكل نص: كتاب الوزارة والكتاب الداخلي ---------- */
+  const LETTER_FONT_ROWS = [
+    ['fontHead', 'رأس الكتاب (الوزارة والنادي)'], ['fontNum', 'الرقم والتاريخ'], ['fontTo', 'الجهات الموجه إليها'], ['fontSub', 'سطر الموضوع'],
+    ['fontSalam', 'جملة «السلام عليكم»'], ['fontBody', 'نص الكتاب'], ['fontClose', 'عبارة الاحترام الختامية'], ['fontSign', 'أسماء الموقّعين وصفاتهم']
+  ];
+  function buildLetterFonts() {
+    ['letter', 'internal'].forEach(t => {
+      const form = document.querySelector('.doc-form[data-form="' + t + '"]'); if (!form) return;
+      const box = document.createElement('fieldset'); box.className = 'group fonts-box';
+      box.innerHTML = '<legend>الخط لكل نص</legend>' +
+        '<p class="hint">اختر خطًا مستقلًا لأي نص، أو اتركه «الخط الافتراضي للمستند» ليتبع الخط العام. يُطبَّق على المعاينة وWord وPDF والطباعة.</p>' +
+        '<div class="row2">' + LETTER_FONT_ROWS.map(r => '<label class="field"><span>' + r[1] + '</span><select data-fonts="blank" data-doc-bind="' + t + '.' + r[0] + '"></select></label>').join('') + '</div>' +
+        '<button type="button" class="btn sm ghost font-reset" data-fonts-reset="' + t + '" title="إعادة كل الخطوط للخط الافتراضي">↺ إعادة كل النصوص للخط الافتراضي</button>';
+      const sig = form.querySelector('[data-doc-bind="' + t + '.showHead"]');
+      (sig ? sig.closest('fieldset') : form.lastElementChild).after(box);
+    });
+    document.addEventListener('click', e => {
+      const b = e.target.closest && e.target.closest('[data-fonts-reset]'); if (!b) return;
+      const t = b.dataset.fontsReset; LETTER_FONT_ROWS.forEach(r => { S[t][r[0]] = ''; });
+      refreshControls(); applyFonts(); changed();
     });
   }
 
@@ -1448,7 +1471,7 @@
   }
   function init() {
     const bl = document.getElementById('brandLogo'); if (bl && window.DEFAULT_CLUB_LOGO) bl.src = window.DEFAULT_CLUB_LOGO;
-    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); initHonorList(); buildSubjectPos(); setupAssign(); setupAutoDate();
+    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); initHonorList(); buildSubjectPos(); buildLetterFonts(); setupAssign(); setupAutoDate();
     bindAll(); setupRte(); setupLogos(); setupPeople(); setupFonts(); setupPositions(); setupDrag(); syncPos(); fillAR(); setupActions(); setupZoom(); setupTheme(); setupFullscreen(); applyTheme();
     App.attach.init(() => S.activeDoc, changed); App.editor.init(); App.initSend(() => S); App.drive.init(() => S);
     $$('.doc-tab').forEach(b => b.addEventListener('click', () => setDoc(b.dataset.doc)));

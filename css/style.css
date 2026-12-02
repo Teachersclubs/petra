@@ -203,7 +203,7 @@ fieldset.group legend { padding: 0 6px; font-weight: 700; font-size: 13px; color
 .date-row { display: grid; grid-template-columns: 1fr 1.3fr 1.6fr; gap: 4mm; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 2.2mm 1mm; margin: calc(5mm * var(--sp, 1)) 0; font-size: 11pt; }
 .date-row .dr-r { text-align: right; } .date-row .dr-c { text-align: center; } .date-row .dr-l { text-align: left; }
 
-.recipients { text-align: center; font-size: var(--body-size); line-height: 1.5; margin-bottom: calc(5mm * var(--sp, 1)); font-family: var(--body-font, inherit); }
+.recipients { text-align: center; font-size: var(--body-size); line-height: 1.5; margin-bottom: calc(5mm * var(--sp, 1)); font-family: var(--f-to, var(--body-font, inherit)); }
 .recipients .to-name { font-weight: 700; }
 .subject { font-size: var(--body-size); font-weight: 700; margin: 0 0 calc(4mm * var(--sp, 1)); }
 .subject u { font-weight: 700; }
@@ -213,7 +213,7 @@ fieldset.group legend { padding: 0 6px; font-weight: 700; font-size: 13px; color
 .c-date { text-align: right; font-size: 11pt; line-height: 1.55; margin-top: calc(2mm * var(--sp, 1)); }
 .c-num { text-align: center; font-size: 14pt; font-weight: 700; margin: 1mm 0 calc(6mm * var(--sp, 1)); }
 
-.body { font-size: var(--body-size); line-height: var(--lh); text-align: justify; min-height: 40mm; font-family: var(--body-font, inherit); overflow-wrap: anywhere; }
+.body { font-size: var(--body-size); line-height: var(--lh); text-align: justify; min-height: 40mm; font-family: var(--f-body, var(--body-font, inherit)); overflow-wrap: anywhere; }
 .body p, .body div { margin: 0 0 calc(2mm * var(--sp, 1)); }
 .body ul, .body ol { margin: 0 0 2mm; padding-inline-start: 9mm; }
 .body li { margin: 0 0 1mm; }
@@ -788,3 +788,13 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .rte-tbar label { gap: 3px; }
 
 .subject .sub-l2 { display: block; margin-top: 1mm; }
+
+/* ===== خط مستقل لكل نص (كتاب الوزارة والكتاب الداخلي): فارغ = يرث خط المستند ===== */
+.hdr { font-family: var(--f-head, inherit); }
+.date-row { font-family: var(--f-num, inherit); }
+.subject { font-family: var(--f-sub, inherit); }
+.salam { font-family: var(--f-salam, inherit); }
+.closing { font-family: var(--f-close, inherit); }
+.sign { font-family: var(--f-sign, inherit); }
+.fonts-box .hint { margin-top: 0; }
+.fonts-box .font-reset { margin: 2px 0 8px; }

@@ -99,6 +99,9 @@
   const ASSIGN_BODY = '<p>قررت تكليفك بالقيام بأعمال ................ في نادي ................ وذلك اعتبارًا من تاريخ ' + ASSIGN_TOKEN + ' ولمدة (   ) يومًا، وبأجرة يومية مقدارها (   ) دنانير فقط لا غير.</p>';
   const CLAIM_BODY = '<p>يطلب لي من النادي مبلغ وقدره (   ) دينار، وذلك لقاء عملي بأعمال ................ في نادي ................ خلال الفترة من    /   /       لغاية    /   /       بواقع (   ) يومًا.</p>';
 
+  /** خط مستقل لكل نص في «كتاب للوزارة» و«الكتاب الداخلي» (فارغ = الخط الافتراضي للمستند) */
+  const LETTER_FONT_KEYS = ['fontHead', 'fontNum', 'fontTo', 'fontSub', 'fontSalam', 'fontBody', 'fontClose', 'fontSign'];
+  const letterFontDefaults = () => LETTER_FONT_KEYS.reduce((o, k) => { o[k] = ''; return o; }, {});
   function letterDefaults(internal) {
     return {
       subX: 0, subY: 0, subAlign: 'right', subPos: 'beside', subLine: 'word', subLineStyle: 'solid', salam: true, salamAlign: 'right', salamX: 0, salamY: 0,
@@ -259,8 +262,8 @@
       },
       send: { email: '', whatsapp: '', format: 'pdf', subject: '', message: '', mailApp: 'gmail', useShare: false },
       theme: '',
-      letter: letterDefaults(false),
-      internal: letterDefaults(true),
+      letter: Object.assign(letterDefaults(false), letterFontDefaults()),
+      internal: Object.assign(letterDefaults(true), letterFontDefaults()),
       thanks: Object.assign(letterDefaults(false), { toText: '', copiesOn: false, copiesText: '', toX: 0, toY: 0 }),
       assign: Object.assign(letterDefaults(true), {
         who: 'السيدة', assignee: '', assignDate: todayISO(), assignDateText: '', body: ASSIGN_BODY,
@@ -363,6 +366,7 @@
     if (!known(d.font)) d.font = 'Tajawal';
     if (!known(d.footer.font)) d.footer.font = 'Tajawal';
     if (d.circular.bodyFont && !known(d.circular.bodyFont)) d.circular.bodyFont = '';
+    ['letter', 'internal'].forEach(t => LETTER_FONT_KEYS.forEach(k => { if (d[t][k] && !known(d[t][k])) d[t][k] = ''; }));
     if (!d.letter.hijri && !d.letter.hijriManual) d.letter.hijri = formatHijri(d.letter.date);
     if (!d.internal.hijri && !d.internal.hijriManual) d.internal.hijri = formatHijri(d.internal.date);
     if (!d.thanks.hijri && !d.thanks.hijriManual) d.thanks.hijri = formatHijri(d.thanks.date);
@@ -455,7 +459,7 @@
   }
 
   g.App = Object.assign(g.App || {}, {
-    leaveDefaults, KEY, FONTS, T2_SPEC, T2_TXT_DEF, defaults, build, loadAsync, save, flush, wipe, getPath, setPath, migrate,
+    leaveDefaults, LETTER_FONT_KEYS, KEY, FONTS, T2_SPEC, T2_TXT_DEF, defaults, build, loadAsync, save, flush, wipe, getPath, setPath, migrate,
     isPersisted: () => App_persisted,
     todayISO, certDateText, formatGregorian, formatHijri, DG_ROLES, DG_STD, dgAdmin, dgPlayer, mbRow, parseMembers, ASSIGN_TOKEN, ASSIGN_BODY, CLAIM_BODY
   });
