@@ -479,8 +479,14 @@
 
   function fontCss(name) { return "'" + name + "',Tahoma,Arial,sans-serif"; }
 
+  /** متغيرات الخط لكل نص (كتاب الوزارة والكتاب الداخلي) */
+  const LETTER_FONT_VARS = { fontHead: 'head', fontNum: 'num', fontTo: 'to', fontSub: 'sub', fontSalam: 'salam', fontBody: 'body', fontClose: 'close', fontSign: 'sign' };
+  function letterFontVars(S, type) {
+    const d = (type === 'letter' || type === 'internal') ? S[type] : null; if (!d) return '';
+    return Object.keys(LETTER_FONT_VARS).map(k => d[k] ? ';--f-' + LETTER_FONT_VARS[k] + ':' + fontCss(d[k]) : '').join('');
+  }
   function styleOf(S, type, E) {
-    return 'font-family:' + fontCss(S.font) + ';--body-font:' + fontCss(E.bodyFont) + ';--body-size:' + E.bodySize + 'pt;--lh:' + E.lineHeight + ';--sp:' + E.sp;
+    return 'font-family:' + fontCss(S.font) + letterFontVars(S, type) + ';--body-font:' + fontCss(E.bodyFont) + ';--body-size:' + E.bodySize + 'pt;--lh:' + E.lineHeight + ';--sp:' + E.sp;
   }
   /* ---------- الوفد المشارك ---------- */
   const DG_KINDS = { tournament: ['بطولة', 'اسم البطولة'], qualifiers: ['تصفيات', 'اسم التصفيات'], game: ['لعبة', 'اسم اللعبة'] };

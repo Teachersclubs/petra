@@ -35,7 +35,8 @@
   }
 
   /** سطر «الموضوع» (+ السلام): الموضع بجانب الكلمة أو أسفلها، التسطير ونمطه، المحاذاة والإزاحة */
-  function subjectParas(d, f, size, paren, sp, mm) {
+  function subjectParas(d, f, size, paren, sp, mm, fs) {
+    fs = fs || f;
     const U = docx.UnderlineType, ut = { solid: U.SINGLE, dotted: U.DOTTED, dashed: U.DASH, double: U.DOUBLE }[d.subLineStyle] || U.SINGLE, ln = d.subLine || 'word';
     const wordU = ln === 'word' || ln === 'both', txtU = (ln === 'text' || ln === 'both') && !!d.subject, below = d.subPos === 'below';
     const sy = +d.subY || 0, sx = +d.subX || 0, al = /^(center|left)$/.test(d.subAlign) ? d.subAlign : 'right';
@@ -46,7 +47,7 @@
       : [mkPara([word, mkRun('  ', { font: f, size, b: true })].concat(txtRuns), Object.assign({}, base, { after: sp(3) }))];
     if (d.salam !== false) {
       const y = +d.salamY || 0, x = +d.salamX || 0;
-      out.push(mkPara([mkRun('السلام عليكم ورحمة الله وبركاته', { font: f, size, b: true })], { align: /^(center|left)$/.test(d.salamAlign) ? d.salamAlign : 'right', before: y > 0 ? mm(y) : 0, indent: x ? { start: -mm(x) } : undefined, after: sp(3), keepNext: true }));
+      out.push(mkPara([mkRun('السلام عليكم ورحمة الله وبركاته', { font: fs, size, b: true })], { align: /^(center|left)$/.test(d.salamAlign) ? d.salamAlign : 'right', before: y > 0 ? mm(y) : 0, indent: x ? { start: -mm(x) } : undefined, after: sp(3), keepNext: true }));
     }
     return out;
   }
@@ -246,8 +247,8 @@
 
   const CONTENT_W = mm(176); // 210 - 2×17
 
-  async function headerBlock(S) {
-    const C = App.CONST, f = S.font;
+  async function headerBlock(S, hf) {
+    const C = App.CONST, f = hf || S.font;
     const hs = (S.headerScale || 100) / 100, hz = v => Math.round(v * hs * 2) / 2, LS = Math.round(S.logoSize * hs * 10) / 10;
     const [r, l] = await Promise.all([logoRun(S.logos.ministry, LS), logoRun(S.logos.club, LS)]);
     const both = r || l || (S.logos.ministry.show && S.logos.ministry.data) || (S.logos.club.show && S.logos.club.data);
@@ -280,7 +281,7 @@
 
   /** صندوق موقّع واحد بنفس الهندسة المستخدمة في المعاينة */
   async function signCell(S, key, who, fin) {
-    const SG = App.SG, f = S.font, size = S.bodySize, p = S.people[key];
+    const SG = App.SG, f = ((S._ctx && S[S._ctx] && S[S._ctx].fontSign) || S.font), size = S.bodySize, p = S.people[key];
     const g = App.signGeomSafe(S, key, who, fin), R = g.rects;
     const imgs = [];
     if (R.sign) imgs.push(await floatImg(p.signImg, R.sign));
@@ -364,8 +365,9 @@
 
   async function buildMain(S, type, variant) {
     const C = App.CONST, f = S.font, size = S.bodySize;
-    const out = await headerBlock(S);
     const d = S[type];
+    const F = k => d[k] || f; // خط مستقل لكل نص (كتاب الوزارة والداخلي)؛ غير ذلك يتبع خط المستند
+    const out = await headerBlock(S, F('fontHead'));
     const sp = v => mm(v);
 
     const labDate = (d) => {
@@ -405,7 +407,7 @@
       return out;
     }
     if (App.isLetter(type) || type === 'delegation' || type === 'members') {
-      const lab = (t, v, a) => [mkPara([mkRun(t + ' ', { font: f, size: 11, b: true }), mkRun(v || '', { font: f, size: 11 })], { align: a })];
+      const lab = (t, v, a) => [mkPara([mkRun(t + ' ', { font: F('fontNum'), size: 11, b: true }), mkRun(v || '', { font: F('fontNum'), size: 11 })], { align: a })];
       const greg = App.formatGregorian(d.date);
       const w = [Math.round(CONTENT_W * 0.25), Math.round(CONTENT_W * 0.32)]; w.push(CONTENT_W - w[0] - w[1]);
       out.push(spacer(sp(3)));
@@ -418,16 +420,16 @@
       out.push(spacer(Math.max(0, sp(3) + (ty < 0 ? mm(ty) : 0))));
       const to = [];
       if (type === 'internal' && d.toDir) {
-        to.push(mkPara([mkRun(C.DIRECTOR + ' الأكرم', { font: f, size })], { align: 'center', line: 300 }));
-        if (d.dirName.trim()) to.push(mkPara([mkRun(d.dirName.trim(), { font: f, size, b: true })], { align: 'center', line: 300 }));
+        to.push(mkPara([mkRun(C.DIRECTOR + ' الأكرم', { font: F('fontTo'), size })], { align: 'center', line: 300 }));
+        if (d.dirName.trim()) to.push(mkPara([mkRun(d.dirName.trim(), { font: F('fontTo'), size, b: true })], { align: 'center', line: 300 }));
       }
-      if (type === 'thanks') App.toLines(S, variant).forEach((x, i) => to.push(mkPara([mkRun(x, { font: f, size })], { align: 'center', line: 300, before: i === 0 && ty > 0 ? mm(ty) : 0, indent: tx ? (tx > 0 ? { end: mm(2 * tx) } : { start: mm(-2 * tx) }) : undefined })));
-      [d.to0, d.to1, d.to3, d.to2].forEach((on, i) => { if (on && type !== 'thanks') to.push(mkPara([mkRun(C.RECIPIENTS[i], { font: f, size })], { align: 'center', line: 300 })); });
-      if ((type === 'internal' || type === 'delegation' || type === 'members') && d.toCustom.trim()) d.toCustom.split('\n').filter(x => x.trim()).forEach(x => to.push(mkPara([mkRun(x.trim(), { font: f, size })], { align: 'center', line: 300 })));
+      if (type === 'thanks') App.toLines(S, variant).forEach((x, i) => to.push(mkPara([mkRun(x, { font: F('fontTo'), size })], { align: 'center', line: 300, before: i === 0 && ty > 0 ? mm(ty) : 0, indent: tx ? (tx > 0 ? { end: mm(2 * tx) } : { start: mm(-2 * tx) }) : undefined })));
+      [d.to0, d.to1, d.to3, d.to2].forEach((on, i) => { if (on && type !== 'thanks') to.push(mkPara([mkRun(C.RECIPIENTS[i], { font: F('fontTo'), size })], { align: 'center', line: 300 })); });
+      if ((type === 'internal' || type === 'delegation' || type === 'members') && d.toCustom.trim()) d.toCustom.split('\n').filter(x => x.trim()).forEach(x => to.push(mkPara([mkRun(x.trim(), { font: F('fontTo'), size })], { align: 'center', line: 300 })));
       out.push(...to);
       const sy = +d.subY || 0, sx = +d.subX || 0;
       if (to.length) out.push(spacer(Math.max(0, sp(3) + (sy < 0 ? mm(sy) : 0))));
-      out.push(...subjectParas(d, f, size, true, sp, mm));
+      out.push(...subjectParas(d, F('fontSub'), size, true, sp, mm, F('fontSalam')));
     } else {
       if (d.lineShow) {
         const dash = { solid: docx.BorderStyle.SINGLE, dashed: docx.BorderStyle.DASHED, dotted: docx.BorderStyle.DOTTED, double: docx.BorderStyle.DOUBLE }[d.lineStyle] || docx.BorderStyle.SINGLE;
@@ -480,8 +482,8 @@
       out.push(mkPara([], {}));
       return out;
     }
-    out.push(...bodyParagraphs(d.body, S, type === 'circular' ? d.bodyAlign : 'justify'));
-    out.push(mkPara([mkRun(C.CLOSING, { font: f, size })], { align: 'center', before: sp(7), after: sp(8), keepNext: true }));
+    out.push(...bodyParagraphs(d.body, d.fontBody ? Object.assign({}, S, { bodyFont: d.fontBody }) : S, type === 'circular' ? d.bodyAlign : 'justify'));
+    out.push(mkPara([mkRun(C.CLOSING, { font: F('fontClose'), size })], { align: 'center', before: sp(7), after: sp(8), keepNext: true }));
     out.push(await signatureBlock(S, type));
     out.push(mkPara([], {}));
     return out;

@@ -200,7 +200,7 @@
         noBoost(d);
         // نسخة الالتقاط وثيقة جديدة: ننتظر تحميل الخطوط فيها قبل القياس حتى لا يُقاس النص بخط بديل أعرض
         try {
-          const names = [S.font, S.footer && S.footer.font, S[type] && S[type].bodyFont].filter(Boolean);
+          const names = [S.font, S.footer && S.footer.font, S[type] && S[type].bodyFont].concat((App.LETTER_FONT_KEYS || []).map(k => S[type] && S[type][k])).filter(Boolean);
           await Promise.all(names.flatMap(n => ['400', '700'].map(w => d.fonts.load(w + " 16px '" + n + "'", 'ابجد 123'))));
           await d.fonts.ready;
         } catch (e) { /* نكمل بما توفّر */ }
