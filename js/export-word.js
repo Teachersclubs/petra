@@ -538,101 +538,188 @@
     return new docx.Footer({ children: paras });
   }
 
-  /* شهادة: صفحة أفقية، الإطار والعلامة المائية صورة خلف النص */
+  /* ===== شهادة: تخطيط بارتفاعات ثابتة (exact) كي تبقى صفحة واحدة في Word كما في المعاينة ===== */
+  const PT_MM = 0.3528;
+  let _mcx = null;
+  function textMm(txt, font, pt, bold) {
+    try {
+      _mcx = _mcx || document.createElement('canvas').getContext('2d');
+      _mcx.font = (bold ? '700 ' : '400 ') + (pt * 96 / 72) + "px '" + (font || 'Tahoma') + "', Tahoma, Arial, sans-serif";
+      return _mcx.measureText(txt).width * 25.4 / 96;
+    } catch (e) { return String(txt).length * pt * PT_MM * 0.5; }
+  }
+  /** عدد أسطر نص بعرض معيّن (مم) بنفس خط المعاينة مع هامش أمان صغير */
+  function wrapCount(txt, wMm, font, pt, bold) {
+    const W = wMm * 0.97;
+    return String(txt == null ? '' : txt).split('\n').reduce((n, ln) => {
+      const ws = ln.split(/\s+/).filter(Boolean);
+      if (ws.length < 2) return n + 1;
+      let cur = '', c = 1;
+      ws.forEach(w => { const t = cur ? cur + ' ' + w : w; if (cur && textMm(t, font, pt, bold) > W) { c++; cur = w; } else cur = t; });
+      return n + c;
+    }, 0);
+  }
+  /** فقرة بارتفاع 1pt: آخر فقرة في كل قسم (تحمل فاصل القسم في المكتبة) وفقرة التذييل، فلا تدفع المحتوى لصفحة ثانية */
+  const tinyPara = () => gapPara(0);
+  function certHeader(bg) {
+    return new docx.Header({ children: [new docx.Paragraph({
+      spacing: { before: 0, after: 0, line: 20, lineRule: docx.LineRuleType.EXACT },
+      children: [new docx.ImageRun({
+        type: 'png', data: dataUrlToBytes(bg), transformation: { width: Math.round(297 * PX_PER_MM), height: Math.round(210 * PX_PER_MM) },
+        floating: {
+          horizontalPosition: { relative: docx.HorizontalPositionRelativeFrom.PAGE, offset: 0 },
+          verticalPosition: { relative: docx.VerticalPositionRelativeFrom.PAGE, offset: 0 },
+          behindDocument: true, allowOverlap: true, wrap: { type: docx.TextWrappingType.NONE }
+        }
+      })]
+    })] });
+  }
+  const certFooter = () => new docx.Footer({ children: [tinyPara()] });
+  const certPage = () => ({ page: { size: { width: 11906, height: 16838, orientation: docx.PageOrientation.LANDSCAPE }, margin: { top: 0, bottom: 0, left: mm(60), right: mm(60), footer: 0, header: 0 } }, bidi: true });
+  /** ارتفاع كتلة التوقيع (مم) كما يبنيها signatureBlock: أعلى صندوق بين الموقّعين */
+  function sigHeight(S) {
+    S._ctx = 'cert';
+    try {
+      const who = App.signers(S.cert); if (!who.length) return 0;
+      return Math.max(8, ...who.map(k => App.signGeomSafe(S, k, who, false).H));
+    } finally { delete S._ctx; }
+  }
+
   /** قالب الشهادة الذهبي في Word: الخلفية والصور والخطوط في صورة الترويسة، والنصوص فقرات بمسافات تطابق مواضعها */
   async function certSectionT2(S, variant) {
     const d = S.cert, bg = await App.certBgPng(S);
-    const header = new docx.Header({ children: [new docx.Paragraph({ children: [new docx.ImageRun({
-      type: 'png', data: dataUrlToBytes(bg), transformation: { width: Math.round(297 * PX_PER_MM), height: Math.round(210 * PX_PER_MM) },
-      floating: {
-        horizontalPosition: { relative: docx.HorizontalPositionRelativeFrom.PAGE, offset: 0 },
-        verticalPosition: { relative: docx.VerticalPositionRelativeFrom.PAGE, offset: 0 },
-        behindDocument: true, allowOverlap: true, wrap: { type: docx.TextWrappingType.NONE }
-      }
-    })] })] });
-    const MARG = 60, CW = 297 - 2 * MARG, PT = 0.3528;
+    const MARG = 60, CW = 297 - 2 * MARG, PT = PT_MM;
     const sp = id => App.T2_SPEC.find(e => e.id === id);
     const hx = c => (c || '#000000').replace('#', '');
     const on = id => !!d['q_' + id + '_on'];
-    const lines = (txt, w, sz) => String(txt).split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length * sz * PT * 0.5 / w)), 0);
-    const hOf = (id, txt, w) => lines(txt, w, +d['q_' + id + '_s']) * (+d['q_' + id + '_s']) * 1.4 * PT;
     const bold = id => d['q_' + id + '_b'] && !/bold/i.test(d['q_' + id + '_f'] || sp(id).f);
     let cur = 0; // الارتفاع الحالي (مم) من أعلى الصفحة
     const out = [];
+    const gp = h => { if (h > 0.35) out.push(gapPara(h)); };
     const para = (id, txt) => {
       const e = sp(id), [l, t, w0] = App.t2Box(S, e), sz = +d['q_' + id + '_s'] || e.s, w = (id === 'body') ? w0 : Math.min(270, w0 + (id === 'title' ? 14 : 40)), dx = l + w0 / 2 - 148.5;
-      const gap = Math.max(0, t - cur), h = hOf(id, txt, w);
+      const fnt = d['q_' + id + '_f'] || e.f;
+      const gap = Math.max(0, t - cur), h = wrapCount(txt, w, fnt, sz, !!d['q_' + id + '_b']) * sz * 1.4 * PT;
       cur = Math.max(cur, t) + h;
-      const side = Math.round((CW - w) / 2 * 2 * TW_PER_MM / 2);
       const ind = { start: mm((CW - w) / 2 - dx), end: mm((CW - w) / 2 + dx) };
-      const runs = String(txt).split('\n').map((x, i) => mkRun(x, { font: d['q_' + id + '_f'] || e.f, size: sz, b: bold(id), color: hx(d['q_' + id + '_c']), br: i > 0 }));
-      return mkPara(runs, { align: 'center', before: mm(gap), line: Math.round(sz * 1.4 * 20), exact: true, indent: ind });
+      const runs = String(txt).split('\n').map((x, i) => mkRun(x, { font: fnt, size: sz, b: bold(id), color: hx(d['q_' + id + '_c']), br: i > 0 }));
+      gp(gap);
+      out.push(mkPara(runs, { align: 'center', line: Math.round(sz * 1.4 * 20), exact: true, indent: ind }));
     };
     ['title', 'lead', 'name', 'body', 'thanks'].forEach(id => {
       if (!on(id)) return;
       const txt = App.t2Text(S, id, variant);
-      if (txt) out.push(para(id, txt));
+      if (txt) para(id, txt);
     });
-    if (on('sign')) {
-      out.push(mkPara([], { before: mm(Math.max(0, 160 - cur)) }));
-      out.push(await signatureBlock(S, 'cert'));
+    let end = cur;
+    const sigH = on('sign') ? sigHeight(S) : 0;
+    if (sigH) {
+      const g0 = Math.max(0, App.t2Box(S, sp('sign'))[1] - cur);
+      gp(g0); out.push(await signatureBlock(S, 'cert')); end = cur + g0 + sigH;
     }
-    if (on('date')) { const e = sp('date'), dx = App.t2Box(S, e); const dp = certDatePara(S, dx[0] + dx[2] / 2 - 148.5, { font: d.q_date_f || e.f, size: +d.q_date_s || e.s, bold: d.q_date_b, color: d.q_date_c, text: App.t2Text(S, 'date') }); if (dp) out.push(dp); }
-    return {
-      properties: { page: { size: { width: 11906, height: 16838, orientation: docx.PageOrientation.LANDSCAPE }, margin: { top: 0, bottom: 0, left: mm(MARG), right: mm(MARG), footer: 0, header: 0 } }, bidi: true },
-      headers: { default: header }, footers: { default: new docx.Footer({ children: [new docx.Paragraph({ children: [] })] }) },
-      children: out
-    };
+    if (on('date')) {
+      const e = sp('date'), dx = App.t2Box(S, e), dsz = +d.q_date_s || e.s;
+      const dp = certDatePara(S, dx[0] + dx[2] / 2 - 148.5, { width: dx[2], font: d.q_date_f || e.f, size: dsz, bold: d.q_date_b, color: d.q_date_c, text: App.t2Text(S, 'date') });
+      if (dp) { const y = dx[1] - (1.5 - 1.4) * dsz * PT / 2; gp(Math.max(0, y - end)); out.push(dp); }
+    }
+    out.push(tinyPara());
+    return { properties: certPage(), headers: { default: certHeader(bg) }, footers: { default: certFooter() }, children: out };
   }
 
+  /** فقرة التاريخ بارتفاع ثابت؛ الفراغ الرأسي قبلها يُضاف خارجها */
   function certDatePara(S, x, o) {
     const d = S.cert;
     const txt = o.text || App.certDateText(d); if (!txt) return null;
     const run = mkRun(txt, { font: o.font, size: o.size, b: o.bold, color: (o.color || '#000000').replace('#', '') });
-    const p = mkPara([run], { align: 'center', before: mm(2) });
-    if (Math.abs(x) < 10) return p;
-    // تاريخ على اليسار/اليمين: خلية في جدول من عمودين مثل كتلة التوقيع
-    const W = o.width || 177, e = mkPara([], {});
-    return mkTable(x < 0 ? [mm(W * 0.3), mm(W * 0.7)] : [mm(W * 0.7), mm(W * 0.3)], x < 0 ? [[e], [p]] : [[p], [e]], { valign: docx.VerticalAlign.TOP, nomargin: true });
+    // المنتصف عند x مم من منتصف الصفحة: إزاحتان متقابلتان على الفقرة (سالبتان عند الحاجة) بدل جدول
+    const w = Math.max(60, o.width || 100), half = (177 - w) / 2;
+    return mkPara([run], { align: 'center', line: Math.round(o.size * 1.5 * 20), exact: true, indent: Math.abs(x) > 0.5 ? { start: mm(half - x), end: mm(half + x) } : undefined });
+  }
+
+  /** شعار النادي عائم بموضع مطلق على الصفحة (مثل المعاينة) فلا يؤثر في ارتفاع الفقرات */
+  async function logoFloat(url, wMm, cxMm, topMm) {
+    const [w, h] = await imgSize(url), hMm = wMm * h / w;
+    return new docx.ImageRun({
+      type: /^data:image\/jpe?g/.test(url) ? 'jpg' : 'png', data: dataUrlToBytes(url),
+      transformation: { width: Math.max(1, Math.round(wMm * PX_PER_MM)), height: Math.max(1, Math.round(hMm * PX_PER_MM)) },
+      floating: {
+        horizontalPosition: { relative: docx.HorizontalPositionRelativeFrom.PAGE, offset: Math.round((cxMm - wMm / 2) * EMU_MM) },
+        verticalPosition: { relative: docx.VerticalPositionRelativeFrom.PAGE, offset: Math.round(topMm * EMU_MM) },
+        behindDocument: false, allowOverlap: true, lockAnchor: true, wrap: { type: docx.TextWrappingType.NONE }
+      }
+    });
   }
 
   async function certSection(S, variant) {
     if (S.cert.tpl === 'canva') return certSectionT2(S, variant);
-    const d = S.cert, f = S.font;
+    const d = S.cert, f = S.font, PT = PT_MM;
     const bg = await App.certBgPng(S);
-    const header = new docx.Header({ children: [new docx.Paragraph({ children: [new docx.ImageRun({
-      type: 'png', data: dataUrlToBytes(bg), transformation: { width: Math.round(297 * PX_PER_MM), height: Math.round(210 * PX_PER_MM) },
-      floating: {
-        horizontalPosition: { relative: docx.HorizontalPositionRelativeFrom.PAGE, offset: 0 },
-        verticalPosition: { relative: docx.VerticalPositionRelativeFrom.PAGE, offset: 0 },
-        behindDocument: true, allowOverlap: true, wrap: { type: docx.TextWrappingType.NONE }
-      }
-    })] })] });
-    const out = [];
     const hx = c => (c || '#000000').replace('#', '');
     const fnt = x => x || f;
-    const ind = x => x ? (x > 0 ? { end: mm(2 * x) } : { start: mm(-2 * x) }) : undefined;
-    const L = S.logos.club, ly = +d.logoY || 0, lx = +d.logoX || 0, hasLogo = d.logoShow && L && L.data;
-    if (hasLogo) {
-      const img = await fitImage(L.data, d.logoSize, d.logoSize);
-      out.push(mkPara([img], { align: 'center', before: mm(Math.max(0, 2 + ly)), indent: ind(lx) }));
-    } else out.push(mkPara([], { before: mm(8) }));
-    const top = Math.max(1, 56 - 12 - 2 - (hasLogo ? d.logoSize + ly : 0) + (+d.clubY || 0));
-    out.push(mkPara([mkRun(App.certClub(S), { font: fnt(d.clubFont), size: d.clubSize, b: true, color: hx(d.clubColor) })], { align: 'center', before: mm(top), after: mm(Math.max(0, 3 + (+d.titleY || 0) - (+d.clubY || 0))), indent: ind(+d.clubX || 0) }));
-    out.push(mkPara([mkRun(App.certTitle(d) || ' ', { font: fnt(d.titleFont), size: d.titleSize, b: true, color: hx(d.titleColor) })], { align: 'center', after: mm(Math.max(0, 3 + (+d.textY || 0) - (+d.titleY || 0))), indent: ind(+d.titleX || 0) }));
-    const tf = fnt(d.textFont), ts = d.textSize, tc = hx(d.textColor), ta = d.textAlign;
     const nm = variant || d.name;
-    if (d.leadOn) out.push(mkPara([mkRun(App.certLead(S), { font: tf, size: ts, b: d.textBold, color: tc })], { align: ta, line: 400, after: mm(1), indent: ind(+d.textX || 0) }));
-    const nY = +d.nameY || 0, mY = +d.mainY || 0;
-    out.push(mkPara([mkRun((App.certGen.honorPrefix(S, nm) + (nm || '')) || ' ', { font: fnt(d.nameFont), size: d.nameSize, b: d.nameBold, color: hx(d.nameColor) })], { align: 'center', line: 400, before: mm(Math.max(0, nY)), after: mm(Math.max(0, 1 - nY)), indent: ind((+d.textX || 0) + (+d.nameX || 0)) }));
-    out.push(mkPara((App.certGen.classicBody(S, nm) || ' ').split('\n').map((x, i) => mkRun(x, { font: fnt(d.mainFont), size: d.mainSize, b: d.mainBold, color: hx(d.mainColor), br: i > 0 })), { align: ta, line: 400, before: mm(Math.max(0, mY)), after: mm(6), indent: ind((+d.textX || 0) + (+d.mainX || 0)) }));
-    out.push(await signatureBlock(S, 'cert'));
-    if (S.cert.dateOn) { const dp = certDatePara(S, +S.cert.dateX || 0, { font: S.cert.dateFont || S.font, size: +S.cert.dateSize || 11, bold: S.cert.dateBold, color: S.cert.dateColor }); if (dp) out.push(dp); }
-    return {
-      properties: { page: { size: { width: 11906, height: 16838, orientation: docx.PageOrientation.LANDSCAPE }, margin: { top: mm(12), bottom: mm(6), left: mm(60), right: mm(60), footer: 0, header: 0 } }, bidi: true },
-      headers: { default: header }, footers: { default: new docx.Footer({ children: [new docx.Paragraph({ children: [] })] }) },
-      children: out
+    const num = v => +v || 0;
+    const L = S.logos.club, hasLogo = !!(d.logoShow && L && L.data);
+    const cs = num(d.clubSize), tz = num(d.titleSize), ts = num(d.textSize), ns = num(d.nameSize), ms = num(d.mainSize);
+    const clubTxt = App.certClub(S), titleTxt = App.certTitle(d) || ' ', leadTxt = d.leadOn ? App.certLead(S) : '';
+    const nameTxt = (App.certGen.honorPrefix(S, nm) + (nm || '')) || ' ';
+    const bodyTxt = App.certGen.classicBody(S, nm) || ' ';
+    const WT = 215, WC = 233; // عرض نص الشهادة وعرض سطر النادي/العنوان في المعاينة (مم)
+    const nC = wrapCount(clubTxt, WC, fnt(d.clubFont), cs, true), nT = wrapCount(titleTxt, WC, fnt(d.titleFont), tz, true);
+    const nL = leadTxt ? wrapCount(leadTxt, WT, fnt(d.textFont), ts, !!d.textBold) : 0;
+    const nN = wrapCount(nameTxt, WT, fnt(d.nameFont), ns, !!d.nameBold), nM = wrapCount(bodyTxt, WT, fnt(d.mainFont), ms, !!d.mainBold);
+    const sigH = sigHeight(S);
+    const dsz = num(d.dateSize) || 11;
+    const dp = d.dateOn ? certDatePara(S, num(d.dateX), { font: d.dateFont || S.font, size: dsz, bold: d.dateBold, color: d.dateColor }) : null;
+    const dX = d.dateOn ? num(d.dateY) : 0;
+
+    // تخطيط عمودي: مواضع المعاينة (مم من أعلى الصفحة) بارتفاعات أسطر ثابتة؛ k<1 يضغط الأسطر إن لم يتسع المحتوى
+    const plan = k => {
+      const q = (v, fl) => Math.max(v * k, fl);
+      const P = { club: q(1.3, 1.05), title: q(1.25, 1.05), text: q(1.9, 1.12), name: q(1.7, 1.12) };
+      const W = { club: Math.max(1.5 * k, 1.15), title: Math.max(1.5 * k, 1.15), text: P.text, name: P.name };
+      const hCP = nC * P.club * cs * PT, hTP = nT * P.title * tz * PT;
+      const yC = 56, yT = yC + hCP + 3, yX = yT + hTP + 3 + 2;
+      const hLP = nL * P.text * ts * PT, hNP = nN * P.name * ns * PT;
+      const items = []; let cur = 0;
+      const put = (id, yP, hP, mult, sz, n) => {
+        const hW = n * mult * sz * PT, y = yP - (hW - hP) / 2;
+        items.push({ id, gap: Math.max(0, y - cur), mult }); cur = Math.max(cur, y) + hW;
+      };
+      put('club', yC + num(d.clubY), hCP, W.club, cs, nC);
+      put('title', yT + num(d.titleY), hTP, W.title, tz, nT);
+      if (nL) put('lead', yX + num(d.textY), hLP, W.text, ts, nL);
+      put('name', yX + hLP + num(d.textY) + num(d.nameY), hNP, W.name, ns, nN);
+      put('main', yX + hLP + hNP + 1 + num(d.textY) + num(d.mainY), nM * P.text * ms * PT, W.text, ms, nM);
+      let end = cur, sg = 0, dg = 0;
+      if (sigH) { sg = Math.max(0, 210 - (d.dateOn ? 25 : 12) - sigH - cur); end = cur + sg + sigH; }
+      if (dp) { const hD = 1.5 * dsz * PT, y = 210 - 16.5 + dX - 1.3 * dsz * PT - (hD - 1.3 * dsz * PT) / 2; dg = Math.max(0, y - end); end += dg + hD; }
+      return { items, sg, dg, end };
     };
+    let k = 1, pl = plan(1);
+    while (pl.end > 207 && k > 0.4) { k = Math.round((k - 0.04) * 100) / 100; pl = plan(k); }
+
+    // إزاحة أفقية: الفقرة أعرض من هامش الصفحة بمقدار extra على كل جانب، والإزاحة x تحرّك المنتصف
+    const wide = (extra, x) => ({ start: mm(-extra + (x < 0 ? -2 * x : 0)), end: mm(-extra + (x > 0 ? 2 * x : 0)) });
+    const logo = hasLogo ? await logoFloat(L.data, num(d.logoSize), 148.5 + num(d.logoX), 14 + num(d.logoY)) : null;
+    const ta = d.textAlign, tx = num(d.textX);
+    const spec = {
+      club: { runs: () => (logo ? [logo] : []).concat([mkRun(clubTxt, { font: fnt(d.clubFont), size: cs, b: true, color: hx(d.clubColor) })]), align: 'center', ind: wide(28, num(d.clubX)), sz: cs },
+      title: { runs: () => [mkRun(titleTxt, { font: fnt(d.titleFont), size: tz, b: true, color: hx(d.titleColor) })], align: 'center', ind: wide(28, num(d.titleX)), sz: tz },
+      lead: { runs: () => [mkRun(leadTxt, { font: fnt(d.textFont), size: ts, b: d.textBold, color: hx(d.textColor) })], align: ta, ind: wide(19, tx), sz: ts },
+      name: { runs: () => [mkRun(nameTxt, { font: fnt(d.nameFont), size: ns, b: d.nameBold, color: hx(d.nameColor) })], align: 'center', ind: wide(19, tx + num(d.nameX)), sz: ns },
+      main: { runs: () => bodyTxt.split('\n').map((x, i) => mkRun(x, { font: fnt(d.mainFont), size: ms, b: d.mainBold, color: hx(d.mainColor), br: i > 0 })), align: ta, ind: wide(19, tx + num(d.mainX)), sz: ms }
+    };
+    const out = [];
+    const gp = h => { if (h > 0.35) out.push(gapPara(h)); };
+    pl.items.forEach(it => {
+      const c = spec[it.id];
+      gp(it.gap);
+      out.push(mkPara(c.runs(), { align: c.align, line: Math.round(it.mult * c.sz * 20), exact: true, indent: c.ind }));
+    });
+    if (sigH) { gp(pl.sg); out.push(await signatureBlock(S, 'cert')); }
+    if (dp) { gp(pl.dg); out.push(dp); }
+    out.push(tinyPara());
+    return { properties: certPage(), headers: { default: certHeader(bg) }, footers: { default: certFooter() }, children: out };
   }
 
   async function buildDocx(S0, type) {
