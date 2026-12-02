@@ -76,6 +76,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 #btnTheme .i-sun { display: none; }
 :root[data-theme="dark"] #btnTheme .i-sun { display: inline; }
 :root[data-theme="dark"] #btnTheme .i-moon { display: none; }
+#btnFull .i-exit { display: none; }
+#btnFull.on .i-exit { display: inline; }
+#btnFull.on .i-enter { display: none; }
+#btnFull.on { color: var(--brand); border-color: var(--brand); background: var(--brand-soft); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;

@@ -1396,6 +1396,28 @@
     });
   }
 
+  /* ---------- وضع الشاشة الكاملة للمتصفح ---------- */
+  function setupFullscreen() {
+    const b = $('#btnFull'); if (!b) return;
+    const de = document.documentElement;
+    const enter = de.requestFullscreen || de.webkitRequestFullscreen || de.msRequestFullscreen;
+    if (!enter) { b.hidden = true; return; } // مثل Safari على iPhone: لا يدعم الشاشة الكاملة للصفحات
+    const cur = () => document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+    const sync = () => {
+      const on = !!cur(), t = on ? 'الخروج من وضع الشاشة الكاملة' : 'وضع الشاشة الكاملة';
+      b.classList.toggle('on', on); b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    };
+    const fail = () => toast('تعذّر تفعيل الشاشة الكاملة هنا — افتح الموقع في تبويب مستقل أو اضغط F11');
+    b.addEventListener('click', () => {
+      try {
+        if (cur()) { const x = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen; const r = x.call(document); if (r && r.catch) r.catch(() => {}); }
+        else { const r = enter.call(de); if (r && r.catch) r.catch(fail); }
+      } catch (e) { fail(); }
+    });
+    ['fullscreenchange', 'webkitfullscreenchange', 'MSFullscreenChange'].forEach(ev => document.addEventListener(ev, sync));
+    sync();
+  }
+
   /* ---------- البدء ---------- */
   /* التاريخ التلقائي: ما لم يُعدَّل التاريخ يدوياً يتبع تاريخ اليوم (عند الفتح وعند العودة للصفحة وعبر منتصف الليل) */
   function syncToday() {
@@ -1427,7 +1449,7 @@
   function init() {
     const bl = document.getElementById('brandLogo'); if (bl && window.DEFAULT_CLUB_LOGO) bl.src = window.DEFAULT_CLUB_LOGO;
     buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); initHonorList(); buildSubjectPos(); setupAssign(); setupAutoDate();
-    bindAll(); setupRte(); setupLogos(); setupPeople(); setupFonts(); setupPositions(); setupDrag(); syncPos(); fillAR(); setupActions(); setupZoom(); setupTheme(); applyTheme();
+    bindAll(); setupRte(); setupLogos(); setupPeople(); setupFonts(); setupPositions(); setupDrag(); syncPos(); fillAR(); setupActions(); setupZoom(); setupTheme(); setupFullscreen(); applyTheme();
     App.attach.init(() => S.activeDoc, changed); App.editor.init(); App.initSend(() => S); App.drive.init(() => S);
     $$('.doc-tab').forEach(b => b.addEventListener('click', () => setDoc(b.dataset.doc)));
     $$('.side-tab').forEach(b => b.addEventListener('click', () => setSection(b.dataset.sec)));
