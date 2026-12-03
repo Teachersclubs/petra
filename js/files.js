@@ -28,7 +28,7 @@
   /* ---------- ذاكرة مؤقتة للملفات: لا يُعاد البناء ما دامت البيانات لم تتغير ---------- */
   function hash(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + str.length; }
   function fingerprint(S, type, fmt) {
-    const c = Object.assign({}, S); delete c.send; delete c.theme; delete c.activeDoc;
+    const c = Object.assign({}, S); delete c.send; delete c.theme; delete c.activeDoc; delete c.backup;
     const att = App.attach.flat(type).map(p => [p.cap, p.w, p.h, p.url.length, p.url.slice(-60)]);
     return hash(JSON.stringify([type, fmt, c, att]));
   }
