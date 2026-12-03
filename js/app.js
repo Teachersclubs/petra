@@ -1355,36 +1355,18 @@
   App.approve = approve;
 
   function setupActions() {
-    // النسخ الاحتياطي في Drive (إن فُعّل): يُطلب الإذن فور النقرة، ويُحفظ بعد انتهاء التنزيل دون أن يعطّله
-    const exportAs = fmt => approve('التنزيل').then(async ok => {
-      if (!ok) return;
-      const bk = await App.drive.backupPrepare(S), type = S.activeDoc; let saved = null;
-      await App.run(fmt === 'pdf' ? 'جارٍ تجهيز ملف PDF…' : 'جارٍ تجهيز ملف Word…', async () => {
-        const f = type === 'edit' ? await App.editor.getFile(fmt) : await App.getFile(S, type, fmt);
-        if (await App.saveFile(f.blob, f.name)) { toast('تم تنزيل الملف: ' + f.name); saved = { blob: f.blob, name: f.name, ext: fmt }; }
-      });
-      if (saved && bk) await App.drive.backupSave(S, type, bk, saved);
-    });
-    const pngBtn = () => approve('التنزيل').then(async ok => {
-      if (!ok) return;
-      const bk = await App.drive.backupPrepare(S); let saved = null;
-      await App.run('جارٍ تجهيز صورة الشهادة بدقة الطباعة…', async () => {
-        const r = await App.buildCertPng(S, 'cert'), nm = App.fileName(S, 'cert') + '.' + r.ext;
-        if (await App.saveFile(r.blob, nm)) { toast('تم تنزيل الملف: ' + nm); saved = { blob: r.blob, name: nm, ext: 'png' }; }
-      });
-      if (saved && bk) await App.drive.backupSave(S, 'cert', bk, saved);
-    });
+    const exportAs = fmt => approve('التنزيل').then(ok => ok && App.run(fmt === 'pdf' ? 'جارٍ تجهيز ملف PDF…' : 'جارٍ تجهيز ملف Word…', async () => {
+      const f = S.activeDoc === 'edit' ? await App.editor.getFile(fmt) : await App.getFile(S, S.activeDoc, fmt);
+      if (await App.saveFile(f.blob, f.name)) toast('تم تنزيل الملف: ' + f.name);
+    }));
+    const pngBtn = () => approve('التنزيل').then(ok => ok && App.run('جارٍ تجهيز صورة الشهادة بدقة الطباعة…', async () => {
+      const r = await App.buildCertPng(S, 'cert'), nm = App.fileName(S, 'cert') + '.' + r.ext;
+      if (await App.saveFile(r.blob, nm)) toast('تم تنزيل الملف: ' + nm);
+    }));
     document.addEventListener('click', e => { if (e.target.closest('#certPng')) pngBtn(); });
     $('#btnWord').addEventListener('click', () => exportAs('docx'));
     $('#btnPdf').addEventListener('click', () => exportAs('pdf'));
-    $('#btnPrint').addEventListener('click', async () => {
-      if (!(await approve('الطباعة'))) return;
-      const bk = await App.drive.backupPrepare(S), type = S.activeDoc;
-      if (type === 'edit') { App.editor.print(); if (bk) App.drive.backupSave(S, type, bk, null); return; }
-      App.printDoc(S, type);
-      // نسخة PDF في Drive بعد إغلاق نافذة الطباعة (حتى لا يتعارض التقاط الصفحة مع نافذة الطباعة)
-      if (bk) window.addEventListener('afterprint', () => setTimeout(() => App.drive.backupSave(S, type, bk, null), 300), { once: true });
-    });
+    $('#btnPrint').addEventListener('click', async () => { if (await approve('الطباعة')) { if (S.activeDoc === 'edit') App.editor.print(); else App.printDoc(S, S.activeDoc); } });
 
     $('#btnClearDoc').addEventListener('click', () => {
       if (!confirm('سيتم مسح بيانات هذا المستند فقط (الإعدادات والشعارات تبقى). متابعة؟')) return;
