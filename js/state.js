@@ -260,7 +260,6 @@
         signSize: 16, stampSize: 22, stampPos: 'right', removeBg: true,
         mode: 'below', modeV2: 1, gapName: 2, gapImg: 2, protect: true
       },
-      backup: { on: false, root: 'نسخ كتب الأندية', by: 'day', fmt: 'same' },
       send: { email: '', whatsapp: '', format: 'pdf', subject: '', message: '', mailApp: 'gmail', useShare: false },
       theme: '',
       letter: Object.assign(letterDefaults(false), letterFontDefaults()),
@@ -367,9 +366,6 @@
     if (!known(d.font)) d.font = 'Tajawal';
     if (!known(d.footer.font)) d.footer.font = 'Tajawal';
     if (d.circular.bodyFont && !known(d.circular.bodyFont)) d.circular.bodyFont = '';
-    if (['day', 'month', 'year', 'none'].indexOf(d.backup.by) < 0) d.backup.by = 'day';
-    if (['same', 'pdf', 'docx', 'both'].indexOf(d.backup.fmt) < 0) d.backup.fmt = 'same';
-    if (!String(d.backup.root).trim()) d.backup.root = 'نسخ كتب الأندية';
     ['letter', 'internal'].forEach(t => LETTER_FONT_KEYS.forEach(k => { if (d[t][k] && !known(d[t][k])) d[t][k] = ''; }));
     if (!d.letter.hijri && !d.letter.hijriManual) d.letter.hijri = formatHijri(d.letter.date);
     if (!d.internal.hijri && !d.internal.hijriManual) d.internal.hijri = formatHijri(d.internal.date);
