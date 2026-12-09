@@ -798,3 +798,29 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .sign { font-family: var(--f-sign, inherit); }
 .fonts-box .hint { margin-top: 0; }
 .fonts-box .font-reset { margin: 2px 0 8px; }
+
+/* ===== مستند صرف ===== */
+.dsb-body { font-size: var(--body-size); line-height: var(--lh); font-family: var(--body-font, inherit); margin-top: calc(2mm * var(--sp, 1)); }
+.dsb-p { margin: 0 0 calc(3.5mm * var(--sp, 1)); text-align: right; overflow-wrap: anywhere; }
+.dsb-fill { display: flex; align-items: flex-end; gap: 2mm; }
+.dsb-lead { flex: 1 1 auto; min-width: 20mm; border-bottom: 1.6px dotted #000; margin-bottom: 1.6mm; }
+.dsb-val { flex: 0 1 auto; }
+.dsb-reason { white-space: pre-wrap; text-align: justify; }
+.dsb-closing { font-size: var(--body-size); font-weight: 700; text-align: right; margin: calc(6mm * var(--sp, 1)) 0 calc(8mm * var(--sp, 1)); break-inside: avoid; font-family: var(--body-font, inherit); }
+.dsb-sign { display: grid; grid-template-columns: repeat(var(--dc, 3), 1fr); gap: calc(5mm * var(--sp, 1)) 3mm; text-align: center; margin-top: calc(4mm * var(--sp, 1)); font-size: var(--body-size); font-family: var(--body-font, inherit); }
+.dsb-m { break-inside: avoid; min-width: 0; overflow-wrap: anywhere; }
+.dsb-t.b { font-weight: 700; }
+.dsb-g { height: var(--sg, 9mm); }
+.doc-tab[data-doc="disburse"] { --tc: #0369a1; }
+:root[data-theme="dark"] .doc-tab[data-doc="disburse"] { --tc: #38bdf8; }
+.dsb-ed { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.dsb-row { display: grid; grid-template-columns: 26px minmax(90px, 1fr) minmax(110px, 1.3fr) auto; gap: 6px; align-items: end; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.dsb-row > b { align-self: center; text-align: center; color: var(--ink-2); }
+.dsb-row label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dsb-row label small { color: var(--ink-2); font-size: 11px; }
+.dsb-row input[type="text"] { width: 100%; min-width: 0; }
+.dsb-row .dsb-ops { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .dsb-row { grid-template-columns: 24px 1fr; }
+  .dsb-row .dsb-ops { grid-column: 1 / -1; }
+}

@@ -112,6 +112,22 @@
     };
   }
 
+  /** مستند صرف: كتاب إلى أمين الصندوق بقرار الهيئة الإدارية + قائمة أعضاء (صفة واسم لكل عضو) */
+  const DSB_MEMBERS = [['رئيس الهيئة الإدارية', 1], ['عضو', 0], ['عضو', 0], ['نائب الرئيس', 1], ['أمين السر', 0], ['عضو', 0]];
+  function dsbMember(title, bold) { return { title: title || '', name: '', bold: !!bold }; }
+  function disburseDefaults() {
+    return {
+      subX: 0, subY: 0, subAlign: 'right', subPos: 'beside', subLine: 'word', subLineStyle: 'solid', salam: true, salamAlign: 'right', salamX: 0, salamY: 0,
+      number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
+      to: 'السيد أمين الصندوق المحترم', subject: 'قرار صرف',
+      decisionNo: '', meetingNo: '', meetingDate: '', meetingDateText: '',
+      showArt7: true, amount: '', reason: '',
+      showClosing: true, closing: 'واقبلوا فائق الاحترام',
+      cols: 3, signGap: 9,
+      members: DSB_MEMBERS.map(m => dsbMember(m[0], m[1]))
+    };
+  }
+
   /** الوفد المشارك: كشف أسماء الوفد (مرافقون إداريون + لاعبون) */
   const DG_ROLES = ['لاعب', 'لاعبة', 'مشارك', 'مشاركة', 'مدرب', 'عضو هيئة إدارية', 'مدير نادي', 'إداري', 'أمين صندوق', 'سائق', 'معالج'];
   const DG_STD = {
@@ -276,6 +292,7 @@
         showClaimDate: true, claimDate: '', claimDateText: '', showHead: false, showManager: false
       },
       leave: leaveDefaults(),
+      disburse: disburseDefaults(),
       delegation: delegationDefaults(),
       members: membersDefaults(),
       cert: certDefaults(),
@@ -372,6 +389,11 @@
     if (!d.thanks.hijri && !d.thanks.hijriManual) d.thanks.hijri = formatHijri(d.thanks.date);
     if (!d.assign.hijri && !d.assign.hijriManual) d.assign.hijri = formatHijri(d.assign.date);
     if (!d.claim.hijri && !d.claim.hijriManual) d.claim.hijri = formatHijri(d.claim.date);
+    if (!d.disburse.hijri && !d.disburse.hijriManual) d.disburse.hijri = formatHijri(d.disburse.date);
+    { const ds = d.disburse, rm = raw && raw.disburse && raw.disburse.members;
+      ds.members = Array.isArray(rm) ? rm.filter(r => r && typeof r === 'object').map(r => ({ title: typeof r.title === 'string' ? r.title : '', name: typeof r.name === 'string' ? r.name : '', bold: !!r.bold })) : ds.members;
+      ds.cols = [2, 3, 4].includes(+ds.cols) ? +ds.cols : 3;
+      ds.signGap = Math.max(0, Math.min(40, +ds.signGap || 0)); }
     ['admins', 'players'].forEach(k => {
       const mk = k === 'admins' ? dgAdmin : dgPlayer, a = d.delegation[k];
       d.delegation[k] = (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object').map(r => { const o = mk(); Object.keys(o).forEach(f => { if (f !== 'x' && typeof r[f] === 'string') o[f] = r[f]; }); if (r.x && typeof r.x === 'object') Object.keys(r.x).forEach(c => { if (typeof r.x[c] === 'string') o.x[c] = r.x[c]; }); return o; });
@@ -459,7 +481,7 @@
   }
 
   g.App = Object.assign(g.App || {}, {
-    leaveDefaults, LETTER_FONT_KEYS, KEY, FONTS, T2_SPEC, T2_TXT_DEF, defaults, build, loadAsync, save, flush, wipe, getPath, setPath, migrate,
+    leaveDefaults, disburseDefaults, dsbMember, LETTER_FONT_KEYS, KEY, FONTS, T2_SPEC, T2_TXT_DEF, defaults, build, loadAsync, save, flush, wipe, getPath, setPath, migrate,
     isPersisted: () => App_persisted,
     todayISO, certDateText, formatGregorian, formatHijri, DG_ROLES, DG_STD, dgAdmin, dgPlayer, mbRow, parseMembers, ASSIGN_TOKEN, ASSIGN_BODY, CLAIM_BODY
   });
