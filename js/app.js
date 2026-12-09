@@ -112,7 +112,7 @@
       img.hidden = !L.data; em.hidden = !!L.data;
       if (L.data) img.src = L.data;
     });
-    dgSync(); mbSync();
+    dgSync(); mbSync(); dsbSync();
   }
 
   function onInput(el, path) {
@@ -120,10 +120,12 @@
     App.setPath(S, path, v);
     if (path === 'assign.assignDate') S.assign.assignDateText = '';
     if (path === 'claim.claimDate') S.claim.claimDateText = '';
+    if (path === 'disburse.meetingDate') S.disburse.meetingDateText = '';
+    if (path === 'disburse.cols') S.disburse.cols = +v || 3;
     if (path === 'leave.date') S.leave.dateManual = true;
     if (path === 'leave.days') S.leave.daysManual = true;
     if (/^leave\.(start|end|startTime|endTime)$/.test(path)) { const l = S.leave; if (!l.daysManual) l.days = App.leave.calcDays(l.start, l.end, l.startTime, l.endTime); }
-    const m = /^(letter|internal|thanks|circular|assign|claim|delegation|members|cert)\.(date|hijri|showHijri)$/.exec(path);
+    const m = /^(letter|internal|thanks|circular|assign|claim|disburse|delegation|members|cert)\.(date|hijri|showHijri)$/.exec(path);
     if (m) {
       const d = S[m[1]];
       if (m[2] === 'date') { d.dateManual = true; if (!d.hijriManual) d.hijri = App.formatHijri(v); }
@@ -684,6 +686,75 @@
       '<label class="check"><input type="checkbox" data-doc-bind="claim.showManager"> <span>إظهار مدير النادي</span></label></fieldset>');
   }
 
+  /* ---------- مستند صرف ---------- */
+  let dsbSig = '';
+  const dsbSigOf = () => JSON.stringify(S.disburse.members);
+  function dsbEditorHTML() {
+    const ms = S.disburse.members, n = ms.length;
+    const rows = ms.map((m, i) => '<div class="dsb-row"><b>' + (i + 1) + '</b>' +
+      '<label><small>الصفة</small><input type="text" list="dsbTitles" data-dsb="' + i + '.title" value="' + App.esc(m.title) + '" placeholder="الصفة"></label>' +
+      '<label><small>الاسم</small><input type="text" data-dsb="' + i + '.name" value="' + App.esc(m.name) + '" placeholder="اسم العضو"></label>' +
+      '<div class="dsb-ops"><label class="check"><input type="checkbox" data-dsb="' + i + '.bold"' + (m.bold ? ' checked' : '') + '> <span>عريض</span></label>' +
+      '<button type="button" class="btn sm ghost" data-dsb-act="up" data-i="' + i + '" title="تقديم" aria-label="تقديم"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
+      '<button type="button" class="btn sm ghost" data-dsb-act="down" data-i="' + i + '" title="تأخير" aria-label="تأخير"' + (i === n - 1 ? ' disabled' : '') + '>▼</button>' +
+      '<button type="button" class="btn sm ghost" data-dsb-act="del" data-i="' + i + '" title="حذف العضو" aria-label="حذف العضو">✕</button></div></div>').join('');
+    return rows || '<p class="hint">لا يوجد أعضاء. استخدم «+ عضو» لإضافة عضو.</p>';
+  }
+  function dsbSync(force) {
+    const ed = $('#dsb-ed'); if (!ed) return;
+    if (force || (dsbSigOf() !== dsbSig && !ed.contains(document.activeElement)) || ed.children.length !== Math.max(1, S.disburse.members.length)) { ed.innerHTML = dsbEditorHTML(); dsbSig = dsbSigOf(); }
+  }
+  function buildDisburseForm() {
+    addForm('disburse',
+      '<h2 class="panel-title">بيانات مستند الصرف</h2>' +
+      '<label class="field"><span>اسم النادي <small>(يظهر بعد كلمة «نادي» في الترويسة)</small></span><input type="text" data-bind="clubName" placeholder="مثال: البتراء"></label>' +
+      dateFields('disburse', 'رقم الكتاب') +
+      '<label class="field"><span>الجهة الموجه إليها الكتاب</span><input type="text" data-doc-bind="disburse.to"></label>' +
+      '<label class="field"><span>الموضوع <small>(يُستخدم أيضًا اسمًا للملف)</small></span><input type="text" data-doc-bind="disburse.subject" placeholder="قرار صرف"></label>' +
+      '<fieldset class="group"><legend>قرار الهيئة الإدارية</legend>' +
+      '<div class="row2"><label class="field"><span>رقم قرار الهيئة الإدارية</span><input type="text" data-doc-bind="disburse.decisionNo" placeholder="مثال: 5"></label>' +
+      '<label class="field"><span>رقم الاجتماع</span><input type="text" data-doc-bind="disburse.meetingNo" placeholder="مثال: 3"></label></div>' +
+      '<div class="row2"><label class="field"><span>تاريخ الاجتماع</span><input type="date" data-doc-bind="disburse.meetingDate"></label>' +
+      '<label class="field"><span>أو اكتبه يدويًا <small>(يُقدَّم على المختار)</small></span><input type="text" data-doc-bind="disburse.meetingDateText" placeholder="مثال: 1/10/2026"></label></div>' +
+      '<label class="check"><input type="checkbox" data-doc-bind="disburse.showArt7"> <span>إظهار سطر «أو استناداً إلى المادة السابعة فقرة ( أ ) من تعليمات مالية لأندية المعلمين رقم 6 لسنة 1995»</span></label></fieldset>' +
+      '<fieldset class="group"><legend>الشيك</legend>' +
+      '<label class="field"><span>قيمة الشيك <small>(بعد «أرجو التكرم بصرف شيك بقيمة»)</small></span><input type="text" data-doc-bind="disburse.amount" placeholder="مثال: 500 دينار فقط خمسمائة دينار لا غير"></label>' +
+      '<label class="field"><span>وذلك <small>(سبب الصرف؛ إن تُرك فارغًا تظهر سطور منقّطة للتعبئة بالقلم)</small></span><textarea rows="3" data-doc-bind="disburse.reason" placeholder="مثال: ثمن مستلزمات النشاط الرياضي"></textarea></label></fieldset>' +
+      '<fieldset class="group"><legend>الختام والأعضاء</legend>' +
+      '<label class="check"><input type="checkbox" data-doc-bind="disburse.showClosing"> <span>إظهار عبارة الختام</span></label>' +
+      '<label class="field" data-show-if="disburse.showClosing"><span>عبارة الختام</span><input type="text" data-doc-bind="disburse.closing"></label>' +
+      '<div class="row2"><label class="field"><span>عدد الأعمدة في صف الأعضاء</span><select data-doc-bind="disburse.cols"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></label>' +
+      '<label class="field"><span>مسافة التوقيع بين الصفة والاسم (مم)</span><input type="number" min="0" max="40" step="1" data-doc-bind="disburse.signGap"></label></div>' +
+      '<p class="hint">يظهر العضو الأول يمينًا ثم التالي نحو اليسار، وصف جديد بعد كل عمود مكتمل. لكل عضو صندوق للصفة وصندوق للاسم.</p>' +
+      '<div class="dg-tools"><button type="button" class="btn sm primary" data-dsb-act="add">+ عضو</button>' +
+      '<button type="button" class="btn sm" data-dsb-act="add3">+ 3 أعضاء</button>' +
+      '<button type="button" class="btn sm ghost" data-dsb-act="clear">حذف كل الأعضاء</button>' +
+      '<button type="button" class="btn sm ghost" data-dsb-act="reset">إعادة القائمة الافتراضية</button></div>' +
+      '<datalist id="dsbTitles"><option value="رئيس الهيئة الإدارية"></option><option value="نائب الرئيس"></option><option value="أمين السر"></option><option value="أمين الصندوق"></option><option value="عضو"></option><option value="مدير النادي"></option></datalist>' +
+      '<div class="dsb-ed" id="dsb-ed"></div></fieldset>');
+    const form = $('.doc-form[data-form="disburse"]');
+    const upd = e => {
+      const el = e.target.closest && e.target.closest('[data-dsb]'); if (!el) return;
+      const [i, f] = el.dataset.dsb.split('.'), m = S.disburse.members[+i]; if (!m) return;
+      m[f] = f === 'bold' ? el.checked : el.value; dsbSig = dsbSigOf(); changed();
+    };
+    form.addEventListener('input', upd); form.addEventListener('change', upd);
+    form.addEventListener('click', e => {
+      const b = e.target.closest('[data-dsb-act]'); if (!b || b.disabled) return;
+      const ms = S.disburse.members, act = b.dataset.dsbAct, i = +b.dataset.i;
+      if (act === 'add') ms.push(App.dsbMember('عضو'));
+      else if (act === 'add3') for (let n = 0; n < 3; n++) ms.push(App.dsbMember('عضو'));
+      else if (act === 'del') ms.splice(i, 1);
+      else if (act === 'up' && i > 0) ms.splice(i - 1, 0, ms.splice(i, 1)[0]);
+      else if (act === 'down' && i < ms.length - 1) ms.splice(i + 1, 0, ms.splice(i, 1)[0]);
+      else if (act === 'clear') { if (ms.length && !confirm('حذف كل الأعضاء؟')) return; ms.length = 0; }
+      else if (act === 'reset') { if (ms.length && !confirm('استبدال القائمة بالقائمة الافتراضية (تُمسح الأسماء المكتوبة)؟')) return; S.disburse.members = App.disburseDefaults().members; }
+      dsbSync(true); changed();
+      if (act === 'add' || act === 'add3') { const el = $('[data-dsb="' + (S.disburse.members.length - (act === 'add' ? 1 : 3)) + '.name"]'); el && el.focus(); }
+    });
+    dsbSync();
+  }
+
   /* ---------- الوفد المشارك ---------- */
   function dgFieldsFor(kind) {
     const has = id => App.dgCols(S, kind).some(c => c[0] === id), d = S.delegation, out = [];
@@ -922,7 +993,7 @@
 
   /* مربع تحريك كلمة «الموضوع» في التابات التي تطبعه */
   function buildSubjectPos() {
-    ['letter', 'internal', 'thanks', 'circular', 'delegation', 'members'].forEach(t => {
+    ['letter', 'internal', 'thanks', 'circular', 'delegation', 'members', 'disburse'].forEach(t => {
       const inp = document.querySelector('[data-doc-bind="' + t + '.subject"]'); if (!inp) return;
       const box = document.createElement('fieldset'); box.className = 'group';
       box.innerHTML = '<legend>موضع كلمة «الموضوع»</legend><div class="pos-row"><b>تحريك السطر</b><div class="pos-pad">' +
@@ -1471,7 +1542,7 @@
   }
   function init() {
     const bl = document.getElementById('brandLogo'); if (bl && window.DEFAULT_CLUB_LOGO) bl.src = window.DEFAULT_CLUB_LOGO;
-    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); initHonorList(); buildSubjectPos(); buildLetterFonts(); setupAssign(); setupAutoDate();
+    buildInternalForm(); buildThanksForm(); buildAssignForm(); buildLeaveForm(); buildClaimForm(); buildDisburseForm(); buildDelegationForm(); buildMembersForm(); buildCertForm(); initHonorList(); buildSubjectPos(); buildLetterFonts(); setupAssign(); setupAutoDate();
     bindAll(); setupRte(); setupLogos(); setupPeople(); setupFonts(); setupPositions(); setupDrag(); syncPos(); fillAR(); setupActions(); setupZoom(); setupTheme(); setupFullscreen(); applyTheme();
     App.attach.init(() => S.activeDoc, changed); App.editor.init(); App.initSend(() => S); App.drive.init(() => S);
     $$('.doc-tab').forEach(b => b.addEventListener('click', () => setDoc(b.dataset.doc)));

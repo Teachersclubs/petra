@@ -343,6 +343,30 @@
       signHTML(S, 'claim');
   }
 
+  /** مستند صرف: ترويسة الوزارة (بلا الجهات الموجّه إليها) ثم أمين الصندوق وقرار الهيئة والشيك وقائمة الأعضاء */
+  const DSB_ART7 = 'أو استناداً إلى المادة السابعة فقرة ( أ ) من تعليمات مالية لأندية المعلمين رقم 6 لسنة 1995';
+  const dsbMeetDate = d => (d.meetingDateText || '').trim() || shortDate(d.meetingDate);
+  function disburseHTML(S, E) {
+    const d = S.disburse;
+    const v = x => '(<bdi class="dsb-v">' + ((x || '').trim() ? esc(x.trim()) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</bdi>)';
+    const fill = (lbl, val) => '<div class="dsb-p dsb-fill"><span>' + lbl + '</span>' + ((val || '').trim() ? '<span class="dsb-val">' + esc(val.trim()) + '</span>' : '<span class="dsb-lead"></span>') + '</div>';
+    const reason = (d.reason || '').trim();
+    const members = (d.members || []);
+    const cols = [2, 3, 4].includes(+d.cols) ? +d.cols : 3;
+    return headerHTML(S, E) + dateRowHTML(d) +
+      '<div class="recipients">' + (d.to.trim() ? '<div>' + esc(d.to.trim()) + '</div>' : '') + '</div>' +
+      subjectHTML(d, false) + salamHTML(d) +
+      '<div class="dsb-body">' +
+      '<div class="dsb-p">استناداً إلى قرار الهيئة الإدارية رقم ' + v(d.decisionNo) + ' في اجتماعها رقم ' + v(d.meetingNo) + ' بتاريخ ' + v(dsbMeetDate(d)) + '</div>' +
+      (d.showArt7 ? '<div class="dsb-p">' + DSB_ART7 + '</div>' : '') +
+      fill('أرجو التكرم بصرف شيك بقيمة', d.amount) +
+      (reason ? '<div class="dsb-p dsb-reason"><span>وذلك</span> ' + esc(reason) + '</div>' : fill('وذلك', '') + '<div class="dsb-p dsb-fill"><span class="dsb-lead"></span></div>') +
+      '</div>' +
+      (d.showClosing && (d.closing || '').trim() ? '<div class="dsb-closing">' + esc(d.closing.trim()) + '</div>' : '<div style="height:' + 6 * E.sp + 'mm"></div>') +
+      (members.length ? '<div class="dsb-sign" style="--dc:' + cols + ';--sg:' + (+d.signGap || 0) + 'mm">' + members.map(m =>
+        '<div class="dsb-m"><div class="dsb-t' + (m.bold ? ' b' : '') + '">' + (m.title.trim() ? esc(m.title.trim()) : '&nbsp;') + '</div><div class="dsb-g"></div><div class="dsb-n">' + (m.name.trim() ? esc(m.name.trim()) : '&nbsp;') + '</div></div>').join('') + '</div>' : '');
+  }
+
   /** عنوان التعميم: «السادة أعضاء الهيئة العامة لنادي …» أو الجملة التي يكتبها المستخدم */
   function circTitle(S) {
     const c = (S.circular.titleCustom || '').trim();
@@ -639,7 +663,7 @@
       signHTML(S, 'members');
   }
 
-  function mainHTML(S, type, E) { return type === 'leave' ? App.leave.html(S) : type === 'members' ? membersHTML(S, E) : type === 'delegation' ? delegationHTML(S, E) : type === 'circular' ? circularHTML(S, E) : type === 'assign' ? assignHTML(S, E) : type === 'claim' ? claimHTML(S, E) : letterHTML(S, type, E); }
+  function mainHTML(S, type, E) { return type === 'leave' ? App.leave.html(S) : type === 'members' ? membersHTML(S, E) : type === 'delegation' ? delegationHTML(S, E) : type === 'circular' ? circularHTML(S, E) : type === 'assign' ? assignHTML(S, E) : type === 'claim' ? claimHTML(S, E) : type === 'disburse' ? disburseHTML(S, E) : letterHTML(S, type, E); }
 
   /* ---------- القياس التلقائي: صفحة واحدة + ضبط الذيل في سطر ---------- */
   let cache = { key: '', val: null };
@@ -735,5 +759,5 @@
     return list.map(p => '<div class="att-page"><div class="att-cap">' + esc(p.cap) + '</div><img src="' + p.url + '" alt=""></div>');
   }
 
-  g.App = Object.assign(App, { isUI, purgeUI, stripUI, cssColor, footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
+  g.App = Object.assign(App, { isUI, purgeUI, stripUI, cssColor, footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, dsbMeetDate, DSB_ART7, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
 })(window);

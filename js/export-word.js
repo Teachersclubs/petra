@@ -363,6 +363,61 @@
     });
   }
 
+  /** مستند صرف: أمين الصندوق + قرار الهيئة + الشيك + «وذلك» + عبارة الختام + جدول أعضاء (صفة/توقيع/اسم) */
+  function disburseParas(S, d, out, labDate) {
+    const f = S.font, size = S.bodySize, sp = v => mm(v), lh = Math.round(S.lineHeight * 240), CW = CONTENT_W / 56.6929;
+    out.push(spacer(sp(3))); out.push(labDate(d)); out.push(spacer(sp(3)));
+    if (d.to.trim()) { out.push(mkPara([mkRun(d.to.trim(), { font: f, size })], { align: 'center', line: 300 })); out.push(spacer(sp(4))); }
+    out.push(...subjectParas(d, f, size, false, sp, mm));
+    const P = (runs, o) => mkPara(runs, Object.assign({ align: 'right', after: sp(3.5), line: lh }, o));
+    const R = (t, o) => mkRun(t, Object.assign({ font: f, size }, o));
+    const val = x => { x = (x || '').trim(); return '(' + (x || '\u00A0'.repeat(6)) + ')'; };
+    out.push(P([R('استناداً إلى قرار الهيئة الإدارية رقم ' + val(d.decisionNo) + ' في اجتماعها رقم ' + val(d.meetingNo) + ' بتاريخ ' + val(App.dsbMeetDate(d)))], { before: sp(2) }));
+    if (d.showArt7) out.push(P([R(App.DSB_ART7)]));
+    // سطر تعبئة: النص ثم قيمة، أو (إن كان فارغًا) خلية بحدّ سفلي منقّط تملأ بقية السطر؛ لا نقاط نصية فلا ينكسر السطر بتغيّر الخط
+    const DOT = { style: docx.BorderStyle.DOTTED, size: 6, color: '000000', space: 0 };
+    const leaderRow = lbl => {
+      const lw = Math.min(CONTENT_W - mm(30), mm(textMm(lbl, f, size, false) * 1.3 + 4)), rw = CONTENT_W - lw;
+      const cell = (w, kids, bb) => new docx.TableCell({ width: { size: w, type: docx.WidthType.DXA }, verticalAlign: docx.VerticalAlign.BOTTOM, borders: { top: NONE, left: NONE, right: NONE, bottom: bb ? DOT : NONE }, margins: { top: 0, bottom: 0, left: 0, right: 0 }, children: kids });
+      out.push(new docx.Table({
+        width: { size: CONTENT_W, type: docx.WidthType.DXA }, columnWidths: [lw, rw], layout: docx.TableLayoutType.FIXED, visuallyRightToLeft: true,
+        borders: { top: NONE, bottom: NONE, left: NONE, right: NONE, insideHorizontal: NONE, insideVertical: NONE },
+        rows: [new docx.TableRow({ cantSplit: true, children: [cell(lw, [P([R(lbl)], { after: 0 })]), cell(rw, [P([R(' ')], { after: 0 })], true)] })]
+      }));
+      out.push(spacer(sp(3.5)));
+    };
+    const fillLine = (lbl, v) => { if ((v || '').trim()) out.push(P([R(lbl + ' '), R(v.trim())])); else leaderRow(lbl); };
+    fillLine('أرجو التكرم بصرف شيك بقيمة', d.amount);
+    const reason = (d.reason || '').trim();
+    if (reason) out.push(P([R('وذلك ')].concat(reason.split('\n').map((x, i) => R(x, { br: i > 0 }))), { align: 'justify' }));
+    else { fillLine('وذلك', ''); out.push(mkPara([R(' ')], { border: { bottom: DOT }, after: sp(3.5), line: lh })); }
+    if (d.showClosing && (d.closing || '').trim()) out.push(mkPara([R(d.closing.trim(), { b: true })], { align: 'right', before: sp(6), after: sp(8), keepNext: true }));
+    else out.push(spacer(sp(6)));
+    const ms = d.members || [];
+    if (ms.length) {
+      const n = [2, 3, 4].includes(+d.cols) ? +d.cols : 3, w = Math.floor(CONTENT_W / n), gap = +d.signGap || 0, rows = [];
+      for (let i = 0; i < ms.length; i += n) {
+        const cells = [];
+        for (let j = 0; j < n; j++) {
+          const m = ms[i + j], ch = [];
+          if (m) {
+            ch.push(mkPara([R((m.title || '').trim() || ' ', { b: !!m.bold })], { align: 'center', line: lh, keepNext: true }));
+            if (gap > 0.3) ch.push(gapPara(gap));
+            ch.push(mkPara([R((m.name || '').trim() || ' ')], { align: 'center', line: lh }));
+          } else ch.push(mkPara([], {}));
+          cells.push(new docx.TableCell({ width: { size: w, type: docx.WidthType.DXA }, borders: NOBORDERS, verticalAlign: docx.VerticalAlign.TOP, margins: { top: 0, bottom: sp(5), left: 40, right: 40 }, children: ch }));
+        }
+        rows.push(new docx.TableRow({ cantSplit: true, children: cells }));
+      }
+      out.push(new docx.Table({
+        width: { size: w * n, type: docx.WidthType.DXA }, columnWidths: Array(n).fill(w), layout: docx.TableLayoutType.FIXED, visuallyRightToLeft: true,
+        borders: { top: NONE, bottom: NONE, left: NONE, right: NONE, insideHorizontal: NONE, insideVertical: NONE }, rows
+      }));
+    }
+    out.push(mkPara([], {}));
+    return out;
+  }
+
   async function buildMain(S, type, variant) {
     const C = App.CONST, f = S.font, size = S.bodySize;
     const d = S[type];
@@ -380,6 +435,7 @@
         d.showHijri ? lab('الموافق:', greg, 'left') : lab('التاريخ:', greg, 'left')
       ], { rule: true });
     };
+    if (type === 'disburse') return disburseParas(S, d, out, labDate);
     if (type === 'assign' || type === 'claim') {
       out.push(spacer(sp(type === 'assign' || d.showDateRow ? 3 : 6)));
       if (type === 'assign' || d.showDateRow) { out.push(labDate(d)); out.push(spacer(sp(3))); }
@@ -780,8 +836,8 @@
     return docx.Packer.toBlob(doc);
   }
 
-  const DOC_TITLES = { leave: 'نموذج طلب إجازة سنوية', cert: 'شهادة شكر وتقدير', letter: 'كتاب للوزارة', internal: 'كتاب داخلي', thanks: 'كتاب شكر', circular: 'تعميم هيئة عامة', assign: 'قرار تكليف', claim: 'مطالبة مالية', delegation: 'الوفد المشارك', members: 'تقرير المنتسبين الجدد' };
-  const LATIN = { cert: 'thanks-certificate', letter: 'ministry-letter', internal: 'internal-letter', thanks: 'thanks-letter', circular: 'general-circular', assign: 'assignment-decision', claim: 'financial-claim', delegation: 'participating-delegation', members: 'new-members-report' };
+  const DOC_TITLES = { leave: 'نموذج طلب إجازة سنوية', cert: 'شهادة شكر وتقدير', letter: 'كتاب للوزارة', internal: 'كتاب داخلي', thanks: 'كتاب شكر', circular: 'تعميم هيئة عامة', assign: 'قرار تكليف', claim: 'مطالبة مالية', disburse: 'مستند صرف', delegation: 'الوفد المشارك', members: 'تقرير المنتسبين الجدد' };
+  const LATIN = { cert: 'thanks-certificate', letter: 'ministry-letter', internal: 'internal-letter', thanks: 'thanks-letter', circular: 'general-circular', assign: 'assignment-decision', claim: 'financial-claim', disburse: 'disbursement-document', delegation: 'participating-delegation', members: 'new-members-report' };
   /** اسم الملف = موضوع الكتاب: عربي ومسافات مسموحان، وتُزال المحارف الممنوعة والتحكّمية فقط */
   function cleanName(t) {
     let n = String(t || '').normalize('NFC')
