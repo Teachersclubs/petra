@@ -800,14 +800,14 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .fonts-box .font-reset { margin: 2px 0 8px; }
 
 /* ===== مستند صرف ===== */
-.dsb-body { font-size: var(--body-size); line-height: var(--lh); font-family: var(--body-font, inherit); margin-top: calc(2mm * var(--sp, 1)); }
+.dsb-body { font-size: var(--body-size); line-height: var(--lh); font-family: var(--f-body, var(--body-font, inherit)); margin-top: calc(2mm * var(--sp, 1)); }
 .dsb-p { margin: 0 0 calc(3.5mm * var(--sp, 1)); text-align: right; overflow-wrap: anywhere; }
 .dsb-fill { display: flex; align-items: flex-end; gap: 2mm; }
 .dsb-lead { flex: 1 1 auto; min-width: 20mm; border-bottom: 1.6px dotted #000; margin-bottom: 1.6mm; }
 .dsb-val { flex: 0 1 auto; }
 .dsb-reason { white-space: pre-wrap; text-align: justify; }
-.dsb-closing { font-size: var(--body-size); font-weight: 700; text-align: right; margin: calc(6mm * var(--sp, 1)) 0 calc(8mm * var(--sp, 1)); break-inside: avoid; font-family: var(--body-font, inherit); }
-.dsb-sign { display: grid; grid-template-columns: repeat(var(--dc, 3), 1fr); gap: calc(5mm * var(--sp, 1)) 3mm; text-align: center; margin-top: calc(4mm * var(--sp, 1)); font-size: var(--body-size); font-family: var(--body-font, inherit); }
+.dsb-closing { font-size: var(--body-size); font-weight: 700; text-align: right; margin: calc(6mm * var(--sp, 1)) 0 calc(8mm * var(--sp, 1)); break-inside: avoid; font-family: var(--f-close, var(--body-font, inherit)); }
+.dsb-sign { display: grid; grid-template-columns: repeat(var(--dc, 3), 1fr); gap: calc(5mm * var(--sp, 1)) 3mm; text-align: center; margin-top: calc(4mm * var(--sp, 1)); font-size: var(--body-size); font-family: var(--f-sign, var(--body-font, inherit)); }
 .dsb-m { break-inside: avoid; min-width: 0; overflow-wrap: anywhere; }
 .dsb-t.b { font-weight: 700; }
 .dsb-g { height: var(--sg, 9mm); }
@@ -824,3 +824,7 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
   .dsb-row { grid-template-columns: 24px 1fr; }
   .dsb-row .dsb-ops { grid-column: 1 / -1; }
 }
+.dsb-bold .dsb-v, .dsb-bold .dsb-val, .dsb-bold .dsb-rv, .dsb-bold .dsb-n { font-weight: 700; }
+.dsb-blank { display: inline-block; height: 1em; vertical-align: bottom; }
+.dsb-extra { min-height: 0; margin-top: calc(1mm * var(--sp, 1)); }
+.dsb-nb { white-space: nowrap; }

@@ -136,7 +136,7 @@
     if (path === 'cert.q_body_t') S.cert.bodyAuto = false;
     if (path === 'cert.textAuto' && !v) S.cert.text = App.certGen.classicBody(Object.assign({}, S, { cert: Object.assign({}, S.cert, { textAuto: true }) }), S.cert.name);
     if (path === 'cert.bodyAuto' && !v) S.cert.q_body_t = App.certGen.bodyAddr(S, S.cert.name, App.T2_TXT_DEF.body.replace('نادي معلمي البترا', App.certClub(S)));
-    if (path === 'font' || path === 'footer.font' || /^(letter|internal)\.font[A-Z]/.test(path)) applyFonts();
+    if (path === 'font' || path === 'footer.font' || /^(letter|internal|disburse)\.font[A-Z]/.test(path)) applyFonts();
     refreshControls(el);
     changed();
   }
@@ -531,7 +531,7 @@
   /** تحميل الخط المختار (للخطوط المضمّنة) ثم إعادة رسم المعاينة */
   function applyFonts() {
     if (!(document.fonts && document.fonts.load)) return;
-    const names = [S.font, S.footer.font, S.circular.bodyFont].concat(['letter', 'internal'].flatMap(t => App.LETTER_FONT_KEYS.map(k => S[t][k])).filter(Boolean)).concat([S.cert.clubFont, S.cert.titleFont, S.cert.textFont]).concat(App.T2_SPEC.filter(e => e.k === 'txt').map(e => S.cert['q_' + e.id + '_f'])).concat(['Afeesh', '29LT Azer Bold', 'FS Albert Arabic', 'FS Albert Arabic Bold', 'MediaPro Medium'].filter(() => S.cert.tpl === 'canva')).filter(Boolean);
+    const names = [S.font, S.footer.font, S.circular.bodyFont].concat(['letter', 'internal', 'disburse'].flatMap(t => App.LETTER_FONT_KEYS.map(k => S[t][k])).filter(Boolean)).concat([S.cert.clubFont, S.cert.titleFont, S.cert.textFont]).concat(App.T2_SPEC.filter(e => e.k === 'txt').map(e => S.cert['q_' + e.id + '_f'])).concat(['Afeesh', '29LT Azer Bold', 'FS Albert Arabic', 'FS Albert Arabic Bold', 'MediaPro Medium'].filter(() => S.cert.tpl === 'canva')).filter(Boolean);
     Promise.all(names.map(n => Promise.all(['400', '700'].map(w => document.fonts.load(w + " 14px '" + n + "'").catch(() => {}))))).then(() => { if (S) renderPreview(); });
   }
 
@@ -716,10 +716,13 @@
       '<label class="field"><span>رقم الاجتماع</span><input type="text" data-doc-bind="disburse.meetingNo" placeholder="مثال: 3"></label></div>' +
       '<div class="row2"><label class="field"><span>تاريخ الاجتماع</span><input type="date" data-doc-bind="disburse.meetingDate"></label>' +
       '<label class="field"><span>أو اكتبه يدويًا <small>(يُقدَّم على المختار)</small></span><input type="text" data-doc-bind="disburse.meetingDateText" placeholder="مثال: 1/10/2026"></label></div>' +
+      '<label class="field"><span>عرض خانة تاريخ الاجتماع عند تركه فارغًا (مم) <small>(مساحة تتسع لكتابة التاريخ بالقلم)</small></span><input type="number" min="15" max="100" step="1" data-doc-bind="disburse.blankW"></label>' +
       '<label class="check"><input type="checkbox" data-doc-bind="disburse.showArt7"> <span>إظهار سطر «أو استناداً إلى المادة السابعة فقرة ( أ ) من تعليمات مالية لأندية المعلمين رقم 6 لسنة 1995»</span></label></fieldset>' +
+      '<label class="check"><input type="checkbox" data-doc-bind="disburse.boldVals"> <span>الخط المُضاف عريض <small>(رقم القرار والاجتماع والتاريخ وقيمة الشيك و«وذلك» وأسماء الأعضاء)</small></span></label>' +
       '<fieldset class="group"><legend>الشيك</legend>' +
       '<label class="field"><span>قيمة الشيك <small>(بعد «أرجو التكرم بصرف شيك بقيمة»)</small></span><input type="text" data-doc-bind="disburse.amount" placeholder="مثال: 500 دينار فقط خمسمائة دينار لا غير"></label>' +
       '<label class="field"><span>وذلك <small>(سبب الصرف؛ إن تُرك فارغًا تظهر سطور منقّطة للتعبئة بالقلم)</small></span><textarea rows="3" data-doc-bind="disburse.reason" placeholder="مثال: ثمن مستلزمات النشاط الرياضي"></textarea></label></fieldset>' +
+      '<div class="field"><span>نص إضافي <small>(اختياري، يظهر بعد «وذلك» وقبل عبارة الختام)</small></span><div class="rte" data-rte="disburse"><div class="rte-bar"></div><div class="rte-area" contenteditable="true" dir="rtl" data-doc-rte="disburse.extra" spellcheck="true"></div></div></div>' +
       '<fieldset class="group"><legend>الختام والأعضاء</legend>' +
       '<label class="check"><input type="checkbox" data-doc-bind="disburse.showClosing"> <span>إظهار عبارة الختام</span></label>' +
       '<label class="field" data-show-if="disburse.showClosing"><span>عبارة الختام</span><input type="text" data-doc-bind="disburse.closing"></label>' +
@@ -1028,13 +1031,15 @@
     ['fontHead', 'رأس الكتاب (الوزارة والنادي)'], ['fontNum', 'الرقم والتاريخ'], ['fontTo', 'الجهات الموجه إليها'], ['fontSub', 'سطر الموضوع'],
     ['fontSalam', 'جملة «السلام عليكم»'], ['fontBody', 'نص الكتاب'], ['fontClose', 'عبارة الاحترام الختامية'], ['fontSign', 'أسماء الموقّعين وصفاتهم']
   ];
+  const DSB_FONT_LABELS = { fontTo: 'الجهة الموجه إليها (أمين الصندوق)', fontBody: 'نص الكتاب (القرار والشيك و«وذلك» والنص الإضافي)', fontSign: 'صفات الأعضاء وأسماؤهم' };
+  const letterFontRows = t => LETTER_FONT_ROWS.map(r => [r[0], (t === 'disburse' && DSB_FONT_LABELS[r[0]]) || r[1]]);
   function buildLetterFonts() {
-    ['letter', 'internal'].forEach(t => {
+    ['letter', 'internal', 'disburse'].forEach(t => {
       const form = document.querySelector('.doc-form[data-form="' + t + '"]'); if (!form) return;
       const box = document.createElement('fieldset'); box.className = 'group fonts-box';
       box.innerHTML = '<legend>الخط لكل نص</legend>' +
         '<p class="hint">اختر خطًا مستقلًا لأي نص، أو اتركه «الخط الافتراضي للمستند» ليتبع الخط العام. يُطبَّق على المعاينة وWord وPDF والطباعة.</p>' +
-        '<div class="row2">' + LETTER_FONT_ROWS.map(r => '<label class="field"><span>' + r[1] + '</span><select data-fonts="blank" data-doc-bind="' + t + '.' + r[0] + '"></select></label>').join('') + '</div>' +
+        '<div class="row2">' + letterFontRows(t).map(r => '<label class="field"><span>' + r[1] + '</span><select data-fonts="blank" data-doc-bind="' + t + '.' + r[0] + '"></select></label>').join('') + '</div>' +
         '<button type="button" class="btn sm ghost font-reset" data-fonts-reset="' + t + '" title="إعادة كل الخطوط للخط الافتراضي">↺ إعادة كل النصوص للخط الافتراضي</button>';
       const sig = form.querySelector('[data-doc-bind="' + t + '.showHead"]');
       (sig ? sig.closest('fieldset') : form.lastElementChild).after(box);
