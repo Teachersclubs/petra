@@ -364,20 +364,24 @@
   }
 
   /** مستند صرف: أمين الصندوق + قرار الهيئة + الشيك + «وذلك» + عبارة الختام + جدول أعضاء (صفة/توقيع/اسم) */
-  function disburseParas(S, d, out, labDate) {
+  const hasContent = h => !!(h && h.replace(/<[^>]*>|&nbsp;|\s/g, ''));
+  function disburseParas(S, d, out, labDate, F) {
     const f = S.font, size = S.bodySize, sp = v => mm(v), lh = Math.round(S.lineHeight * 240), CW = CONTENT_W / 56.6929;
+    const fb = F('fontBody'), bold = !!d.boldVals;
     out.push(spacer(sp(3))); out.push(labDate(d)); out.push(spacer(sp(3)));
-    if (d.to.trim()) { out.push(mkPara([mkRun(d.to.trim(), { font: f, size })], { align: 'center', line: 300 })); out.push(spacer(sp(4))); }
-    out.push(...subjectParas(d, f, size, false, sp, mm));
+    if (d.to.trim()) { out.push(mkPara([mkRun(d.to.trim(), { font: F('fontTo'), size })], { align: 'center', line: 300 })); out.push(spacer(sp(4))); }
+    out.push(...subjectParas(d, F('fontSub'), size, false, sp, mm, F('fontSalam')));
     const P = (runs, o) => mkPara(runs, Object.assign({ align: 'right', after: sp(3.5), line: lh }, o));
-    const R = (t, o) => mkRun(t, Object.assign({ font: f, size }, o));
-    const val = x => { x = (x || '').trim(); return '(' + (x || '\u00A0'.repeat(6)) + ')'; };
-    out.push(P([R('استناداً إلى قرار الهيئة الإدارية رقم ' + val(d.decisionNo) + ' في اجتماعها رقم ' + val(d.meetingNo) + ' بتاريخ ' + val(App.dsbMeetDate(d)))], { before: sp(2) }));
+    const R = (t, o) => mkRun(t, Object.assign({ font: fb, size }, o));
+    const spW = textMm('\u00A0'.repeat(10), fb, size, false) / 10 || 1.2;
+    // قيمة مكتوبة (عريضة إن فُعّل الخيار) أو خانة فارغة بعرض مناسب لكتابة القيمة بالقلم
+    const V = (x, w) => { x = (x || '').trim(); return x ? R(x, { b: bold }) : R('\u00A0'.repeat(Math.max(3, Math.round(w / spW)))); };
+    out.push(P([R('استناداً إلى قرار الهيئة الإدارية رقم ('), V(d.decisionNo, 20), R(') في اجتماعها رقم ('), V(d.meetingNo, 20), R(') بتاريخ\u00A0('), V(App.dsbMeetDate(d), +d.blankW || 38), R(')')], { before: sp(2) }));
     if (d.showArt7) out.push(P([R(App.DSB_ART7)]));
     // سطر تعبئة: النص ثم قيمة، أو (إن كان فارغًا) خلية بحدّ سفلي منقّط تملأ بقية السطر؛ لا نقاط نصية فلا ينكسر السطر بتغيّر الخط
     const DOT = { style: docx.BorderStyle.DOTTED, size: 6, color: '000000', space: 0 };
     const leaderRow = lbl => {
-      const lw = Math.min(CONTENT_W - mm(30), mm(textMm(lbl, f, size, false) * 1.3 + 4)), rw = CONTENT_W - lw;
+      const lw = Math.min(CONTENT_W - mm(30), mm(textMm(lbl, fb, size, false) * 1.3 + 4)), rw = CONTENT_W - lw;
       const cell = (w, kids, bb) => new docx.TableCell({ width: { size: w, type: docx.WidthType.DXA }, verticalAlign: docx.VerticalAlign.BOTTOM, borders: { top: NONE, left: NONE, right: NONE, bottom: bb ? DOT : NONE }, margins: { top: 0, bottom: 0, left: 0, right: 0 }, children: kids });
       out.push(new docx.Table({
         width: { size: CONTENT_W, type: docx.WidthType.DXA }, columnWidths: [lw, rw], layout: docx.TableLayoutType.FIXED, visuallyRightToLeft: true,
@@ -386,12 +390,13 @@
       }));
       out.push(spacer(sp(3.5)));
     };
-    const fillLine = (lbl, v) => { if ((v || '').trim()) out.push(P([R(lbl + ' '), R(v.trim())])); else leaderRow(lbl); };
+    const fillLine = (lbl, v) => { if ((v || '').trim()) out.push(P([R(lbl + ' '), R(v.trim(), { b: bold })])); else leaderRow(lbl); };
     fillLine('أرجو التكرم بصرف شيك بقيمة', d.amount);
     const reason = (d.reason || '').trim();
-    if (reason) out.push(P([R('وذلك ')].concat(reason.split('\n').map((x, i) => R(x, { br: i > 0 }))), { align: 'justify' }));
+    if (reason) out.push(P([R('وذلك ')].concat(reason.split('\n').map((x, i) => R(x, { br: i > 0, b: bold }))), { align: 'justify' }));
     else { fillLine('وذلك', ''); out.push(mkPara([R(' ')], { border: { bottom: DOT }, after: sp(3.5), line: lh })); }
-    if (d.showClosing && (d.closing || '').trim()) out.push(mkPara([R(d.closing.trim(), { b: true })], { align: 'right', before: sp(6), after: sp(8), keepNext: true }));
+    if (hasContent(d.extra)) out.push(...bodyParagraphs(d.extra, Object.assign({}, S, { bodyFont: fb }), 'justify'));
+    if (d.showClosing && (d.closing || '').trim()) out.push(mkPara([R(d.closing.trim(), { b: true, font: F('fontClose') })], { align: 'right', before: sp(6), after: sp(8), keepNext: true }));
     else out.push(spacer(sp(6)));
     const ms = d.members || [];
     if (ms.length) {
@@ -401,9 +406,9 @@
         for (let j = 0; j < n; j++) {
           const m = ms[i + j], ch = [];
           if (m) {
-            ch.push(mkPara([R((m.title || '').trim() || ' ', { b: !!m.bold })], { align: 'center', line: lh, keepNext: true }));
+            ch.push(mkPara([R((m.title || '').trim() || ' ', { b: !!m.bold, font: F('fontSign') })], { align: 'center', line: lh, keepNext: true }));
             if (gap > 0.3) ch.push(gapPara(gap));
-            ch.push(mkPara([R((m.name || '').trim() || ' ')], { align: 'center', line: lh }));
+            ch.push(mkPara([R((m.name || '').trim() || ' ', { b: bold, font: F('fontSign') })], { align: 'center', line: lh }));
           } else ch.push(mkPara([], {}));
           cells.push(new docx.TableCell({ width: { size: w, type: docx.WidthType.DXA }, borders: NOBORDERS, verticalAlign: docx.VerticalAlign.TOP, margins: { top: 0, bottom: sp(5), left: 40, right: 40 }, children: ch }));
         }
@@ -426,7 +431,7 @@
     const sp = v => mm(v);
 
     const labDate = (d) => {
-      const lab = (t, v, a) => [mkPara([mkRun(t + ' ', { font: f, size: 11, b: true }), mkRun(v || '', { font: f, size: 11 })], { align: a })];
+      const lab = (t, v, a) => [mkPara([mkRun(t + ' ', { font: F('fontNum'), size: 11, b: true }), mkRun(v || '', { font: F('fontNum'), size: 11 })], { align: a })];
       const greg = App.formatGregorian(d.date);
       const w = [Math.round(CONTENT_W * 0.25), Math.round(CONTENT_W * 0.32)]; w.push(CONTENT_W - w[0] - w[1]);
       return mkTable(w, [
@@ -435,7 +440,7 @@
         d.showHijri ? lab('الموافق:', greg, 'left') : lab('التاريخ:', greg, 'left')
       ], { rule: true });
     };
-    if (type === 'disburse') return disburseParas(S, d, out, labDate);
+    if (type === 'disburse') return disburseParas(S, d, out, labDate, F);
     if (type === 'assign' || type === 'claim') {
       out.push(spacer(sp(type === 'assign' || d.showDateRow ? 3 : 6)));
       if (type === 'assign' || d.showDateRow) { out.push(labDate(d)); out.push(spacer(sp(3))); }

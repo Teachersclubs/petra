@@ -345,10 +345,11 @@
 
   /** مستند صرف: ترويسة الوزارة (بلا الجهات الموجّه إليها) ثم أمين الصندوق وقرار الهيئة والشيك وقائمة الأعضاء */
   const DSB_ART7 = 'أو استناداً إلى المادة السابعة فقرة ( أ ) من تعليمات مالية لأندية المعلمين رقم 6 لسنة 1995';
+  const hasText = h => !!(h && h.replace(/<[^>]*>|&nbsp;|\s/g, ''));
   const dsbMeetDate = d => (d.meetingDateText || '').trim() || shortDate(d.meetingDate);
   function disburseHTML(S, E) {
     const d = S.disburse;
-    const v = x => '(<bdi class="dsb-v">' + ((x || '').trim() ? esc(x.trim()) : '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;') + '</bdi>)';
+    const v = (x, w, lbl) => '<span class="dsb-nb">' + (lbl ? lbl + ' ' : '') + '(<bdi class="dsb-v' + ((x || '').trim() ? '">' + esc(x.trim()) : ' dsb-blank" style="width:' + (w || 20) + 'mm">') + '</bdi>)</span>';
     const fill = (lbl, val) => '<div class="dsb-p dsb-fill"><span>' + lbl + '</span>' + ((val || '').trim() ? '<span class="dsb-val">' + esc(val.trim()) + '</span>' : '<span class="dsb-lead"></span>') + '</div>';
     const reason = (d.reason || '').trim();
     const members = (d.members || []);
@@ -356,14 +357,15 @@
     return headerHTML(S, E) + dateRowHTML(d) +
       '<div class="recipients">' + (d.to.trim() ? '<div>' + esc(d.to.trim()) + '</div>' : '') + '</div>' +
       subjectHTML(d, false) + salamHTML(d) +
-      '<div class="dsb-body">' +
-      '<div class="dsb-p">استناداً إلى قرار الهيئة الإدارية رقم ' + v(d.decisionNo) + ' في اجتماعها رقم ' + v(d.meetingNo) + ' بتاريخ ' + v(dsbMeetDate(d)) + '</div>' +
+      '<div class="dsb-body' + (d.boldVals ? ' dsb-bold' : '') + '">' +
+      '<div class="dsb-p">استناداً إلى قرار الهيئة الإدارية رقم ' + v(d.decisionNo) + ' في اجتماعها رقم ' + v(d.meetingNo) + ' ' + v(dsbMeetDate(d), +d.blankW || 38, 'بتاريخ') + '</div>' +
       (d.showArt7 ? '<div class="dsb-p">' + DSB_ART7 + '</div>' : '') +
       fill('أرجو التكرم بصرف شيك بقيمة', d.amount) +
-      (reason ? '<div class="dsb-p dsb-reason"><span>وذلك</span> ' + esc(reason) + '</div>' : fill('وذلك', '') + '<div class="dsb-p dsb-fill"><span class="dsb-lead"></span></div>') +
+      (reason ? '<div class="dsb-p dsb-reason"><span>وذلك</span> <span class="dsb-rv">' + esc(reason) + '</span></div>' : fill('وذلك', '') + '<div class="dsb-p dsb-fill"><span class="dsb-lead"></span></div>') +
+      (hasText(d.extra) ? '<div class="body dsb-extra">' + sanitize(d.extra) + '</div>' : '') +
       '</div>' +
       (d.showClosing && (d.closing || '').trim() ? '<div class="dsb-closing">' + esc(d.closing.trim()) + '</div>' : '<div style="height:' + 6 * E.sp + 'mm"></div>') +
-      (members.length ? '<div class="dsb-sign" style="--dc:' + cols + ';--sg:' + (+d.signGap || 0) + 'mm">' + members.map(m =>
+      (members.length ? '<div class="dsb-sign' + (d.boldVals ? ' dsb-bold' : '') + '" style="--dc:' + cols + ';--sg:' + (+d.signGap || 0) + 'mm">' + members.map(m =>
         '<div class="dsb-m"><div class="dsb-t' + (m.bold ? ' b' : '') + '">' + (m.title.trim() ? esc(m.title.trim()) : '&nbsp;') + '</div><div class="dsb-g"></div><div class="dsb-n">' + (m.name.trim() ? esc(m.name.trim()) : '&nbsp;') + '</div></div>').join('') + '</div>' : '');
   }
 
@@ -506,7 +508,7 @@
   /** متغيرات الخط لكل نص (كتاب الوزارة والكتاب الداخلي) */
   const LETTER_FONT_VARS = { fontHead: 'head', fontNum: 'num', fontTo: 'to', fontSub: 'sub', fontSalam: 'salam', fontBody: 'body', fontClose: 'close', fontSign: 'sign' };
   function letterFontVars(S, type) {
-    const d = (type === 'letter' || type === 'internal') ? S[type] : null; if (!d) return '';
+    const d = (type === 'letter' || type === 'internal' || type === 'disburse') ? S[type] : null; if (!d) return '';
     return Object.keys(LETTER_FONT_VARS).map(k => d[k] ? ';--f-' + LETTER_FONT_VARS[k] + ':' + fontCss(d[k]) : '').join('');
   }
   function styleOf(S, type, E) {

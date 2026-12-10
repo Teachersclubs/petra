@@ -116,16 +116,16 @@
   const DSB_MEMBERS = [['رئيس الهيئة الإدارية', 1], ['عضو', 0], ['عضو', 0], ['نائب الرئيس', 1], ['أمين السر', 0], ['عضو', 0]];
   function dsbMember(title, bold) { return { title: title || '', name: '', bold: !!bold }; }
   function disburseDefaults() {
-    return {
+    return Object.assign({
       subX: 0, subY: 0, subAlign: 'right', subPos: 'beside', subLine: 'word', subLineStyle: 'solid', salam: true, salamAlign: 'right', salamX: 0, salamY: 0,
       number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
       to: 'السيد أمين الصندوق المحترم', subject: 'قرار صرف',
       decisionNo: '', meetingNo: '', meetingDate: '', meetingDateText: '',
       showArt7: true, amount: '', reason: '',
       showClosing: true, closing: 'واقبلوا فائق الاحترام',
-      cols: 3, signGap: 9,
+      cols: 3, signGap: 9, boldVals: true, blankW: 38, extra: '',
       members: DSB_MEMBERS.map(m => dsbMember(m[0], m[1]))
-    };
+    }, letterFontDefaults());
   }
 
   /** الوفد المشارك: كشف أسماء الوفد (مرافقون إداريون + لاعبون) */
@@ -383,7 +383,7 @@
     if (!known(d.font)) d.font = 'Tajawal';
     if (!known(d.footer.font)) d.footer.font = 'Tajawal';
     if (d.circular.bodyFont && !known(d.circular.bodyFont)) d.circular.bodyFont = '';
-    ['letter', 'internal'].forEach(t => LETTER_FONT_KEYS.forEach(k => { if (d[t][k] && !known(d[t][k])) d[t][k] = ''; }));
+    ['letter', 'internal', 'disburse'].forEach(t => LETTER_FONT_KEYS.forEach(k => { if (d[t][k] && !known(d[t][k])) d[t][k] = ''; }));
     if (!d.letter.hijri && !d.letter.hijriManual) d.letter.hijri = formatHijri(d.letter.date);
     if (!d.internal.hijri && !d.internal.hijriManual) d.internal.hijri = formatHijri(d.internal.date);
     if (!d.thanks.hijri && !d.thanks.hijriManual) d.thanks.hijri = formatHijri(d.thanks.date);
@@ -393,7 +393,8 @@
     { const ds = d.disburse, rm = raw && raw.disburse && raw.disburse.members;
       ds.members = Array.isArray(rm) ? rm.filter(r => r && typeof r === 'object').map(r => ({ title: typeof r.title === 'string' ? r.title : '', name: typeof r.name === 'string' ? r.name : '', bold: !!r.bold })) : ds.members;
       ds.cols = [2, 3, 4].includes(+ds.cols) ? +ds.cols : 3;
-      ds.signGap = Math.max(0, Math.min(40, +ds.signGap || 0)); }
+      ds.signGap = Math.max(0, Math.min(40, +ds.signGap || 0));
+      ds.blankW = Math.max(15, Math.min(100, +ds.blankW || 38)); }
     ['admins', 'players'].forEach(k => {
       const mk = k === 'admins' ? dgAdmin : dgPlayer, a = d.delegation[k];
       d.delegation[k] = (Array.isArray(a) ? a : []).filter(r => r && typeof r === 'object').map(r => { const o = mk(); Object.keys(o).forEach(f => { if (f !== 'x' && typeof r[f] === 'string') o[f] = r[f]; }); if (r.x && typeof r.x === 'object') Object.keys(r.x).forEach(c => { if (typeof r.x[c] === 'string') o.x[c] = r.x[c]; }); return o; });
