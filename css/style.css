@@ -829,17 +829,56 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .dsb-extra { min-height: 0; margin-top: calc(1mm * var(--sp, 1)); }
 .dsb-nb { white-space: nowrap; }
 
-/* ===== تابات المستند: غير المفتوحة رمادية خامدة، والمفتوح بلونه مع وميض خفيف ===== */
-:root { --tab-off-bg: #e9ecef; --tab-off-ink: #79828d; --tab-off-line: #d3d8de; --tab-off-top: #bcc3cb; }
-:root[data-theme="dark"] { --tab-off-bg: #1b222b; --tab-off-ink: #6e7b89; --tab-off-line: #2a3440; --tab-off-top: #3a4654; }
-.doc-tabs .doc-tab:not(.active),
-.doc-tabs .doc-tab:not(.active):hover { background: var(--tab-off-bg); color: var(--tab-off-ink); border-color: var(--tab-off-line); border-top-color: var(--tab-off-top); box-shadow: none; }
-.doc-tabs .doc-tab:not(.active) .tab-ico { color: currentColor; opacity: .85; }
-.doc-tabs .doc-tab:not(.active):hover { background: color-mix(in srgb, var(--tab-off-bg) 70%, var(--surface, #fff)); color: color-mix(in srgb, var(--tab-off-ink) 70%, var(--ink, #000)); }
+/* ===== تابات المستند: خط عريض واضح (أسود نهارًا / أبيض ليلًا)، الخامل رمادي، والمفتوح بلونه مع وميض خفيف، وأيقونات ملوّنة معبّرة عن مضمون كل تاب ===== */
+:root { --tab-off-bg: #e9ecef; --tab-off-line: #d3d8de; --tab-off-top: #bcc3cb; }
+:root[data-theme="dark"] { --tab-off-bg: #1f2833; --tab-off-line: #33414f; --tab-off-top: #46566a; }
+.doc-tabs .doc-tab[data-doc="letter"] { --tc: #2563eb; }
+.doc-tabs .doc-tab[data-doc="internal"] { --tc: #0d9488; }
+.doc-tabs .doc-tab[data-doc="thanks"] { --tc: #e11d48; }
+.doc-tabs .doc-tab[data-doc="circular"] { --tc: #7c3aed; }
+.doc-tabs .doc-tab[data-doc="assign"] { --tc: #16a34a; }
+.doc-tabs .doc-tab[data-doc="claim"] { --tc: #d97706; }
+.doc-tabs .doc-tab[data-doc="disburse"] { --tc: #0891b2; }
+.doc-tabs .doc-tab[data-doc="delegation"] { --tc: #ea580c; }
+.doc-tabs .doc-tab[data-doc="cert"] { --tc: #ca8a04; }
+.doc-tabs .doc-tab[data-doc="members"] { --tc: #4f46e5; }
+.doc-tabs .doc-tab[data-doc="leave"] { --tc: #65a30d; }
+.doc-tabs .doc-tab[data-doc="edit"] { --tc: #475569; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="letter"] { --tc: #60a5fa; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="internal"] { --tc: #2dd4bf; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="thanks"] { --tc: #fb7185; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="circular"] { --tc: #a78bfa; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="assign"] { --tc: #4ade80; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="claim"] { --tc: #fbbf24; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="disburse"] { --tc: #22d3ee; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="delegation"] { --tc: #fb923c; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="cert"] { --tc: #facc15; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="members"] { --tc: #818cf8; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="leave"] { --tc: #a3e635; }
+:root[data-theme="dark"] .doc-tabs .doc-tab[data-doc="edit"] { --tc: #94a3b8; }
+.doc-tabs .doc-tab, .doc-tabs .doc-tab:hover, .doc-tabs .doc-tab.active { color: #000; font-weight: 800; }
+:root[data-theme="dark"] .doc-tabs .doc-tab, :root[data-theme="dark"] .doc-tabs .doc-tab:hover, :root[data-theme="dark"] .doc-tabs .doc-tab.active { color: #fff; }
+/* غير المفتوح: رمادي خامد */
+.doc-tabs .doc-tab:not(.active), .doc-tabs .doc-tab:not(.active):hover { background: var(--tab-off-bg); border-color: var(--tab-off-line); border-top-color: var(--tab-off-top); box-shadow: none; }
+.doc-tabs .doc-tab:not(.active):hover { background: color-mix(in srgb, var(--tab-off-bg) 65%, var(--surface, #fff)); }
+/* المفتوح: لون مميز (فاتح نهارًا / داكن ليلًا ليبقى الخط واضحًا) + وميض خفيف */
+.doc-tabs .doc-tab.active { background: color-mix(in srgb, var(--tc) 30%, #fff); border-color: var(--tc); border-top-width: 4px; }
+:root[data-theme="dark"] .doc-tabs .doc-tab.active { background: color-mix(in srgb, var(--tc) 40%, #0b1017); }
+/* الأيقونات: أكبر وأسمك داخل شارة ملوّنة بلون التاب */
+.doc-tabs .doc-tab .tab-ico { width: 17px; height: 17px; padding: 3px; box-sizing: content-box; border-radius: 7px; stroke-width: 2.3; flex: none; color: color-mix(in srgb, var(--tc) 78%, #000); background: color-mix(in srgb, var(--tc) 18%, #fff); opacity: 1; }
+.doc-tabs .doc-tab.active .tab-ico { background: #fff; color: color-mix(in srgb, var(--tc) 80%, #000); }
+:root[data-theme="dark"] .doc-tabs .doc-tab .tab-ico { color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, #10151c); }
+:root[data-theme="dark"] .doc-tabs .doc-tab.active .tab-ico { color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, #0b1017); }
 @keyframes tabPulse {
   0%, 100% { box-shadow: 0 -3px 8px color-mix(in srgb, var(--tc) 30%, transparent), 0 0 0 0 color-mix(in srgb, var(--tc) 0%, transparent); filter: brightness(1); }
-  50% { box-shadow: 0 -4px 15px 1px color-mix(in srgb, var(--tc) 62%, transparent), 0 0 12px 2px color-mix(in srgb, var(--tc) 40%, transparent); filter: brightness(1.12); }
+  50% { box-shadow: 0 -4px 15px 1px color-mix(in srgb, var(--tc) 62%, transparent), 0 0 12px 2px color-mix(in srgb, var(--tc) 40%, transparent); filter: brightness(1.08); }
 }
 .doc-tabs .doc-tab.active { animation: tabPulse 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .doc-tabs .doc-tab.active { animation: none; } }
 @media (max-width: 899px) { .doc-tabs { padding-top: 7px; } }
+/* على الشاشات الواسعة: شبكة متساوية بدل التفاف يترك تابًا وحيدًا في سطر ثانٍ */
+@media (min-width: 900px) {
+  .doc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 3px; overflow: visible; align-items: end; }
+  .doc-tabs .doc-tab { justify-content: center; min-width: 0; }
+}
+@media (min-width: 1200px) { .doc-tabs { grid-template-columns: repeat(6, 1fr); } }
