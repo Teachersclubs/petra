@@ -828,3 +828,18 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .dsb-blank { display: inline-block; height: 1em; vertical-align: bottom; }
 .dsb-extra { min-height: 0; margin-top: calc(1mm * var(--sp, 1)); }
 .dsb-nb { white-space: nowrap; }
+
+/* ===== تابات المستند: غير المفتوحة رمادية خامدة، والمفتوح بلونه مع وميض خفيف ===== */
+:root { --tab-off-bg: #e9ecef; --tab-off-ink: #79828d; --tab-off-line: #d3d8de; --tab-off-top: #bcc3cb; }
+:root[data-theme="dark"] { --tab-off-bg: #1b222b; --tab-off-ink: #6e7b89; --tab-off-line: #2a3440; --tab-off-top: #3a4654; }
+.doc-tabs .doc-tab:not(.active),
+.doc-tabs .doc-tab:not(.active):hover { background: var(--tab-off-bg); color: var(--tab-off-ink); border-color: var(--tab-off-line); border-top-color: var(--tab-off-top); box-shadow: none; }
+.doc-tabs .doc-tab:not(.active) .tab-ico { color: currentColor; opacity: .85; }
+.doc-tabs .doc-tab:not(.active):hover { background: color-mix(in srgb, var(--tab-off-bg) 70%, var(--surface, #fff)); color: color-mix(in srgb, var(--tab-off-ink) 70%, var(--ink, #000)); }
+@keyframes tabPulse {
+  0%, 100% { box-shadow: 0 -3px 8px color-mix(in srgb, var(--tc) 30%, transparent), 0 0 0 0 color-mix(in srgb, var(--tc) 0%, transparent); filter: brightness(1); }
+  50% { box-shadow: 0 -4px 15px 1px color-mix(in srgb, var(--tc) 62%, transparent), 0 0 12px 2px color-mix(in srgb, var(--tc) 40%, transparent); filter: brightness(1.12); }
+}
+.doc-tabs .doc-tab.active { animation: tabPulse 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .doc-tabs .doc-tab.active { animation: none; } }
+@media (max-width: 899px) { .doc-tabs { padding-top: 7px; } }
