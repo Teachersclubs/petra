@@ -40,13 +40,21 @@
   function purgeUI(root) { let k = 0; root.querySelectorAll('*').forEach(n => { if (n.isConnected !== false && root.contains(n) && n !== root && isUI(n) && !n.closest('table[data-keep]')) { n.remove(); k++; } }); return k > 0; }
   /** يزيل عناصر الواجهة من نص HTML قادم من الحافظة قبل إدراجه */
   function stripUI(html) { const t = document.createElement('template'); t.innerHTML = html || ''; t.content.querySelectorAll('*').forEach(n => { if (isUI(n)) n.remove(); }); return t.innerHTML; }
+  /* أحرف دخيلة تأتي عادةً من اللصق من وورد/إكسل: رموز خطوط Wingdings/Symbol تتحوّل إلى حروف لاتينية (مثل À) ملتصقة بالكلمة العربية،
+     أو أحرف تحكّم/استخدام خاص/BOM لا تُرى لكنها قد تظهر كمربعات. تُزال من كل نص يُحفظ أو يُعرض أو يُصدَّر. */
+  const AR_RNG = '\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFE';
+  const LAT1 = '\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF';
+  const STRAY_CTL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­-﻿￼�]/g;
+  const STRAY_AFTER = new RegExp('([' + AR_RNG + '])[' + LAT1 + ']+', 'g');
+  const STRAY_BEFORE = new RegExp('[' + LAT1 + ']+(?=[' + AR_RNG + '])', 'g');
+  function cleanText(s) { return String(s == null ? '' : s).replace(STRAY_CTL, '').replace(STRAY_AFTER, '$1').replace(STRAY_BEFORE, ''); }
   function sanitize(html) {
     const t = document.createElement('template');
     t.innerHTML = html || '';
     const walk = node => {
       let out = '';
       node.childNodes.forEach(n => {
-        if (n.nodeType === 3) { out += esc(n.nodeValue); return; }
+        if (n.nodeType === 3) { out += esc(cleanText(n.nodeValue)); return; }
         if (n.nodeType !== 1) return;
         if (isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
         const tag = ALLOWED[n.tagName];
@@ -761,5 +769,5 @@
     return list.map(p => '<div class="att-page"><div class="att-cap">' + esc(p.cap) + '</div><img src="' + p.url + '" alt=""></div>');
   }
 
-  g.App = Object.assign(App, { isUI, purgeUI, stripUI, cssColor, footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, dsbMeetDate, DSB_ART7, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
+  g.App = Object.assign(App, { cleanText, isUI, purgeUI, stripUI, cssColor, footerHTML, signHTML, SG, signGeom, signGeomSafe, signIssues, signers, boxLeft, shortDate, assignDateStr, dsbMeetDate, DSB_ART7, DATE_DOC, variants, toLines, circTitle, attachPagesHTML, esc, sanitize, DG_KINDS, DG_COLS, dgCols, dgFit, durationParts, durationText, subStyle, dgIntro, mbIntro, memView, dgCell, dgWidths, renderDoc, effective, withEffective, footItems, footExtra, footHasContent, iconSVG, fontCss, isLetter, TITLES, CONST: { MINISTRY, DEPT, DEPT2, CLUBS, CLUB_PREFIX, CLOSING, RECIPIENTS, DIRECTOR } });
 })(window);

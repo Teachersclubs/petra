@@ -234,13 +234,16 @@
     return o;
   }
   const cssOf = o => (o.color ? 'color:' + o.color + ';' : '') + (o.backgroundColor ? 'background-color:' + o.backgroundColor + ';' : '') + (o.textAlign ? 'text-align:' + o.textAlign + ';' : '') + (o.verticalAlign ? 'vertical-align:' + o.verticalAlign + ';' : '');
+  /* نص بخط رموز (Wingdings/Symbol/Webdings…) يتحوّل عند اللصق إلى حروف لاتينية غريبة (À) فلا يُنقل */
+  const SYM_FONT = /(^|[\s,"'])(symbol|wingdings(\s?[23])?|webdings|marlett|mt extra)($|[\s,"'])/i;
+  const isSymbolRun = (n, w) => { const st = n.getAttribute('style') || ''; if (/mso-char-type:\s*symbol|mso-symbol-font-family/i.test(st)) return true; try { return SYM_FONT.test(w.getComputedStyle(n).fontFamily || ''); } catch (e) { return false; } };
   function inlineHTML(node, w, inheritCol) {
     let out = '';
     node.childNodes.forEach(n => {
-      if (n.nodeType === 3) { out += App.esc(n.nodeValue.replace(/[\r\n\t  ]+/g, ' ')); return; }
+      if (n.nodeType === 3) { out += App.esc(App.cleanText(n.nodeValue).replace(/[\r\n\t  ]+/g, ' ')); return; }
       if (n.nodeType !== 1) return; const tg = n.tagName;
       if (tg === 'BR') { out += '<br>'; return; }
-      if (/^(META|LINK)$/.test(tg) || App.isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
+      if (/^(META|LINK)$/.test(tg) || App.isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '') || isSymbolRun(n, w)) return;
       if (/^(P|DIV|LI|H[1-6]|TR)$/.test(tg)) { out += inlineHTML(n, w) + '<br>'; return; }
       let r = inlineHTML(n, w); if (!r) return; const o = styleOf(n, w);
       const own = {}; if (tg === 'A') { o.color = ''; o.u = false; } if (o.color && o.color !== inheritCol) own.color = o.color; if (o.backgroundColor && !/^(TD|TH|TABLE|TR)$/.test(tg)) own.backgroundColor = o.backgroundColor;
@@ -254,9 +257,9 @@
     let out = '', buf = '';
     const flush = () => { if (buf.replace(/<br>|\s/g, '')) out += '<p>' + buf.replace(/^(<br>)+|(<br>)+$/g, '') + '</p>'; buf = ''; };
     node.childNodes.forEach(n => {
-      if (n.nodeType === 3) { buf += App.esc(n.nodeValue.replace(/[\r\n\t  ]+/g, ' ')); return; }
+      if (n.nodeType === 3) { buf += App.esc(App.cleanText(n.nodeValue).replace(/[\r\n\t  ]+/g, ' ')); return; }
       if (n.nodeType !== 1) return; const tg = n.tagName;
-      if (/^(META|LINK)$/.test(tg) || App.isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '')) return;
+      if (/^(META|LINK)$/.test(tg) || App.isUI(n) || /mso-list:\s*ignore/i.test(n.getAttribute('style') || '') || isSymbolRun(n, w)) return;
       if (tg === 'TABLE') { flush(); out += tableHTML(n, w); return; }
       if (/^(UL|OL)$/.test(tg)) { flush(); out += '<' + tg.toLowerCase() + '>' + Array.from(n.children).filter(x => x.tagName === 'LI').map(li => '<li>' + inlineHTML(li, w) + '</li>').join('') + '</' + tg.toLowerCase() + '>'; return; }
       if (/^(P|DIV|H[1-6]|LI|BLOCKQUOTE|SECTION|ARTICLE|CENTER)$/.test(tg)) { flush(); if (n.querySelector('table,ul,ol,p,div')) { out += blockHTML(n, w); } else { const o = styleOf(n, w), h = inlineHTML(n, w); if (h.replace(/<br>|\s/g, '')) { const al = o.textAlign && o.textAlign !== 'right' ? ' style="text-align:' + o.textAlign + '"' : ''; let hh = h; if (o.color) hh = '<span style="color:' + o.color + ';">' + hh + '</span>'; if (o.fontWeight || /^H/.test(tg)) hh = '<b>' + hh + '</b>'; out += '<p' + al + '>' + hh + '</p>'; } } return; }
