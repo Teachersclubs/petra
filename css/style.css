@@ -876,9 +876,9 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 .doc-tabs .doc-tab.active { animation: tabPulse 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .doc-tabs .doc-tab.active { animation: none; } }
 @media (max-width: 899px) { .doc-tabs { padding-top: 7px; } }
-/* على الشاشات الواسعة: شبكة متساوية بدل التفاف يترك تابًا وحيدًا في سطر ثانٍ */
+/* كل التابات في صف واحد دائمًا: يتقلص الخط والأيقونة والحشو تدريجيًا مع عرض الشاشة، وعند الضيق الشديد يُمرَّر الشريط أفقيًا */
 @media (min-width: 900px) {
-  .doc-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 3px; overflow: visible; align-items: end; }
-  .doc-tabs .doc-tab { justify-content: center; min-width: 0; }
+  .doc-tabs { display: flex; flex-wrap: nowrap; grid-template-columns: none; gap: clamp(2px, 0.2vw, 3px); overflow-x: auto; overflow-y: hidden; margin-top: 0; padding: 12px 2px 2px; align-items: flex-end; scrollbar-width: thin; }
+  .doc-tabs .doc-tab { flex: 1 0 auto; justify-content: center; min-width: 0; font-size: clamp(11px, 0.84vw, 13.5px); padding: 8px clamp(2px, 0.26vw, 6px) 9px; gap: clamp(2px, 0.22vw, 4px); }
+  .doc-tabs .doc-tab .tab-ico { width: clamp(12px, 0.95vw, 16px); height: clamp(12px, 0.95vw, 16px); padding: clamp(2px, 0.15vw, 3px); }
 }
-@media (min-width: 1200px) { .doc-tabs { grid-template-columns: repeat(6, 1fr); } }
