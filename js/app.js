@@ -1407,6 +1407,7 @@
     App.editor.show(type === 'edit'); document.body.classList.toggle('mode-leave', type === 'leave');
     $$('.doc-tab').forEach(b => { const on = b.dataset.doc === type; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
     $$('.doc-form').forEach(f => { f.hidden = f.dataset.form !== type; });
+    const at = $('.doc-tab.active'); if (at && at.scrollIntoView) at.scrollIntoView({ inline: 'nearest', block: 'nearest' });
     changed();
   }
   function setSection(sec) {
