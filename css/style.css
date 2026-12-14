@@ -882,3 +882,43 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
   .doc-tabs .doc-tab { flex: 1 0 auto; justify-content: center; min-width: 0; font-size: clamp(11px, 0.84vw, 13.5px); padding: 8px clamp(2px, 0.26vw, 6px) 9px; gap: clamp(2px, 0.22vw, 4px); }
   .doc-tabs .doc-tab .tab-ico { width: clamp(12px, 0.95vw, 16px); height: clamp(12px, 0.95vw, 16px); padding: clamp(2px, 0.15vw, 3px); }
 }
+
+/* ===== تابات لوحة التعديل (تحرير المستند/الشعارات/ذيل الصفحة/الإرسال/الإعدادات): نفس شكل تابات الكتب لكن بألوان مختلفة ووميض مختلف ===== */
+.side-nav { --sc: #c026d3; display: flex; gap: clamp(2px, .5vw, 4px); align-items: stretch; padding: 10px 8px 0; border-bottom: 2px solid var(--line); background: var(--surface); }
+.side-nav .side-tab[data-sec="doc"]    { --sc: #c026d3; }
+.side-nav .side-tab[data-sec="logos"]  { --sc: #0284c7; }
+.side-nav .side-tab[data-sec="footer"] { --sc: #059669; }
+.side-nav .side-tab[data-sec="send"]   { --sc: #dc2626; }
+.side-nav .side-tab[data-sec="site"]   { --sc: #92400e; }
+:root[data-theme="dark"] .side-nav .side-tab[data-sec="doc"]    { --sc: #e879f9; }
+:root[data-theme="dark"] .side-nav .side-tab[data-sec="logos"]  { --sc: #38bdf8; }
+:root[data-theme="dark"] .side-nav .side-tab[data-sec="footer"] { --sc: #34d399; }
+:root[data-theme="dark"] .side-nav .side-tab[data-sec="send"]   { --sc: #f87171; }
+:root[data-theme="dark"] .side-nav .side-tab[data-sec="site"]   { --sc: #d6a97c; }
+.side-nav .side-tab {
+  flex: 1 1 0; min-width: 0; position: relative; overflow: hidden; justify-content: flex-start; text-align: center; line-height: 1.25;
+  padding: 7px 2px 8px; gap: 4px; font-size: 12px; font-weight: 800; color: #000;
+  background: var(--tab-off-bg); border: 1px solid var(--tab-off-line); border-top: 3px solid var(--tab-off-top); border-bottom: 0;
+  border-radius: 11px 11px 0 0; margin-bottom: -2px; box-shadow: none; transition: background .15s, transform .15s;
+}
+:root[data-theme="dark"] .side-nav .side-tab { color: #fff; }
+.side-nav .side-tab:not(.active):hover { color: #000; background: color-mix(in srgb, var(--tab-off-bg) 65%, var(--surface, #fff)); transform: translateY(-2px); }
+:root[data-theme="dark"] .side-nav .side-tab:not(.active):hover { color: #fff; }
+.side-nav .side-tab svg { width: 17px; height: 17px; padding: 3px; box-sizing: content-box; border-radius: 7px; stroke: currentColor; stroke-width: 2.3; flex: none; color: color-mix(in srgb, var(--sc) 78%, #000); background: color-mix(in srgb, var(--sc) 18%, #fff); }
+:root[data-theme="dark"] .side-nav .side-tab svg { color: var(--sc); background: color-mix(in srgb, var(--sc) 22%, #10151c); }
+.side-nav .side-tab.active { color: #000; background: color-mix(in srgb, var(--sc) 30%, #fff); border-color: var(--sc); border-top-width: 4px; padding-top: 6px; }
+:root[data-theme="dark"] .side-nav .side-tab.active { color: #fff; background: color-mix(in srgb, var(--sc) 40%, #0b1017); }
+.side-nav .side-tab.active svg { stroke: currentColor; background: #fff; color: color-mix(in srgb, var(--sc) 80%, #000); }
+:root[data-theme="dark"] .side-nav .side-tab.active svg { color: var(--sc); background: color-mix(in srgb, var(--sc) 22%, #0b1017); }
+.side-nav .side-tab.active::after { display: none; }
+/* الوميض: ومضة لمعان تعبر التاب + حلقة تتسع حوله (تختلف عن توهّج تابات الكتب الذي يصعد للأعلى) */
+.side-nav .side-tab.active::before { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; transform: skewX(-20deg); pointer-events: none; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); animation: sideShine 3.2s ease-in-out infinite; }
+:root[data-theme="dark"] .side-nav .side-tab.active::before { background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); }
+.side-nav .side-tab.active { animation: sideRing 3.2s ease-out infinite; }
+@keyframes sideShine { 0%, 50% { left: -70%; } 100% { left: 130%; } }
+@keyframes sideRing {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sc) 55%, transparent); }
+  60%, 100% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--sc) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .side-nav .side-tab.active, .side-nav .side-tab.active::before { animation: none; } }
+@media (max-width: 480px) { .side-nav .side-tab { font-size: 11px; } .side-nav { padding: 8px 6px 0; } }
