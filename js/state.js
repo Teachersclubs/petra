@@ -253,11 +253,11 @@
       lineHeight: 1.5,
       logoSize: 24,
       headerScale: 100,
-      wmShow: true, wmOpacity: 3, wmSize: 60,
+      wmShow: true, wmOpacity: 1.5, wmSize: 60,
       onePage: false,
       logoSeeded: false,
       logoV2: false,
-      wmOpV3: false,
+      wmOpV3: false, wmOpV4: false,
       ministrySeeded: false,
       logos: {
         ministry: { show: true, data: '' },
@@ -370,6 +370,8 @@
     }
     // شفافية العلامة المائية الافتراضية الجديدة = 3 (تُطبَّق مرة واحدة، وبعدها يبقى ما يختاره المستخدم)
     if (!d.wmOpV3) { d.wmOpacity = 3; d.wmOpV3 = true; }
+    // تخفيف ظهور العلامة المائية أكثر: الافتراضي الجديد 1.5٪ (مرة واحدة؛ وبعدها يبقى ما يختاره المستخدم، وأدنى قيمة 0.5٪)
+    if (!d.wmOpV4) { d.wmOpacity = 1.5; d.wmOpV4 = true; }
     // شعار الوزارة الافتراضي (مرة واحدة فقط)
     if (!d.ministrySeeded) {
       if (!d.logos.ministry.data && g.DEFAULT_MINISTRY_LOGO) { d.logos.ministry.data = g.DEFAULT_MINISTRY_LOGO; d.logos.ministry.show = true; }
