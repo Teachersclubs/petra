@@ -1431,6 +1431,22 @@
   }
   App.approve = approve;
 
+  /* ---------- مكتبة الكتب: لقطة من التاب الحالي واستعادتها (الواجهة في library.js) ---------- */
+  App.libSnapshot = withAtt => {
+    const doc = S.activeDoc;
+    if (doc === 'edit') return null;
+    return { doc, data: JSON.parse(JSON.stringify(S[doc])), att: withAtt ? JSON.parse(JSON.stringify(App.attach.store[doc] || [])) : null };
+  };
+  App.libApply = rec => {
+    const doc = rec.doc, tmp = JSON.parse(JSON.stringify(S));
+    tmp[doc] = JSON.parse(JSON.stringify(rec.data));
+    S[doc] = App.build(tmp)[doc];
+    if (Array.isArray(rec.att)) App.attach.setType(doc, JSON.parse(JSON.stringify(rec.att)));
+    setDoc(doc);
+    $$('.rte-area').forEach(a => { a.innerHTML = App.getPath(S, a.dataset.docRte) || ''; });
+    refreshControls(); changed();
+  };
+
   function setupActions() {
     const exportAs = fmt => approve('التنزيل').then(ok => ok && App.run(fmt === 'pdf' ? 'جارٍ تجهيز ملف PDF…' : 'جارٍ تجهيز ملف Word…', async () => {
       const f = S.activeDoc === 'edit' ? await App.editor.getFile(fmt) : await App.getFile(S, S.activeDoc, fmt);

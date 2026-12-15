@@ -154,5 +154,7 @@
   }
 
   function setAll(o) { ['letter', 'internal', 'thanks', 'circular', 'assign', 'claim', 'disburse', 'delegation', 'members', 'cert', 'edit', 'leave'].forEach(k => { store[k] = Array.isArray(o && o[k]) ? o[k] : []; uid = Math.max(uid, ...store[k].map(a => a.id || 0), 0); }); }
-  g.App = Object.assign(App, { attach: { init, flat, renderList, store, setAll } });
+  /** استبدال مرفقات تاب واحد (لاستعادة كتاب من المكتبة) */
+  function setType(type, list) { store[type] = Array.isArray(list) ? list : []; uid = Math.max(uid, ...store[type].map(a => a.id || 0), 0); }
+  g.App = Object.assign(App, { attach: { init, flat, renderList, store, setAll, setType } });
 })(window);
