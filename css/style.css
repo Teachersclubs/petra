@@ -72,7 +72,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .doc-tab.active { color: var(--brand); border-bottom-color: var(--brand); background: var(--brand-soft); }
 .doc-tab:not(.active):hover { background: var(--surface-2); color: var(--brand); }
 .actions { display: flex; gap: 6px; flex: none; }
-.btn.icon { padding: 7px 9px; }
+.btn.icon { width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.btn.icon svg, #btnPrint > svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #btnTheme .i-sun { display: none; }
 :root[data-theme="dark"] #btnTheme .i-sun { display: inline; }
 :root[data-theme="dark"] #btnTheme .i-moon { display: none; }
@@ -299,7 +300,8 @@ fieldset.group legend { padding: 0 6px; font-weight: 700; font-size: 13px; color
   .side-tab { font-size: 11px; }
   .panel { padding: 12px 12px 20px; }
   .btn span { display: none; }
-  .actions { justify-content: space-between; }
+  .actions { justify-content: space-between; gap: 4px; }
+  .btn.icon { width: 36px; flex: 0 1 36px; min-width: 0; }
 }
 
 /* ===== جداول المستند ===== */
