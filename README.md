@@ -10,6 +10,7 @@
 
 ## الخطوط
 Simplified Arabic (افتراضي)، Traditional Arabic، Sakkal Majalla، Arabic Typesetting، Andalus، Segoe UI، Tahoma، Arial، Times New Roman، Calibri، وخطوط مضمّنة تعمل دون اتصال: Cairo، Tajawal، Almarai، IBM Plex Sans Arabic، Amiri، Noto Naskh Arabic.
+  وخطوط مضافة من مستودعات مفتوحة المصدر (مضمّنة أيضًا): **اليمامة** Alyamama بأوزانها (Mestaratype/AlYamama)، **زين** Zain بأوزانها (googlefonts/zain)، **أميري** بالمائل وبالعريض المائل و**أميري قرآن** (aliftype/amiri)، وخطوط TCPDF: **AlMohanad** و**FreeSerif** و**FreeSans** و**FreeMono**. نصوص التراخيص في `fonts/licenses`. (Arial من TCPDF لم يُضمَّن لأنه خط تجاري، وهو متاح أصلًا كخط نظام.)
 الخطوط المضمّنة تظهر في المعاينة وPDF والطباعة؛ وفي ملف Word يُكتب اسم الخط فقط، فإن لم يكن مثبتًا على الجهاز يستبدله Word بخط آخر.
 
 ## التصدير والمشاركة
