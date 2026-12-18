@@ -108,7 +108,7 @@
       number: '', date: todayISO(), dateManual: false, showHijri: true, hijri: '', hijriManual: false,
       to0: !internal, to1: !internal, to3: !internal, to2: !internal,
       toDir: !!internal, dirName: '', toCustom: '',
-      subject: '', body: '', showHead: true, showManager: true
+      subject: '', body: '', showHead: false, showManager: true
     };
   }
 
@@ -157,7 +157,7 @@
       colsAdmins: DG_STD.admins.slice(), colsPlayers: DG_STD.players.slice(), customAdmins: [], customPlayers: [],
       admins: Array.from({ length: 5 }, () => dgAdmin()),
       players: Array.from({ length: 8 }, () => dgPlayer()),
-      showClosing: false, showHead: true, showManager: true
+      showClosing: false, showHead: false, showManager: true
     };
   }
 
@@ -203,7 +203,7 @@
       nameX: 0, nameY: 0, nameSize: 20, nameFont: '', nameColor: '#1f2233', nameBold: true,
       mainX: 0, mainY: 0, mainSize: 18, mainFont: '', mainColor: '#1f2233', mainBold: false,
       stampOver: false, stampOverX: 0, stampOverY: 0, dpi: 300,
-      showHead: true, showManager: true,
+      showHead: false, showManager: true,
       dateOn: true, date: todayISO(), dateManual: false, hijri: '', hijriManual: false,
       dateX: -76, dateY: 0, dateSize: 11, dateFont: '', dateColor: '#3a3a3a', dateBold: false
     });
@@ -216,7 +216,7 @@
       subject: 'الانتساب الجديد/الاقتطاع الشهري', amount: 'دينار واحد',
       showIntro: true, introText: '', body: '', tableTitle: '', fitOne: false,
       rows: Array.from({ length: 5 }, () => mbRow()),
-      showClosing: false, showHead: true, showManager: true
+      showClosing: false, showHead: false, showManager: true
     };
   }
   function mbRow() { return { name: '', ministryNo: '', nationalNo: '' }; }
@@ -257,7 +257,7 @@
       onePage: false,
       logoSeeded: false,
       logoV2: false,
-      wmOpV3: false, wmOpV4: false,
+      wmOpV3: false, wmOpV4: false, headOptV1: false,
       ministrySeeded: false,
       logos: {
         ministry: { show: true, data: '' },
@@ -304,7 +304,7 @@
         lineShow: true, lineWidth: 1.5, lineStyle: 'solid', lineColor: '#000000', lineBefore: 3, lineAfter: 3, linePct: 100,
         titleSize: 17, titleAlign: 'center', titleCustom: '',
         bodyFont: '', bodySize: 0, bodyAlign: 'justify',
-        showHead: true, showManager: true
+        showHead: false, showManager: true
       }
     };
   }
@@ -372,6 +372,11 @@
     if (!d.wmOpV3) { d.wmOpacity = 3; d.wmOpV3 = true; }
     // تخفيف ظهور العلامة المائية أكثر: الافتراضي الجديد 1.5٪ (مرة واحدة؛ وبعدها يبقى ما يختاره المستخدم، وأدنى قيمة 0.5٪)
     if (!d.wmOpV4) { d.wmOpacity = 1.5; d.wmOpV4 = true; }
+    // «إظهار رئيس الهيئة الإدارية» لم يعد محدّدًا افتراضيًا: يُلغى التحديد القديم مرة واحدة فقط، وبعدها يبقى ما يختاره المستخدم
+    if (!d.headOptV1) {
+      ['letter', 'internal', 'thanks', 'circular', 'assign', 'claim', 'delegation', 'members', 'cert'].forEach(k => { if (d[k]) d[k].showHead = false; });
+      d.headOptV1 = true;
+    }
     // شعار الوزارة الافتراضي (مرة واحدة فقط)
     if (!d.ministrySeeded) {
       if (!d.logos.ministry.data && g.DEFAULT_MINISTRY_LOGO) { d.logos.ministry.data = g.DEFAULT_MINISTRY_LOGO; d.logos.ministry.show = true; }
