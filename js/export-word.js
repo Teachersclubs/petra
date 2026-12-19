@@ -19,6 +19,8 @@
       text, font: fontOf(o.font), size: Math.round(o.size * 2), sizeComplexScript: Math.round(o.size * 2),
       bold: !!o.b, boldComplexScript: !!o.b, italics: !!o.i, italicsComplexScript: !!o.i,
       underline: o.u ? { type: o.ut || docx.UnderlineType.SINGLE } : undefined,
+      strike: o.strike ? true : undefined, subScript: o.sub ? true : undefined, superScript: o.sup ? true : undefined,
+      shading: o.hl ? { type: docx.ShadingType.CLEAR, fill: o.hl.replace('#', '').toUpperCase(), color: 'auto' } : undefined,
       rightToLeft: o.rtl !== false, color: o.color ? o.color.replace('#', '') : undefined,
       break: o.br ? 1 : undefined
     });
@@ -57,6 +59,14 @@
     const a = (n.style && n.style.textAlign) || '';
     return /^(right|left|center|justify)$/.test(a) ? a : null;
   }
+  /** تباعد الأسطر وإزاحة الفقرة ومسافة أول السطر لفقرة من نص المستند */
+  function paraProps(n) {
+    const o = {}, lh = /^\d*\.?\d+$/.test((n.style && n.style.lineHeight) || '') ? parseFloat(n.style.lineHeight) : 0;
+    if (lh >= 0.8 && lh <= 3.5) o.lh = lh;
+    const ind = Math.max(0, Math.min(10, parseInt(n.getAttribute('data-in')) || 0)); if (ind) o.ind = ind;
+    if (n.getAttribute('data-fi') === '1') o.fi = true;
+    return o;
+  }
   function hasBlockChild(n) { return !!n.querySelector('p,div,ul,ol,table'); }
 
   function inlineNode(n, fmt, para) {
@@ -72,9 +82,14 @@
     if (n.tagName === 'B') f.b = true;
     if (n.tagName === 'I') f.i = true;
     if (n.tagName === 'U') f.u = true;
+    if (n.tagName === 'S') f.strike = true;
+    if (n.tagName === 'SUB') { f.sub = true; f.sup = false; }
+    if (n.tagName === 'SUP') { f.sup = true; f.sub = false; }
     if (n.style) {
       const c = App.cssColor ? App.cssColor(n.style.color) : ''; if (c) f.color = c;
       const m = /([\d.]+)pt/.exec(n.style.fontSize || ''); if (m) f.size = parseFloat(m[1]);
+      const hl = App.cssColor ? App.cssColor(n.style.backgroundColor) : ''; if (hl) f.hl = hl;
+      const fn = (n.style.fontFamily || '').split(',')[0].replace(/["']/g, '').trim(); if (fn) f.font = fn;
     }
     n.childNodes.forEach(c => inlineNode(c, f, para));
   }
@@ -88,7 +103,7 @@
         cur = null;
         const al = alignOf(n) || inherit;
         if (hasBlockChild(n)) walkBlocks(n, out, al);
-        else { const p = { runs: [], align: al }; inlineNode(n, {}, p); out.push(p); }
+        else { const p = Object.assign({ runs: [], align: al }, paraProps(n)); inlineNode(n, {}, p); out.push(p); }
       } else if (tag === 'TABLE') {
         cur = null;
         const rows = [], cg = Array.from(n.querySelectorAll(':scope > colgroup > col')).map(c => parseFloat(c.style.width) || 0);
@@ -109,7 +124,7 @@
         n.childNodes.forEach(li => {
           if (li.tagName !== 'LI') return;
           i++;
-          const p = { runs: [], align: alignOf(li) || inherit, list: tag === 'OL' ? i + '.' : '•' };
+          const p = Object.assign({ runs: [], align: alignOf(li) || inherit, list: tag === 'OL' ? i + '.' : '•' }, paraProps(li));
           inlineNode(li, {}, p); out.push(p);
         });
       } else {
@@ -134,10 +149,11 @@
       }
       else runs.push(mkRun(r.text, Object.assign({}, base, r)));
     });
+    const inTw = b.ind ? Math.round(b.ind * 10 * 56.693) : 0; // كل مستوى إزاحة = 10مم
     return mkPara(runs, {
-      align: b.align, after: 80, line,
-      indent: b.list ? { start: 567, hanging: 340 } : undefined,
-      tabStops: b.list ? [{ type: docx.TabStopType.LEFT, position: 567 }] : undefined
+      align: b.align, after: 80, line: b.lh ? Math.round(b.lh * 240) : line,
+      indent: b.list ? { start: 567 + inTw, hanging: 340 } : ((inTw || b.fi) ? { start: inTw || undefined, firstLine: b.fi ? 567 : undefined } : undefined),
+      tabStops: b.list ? [{ type: docx.TabStopType.LEFT, position: 567 + inTw }] : undefined
     });
   }
 

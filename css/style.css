@@ -777,6 +777,37 @@ body.ed-full .ed-fs-btn { bottom: auto; top: 6px; left: 10px; }
 @font-face { font-family: 'Readex Pro'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/readex-pro-arabic-700-normal.woff2') format('woff2'); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0898-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC4,U+10EFC,U+1EE00-1EEFF; }
 @font-face { font-family: 'Readex Pro'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/readex-pro-latin-700-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 
+/* ===== خطوط إضافية من المستودعات: اليمامة (Mestaratype/AlYamama) وزين (googlefonts/zain) وأميري المائل وأميري قرآن (aliftype/amiri) وخطوط TCPDF — تراخيصها في fonts/licenses ===== */
+@font-face { font-family: 'Alyamama'; font-style: normal; font-weight: 300 900; font-display: swap; src: url('../fonts/alyamama-wght.woff2') format('woff2'); }
+@font-face { font-family: 'Alyamama Light'; font-style: normal; font-weight: 300; font-display: swap; src: url('../fonts/alyamama-wght.woff2') format('woff2'); }
+@font-face { font-family: 'Alyamama SemiBold'; font-style: normal; font-weight: 600; font-display: swap; src: url('../fonts/alyamama-wght.woff2') format('woff2'); }
+@font-face { font-family: 'Alyamama ExtraBold'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fonts/alyamama-wght.woff2') format('woff2'); }
+@font-face { font-family: 'Alyamama Black'; font-style: normal; font-weight: 900; font-display: swap; src: url('../fonts/alyamama-wght.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/zain-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/zain-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Zain'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/zain-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Zain ExtraLight'; font-style: normal; font-weight: 200; font-display: swap; src: url('../fonts/zain-200-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Zain Light'; font-style: normal; font-weight: 300; font-display: swap; src: url('../fonts/zain-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Zain Light'; font-style: italic; font-weight: 300; font-display: swap; src: url('../fonts/zain-300-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Zain ExtraBold'; font-style: normal; font-weight: 800; font-display: swap; src: url('../fonts/zain-800-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Zain Black'; font-style: normal; font-weight: 900; font-display: swap; src: url('../fonts/zain-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Amiri'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/amiri-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Amiri'; font-style: italic; font-weight: 700; font-display: swap; src: url('../fonts/amiri-700-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Amiri Quran'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/amiri-quran.woff2') format('woff2'); }
+@font-face { font-family: 'AlMohanad'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/almohanad-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'FreeSerif'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/freeserif-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'FreeSerif'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/freeserif-700-normal.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeSerif'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/freeserif-400-italic.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeSerif'; font-style: italic; font-weight: 700; font-display: swap; src: url('../fonts/freeserif-700-italic.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeSans'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/freesans-400-normal.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeSans'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/freesans-700-normal.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeSans'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/freesans-400-italic.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeSans'; font-style: italic; font-weight: 700; font-display: swap; src: url('../fonts/freesans-700-italic.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeMono'; font-style: normal; font-weight: 400; font-display: swap; src: url('../fonts/freemono-400-normal.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeMono'; font-style: normal; font-weight: 700; font-display: swap; src: url('../fonts/freemono-700-normal.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeMono'; font-style: italic; font-weight: 400; font-display: swap; src: url('../fonts/freemono-400-italic.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+@font-face { font-family: 'FreeMono'; font-style: italic; font-weight: 700; font-display: swap; src: url('../fonts/freemono-700-italic.woff2') format('woff2'); unicode-range: U+0020-007E,U+00A0-00FF,U+0100-017F,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+25CC,U+FEFF; }
+
 .hn-panel { margin-top: 8px; padding: 8px; border: 1px dashed var(--line); border-radius: 8px; }
 .hn-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid var(--line); }
 .hn-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
@@ -943,3 +974,62 @@ dialog#libDlg { width: min(680px, 94vw); }
 .lib-foot { align-items: center; flex-wrap: wrap; }
 .lib-count { margin-inline-start: auto; font-size: 12.5px; color: var(--ink-2); }
 .lib-empty { text-align: center; padding: 14px 6px; }
+
+/* ===== صندوق التحرير المتقدّم (على طراز Atlantis): شريط أدوات عربي بصفّين + بحث واستبدال + شريط حالة ===== */
+.rte-bar { display: block; padding: 6px; }
+.rte-bar .rp-wrap { display: flex; flex-direction: column; gap: 5px; width: 100%; }
+.rte-bar .rp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.rte-bar .rp-g { display: inline-flex; align-items: center; gap: 2px; padding-inline-end: 8px; border-inline-end: 1px solid var(--line); }
+.rte-bar .rp-g:last-child { border-inline-end: 0; padding-inline-end: 0; }
+.rte-bar .rp-b { min-width: 28px; height: 28px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1; }
+.rte-bar .rp-b:hover { background: var(--brand-soft); color: var(--brand); }
+.rte-bar .rp-b.on { background: color-mix(in srgb, var(--brand) 20%, var(--surface)); border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); color: var(--brand); }
+.rte-bar .rp-b svg { flex: none; }
+.rte-bar .rp-b.rp-txt { padding: 0 8px; font-size: 12px; font-weight: 600; }
+.rte-bar .rp-b.rp-t { font-size: 15px; min-width: 28px; }
+.rte-bar .rp-b sub, .rte-bar .rp-b sup { font-size: 10px; line-height: 0; }
+.rte-bar .rp-arrow { min-width: 16px; width: 16px; padding: 0; margin-inline-start: -3px; border-radius: 4px; }
+.rte-bar .rp-col { position: relative; flex-direction: column; gap: 0; }
+.rte-bar .rp-aa { font-size: 15px; font-weight: 800; line-height: 1.05; padding: 0 2px; border-bottom: 3px solid var(--c, #c00000); }
+.rte-bar .rp-aa.rp-hl { background: color-mix(in srgb, var(--c, #ffff00) 55%, transparent); border-bottom-color: var(--c, #ffff00); }
+.rte-bar .rp-sel { height: 28px; min-width: 0; width: auto; padding: 0 6px; font: inherit; font-size: 12.5px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.rte-bar .rp-sel.rp-style { width: 92px; }
+.rte-bar .rp-sel.rp-font { width: 150px; }
+.rte-bar .rp-sel.rp-size { width: 70px; }
+.rte-bar .rp-sel.rp-lh { width: 96px; }
+.rte-bar .rp-sel:focus-visible, .rte-bar .rp-b:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.rte-bar .k-level { height: 28px; }
+.rp-pop { position: fixed; z-index: 400; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 36px rgba(0, 0, 0, .28); padding: 8px; max-width: min(94vw, 340px); }
+.rp-pal { display: grid; grid-template-columns: repeat(10, 22px); gap: 3px; margin: 6px 0; }
+.rp-sw { width: 22px; height: 22px; padding: 0; border: 1px solid rgba(0, 0, 0, .25); border-radius: 4px; cursor: pointer; }
+.rp-sw:hover { transform: scale(1.18); box-shadow: 0 0 0 2px var(--brand); }
+.rp-auto { display: block; width: 100%; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: 12.5px; cursor: pointer; }
+.rp-auto:hover { background: var(--brand-soft); }
+.rp-custom { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.rp-custom input { width: 34px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.rp-sym { display: grid; grid-template-columns: repeat(10, 30px); gap: 2px; }
+.rp-symb { width: 30px; height: 30px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); font-size: 17px; cursor: pointer; }
+.rp-symb:hover { background: var(--brand-soft); border-color: var(--line); }
+.rp-menu { display: flex; flex-direction: column; gap: 3px; min-width: 200px; }
+.rp-mi { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 6px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; text-align: right; cursor: pointer; }
+.rp-mi:hover { background: var(--brand-soft); }
+.rp-mi small { color: var(--ink-2); font-size: 12px; }
+.rp-find { display: flex; flex-direction: column; gap: 5px; padding: 6px 8px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.rp-find[hidden] { display: none; }
+.rp-frow { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.rp-find input[type=search], .rp-find input[type=text] { flex: 1 1 130px; min-width: 0; width: auto; height: 28px; padding: 0 8px; font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); }
+.rp-fb { height: 26px; padding: 0 10px; font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.rp-fb:hover { background: var(--brand-soft); color: var(--brand); }
+.rp-fc { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; }
+.rp-fc input { width: auto; }
+.rp-fn { margin-inline-start: auto; font-size: 12px; color: var(--ink-2); font-weight: 700; }
+.rp-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; padding: 4px 10px; border-top: 1px solid var(--line); background: var(--surface-2); border-radius: 0 0 8px 8px; font-size: 12px; color: var(--ink-2); }
+.rp-zoom { display: inline-flex; align-items: center; gap: 6px; }
+.rp-zoom label { display: inline-flex; align-items: center; gap: 6px; }
+.rp-zoom input[type=range] { width: 110px; accent-color: var(--brand); }
+.rp-zoom output { min-width: 34px; text-align: center; font-weight: 700; }
+.rte.rte-float .rp-status { flex: none; }
+.rte.rte-float .rp-find { flex: none; }
+.rte.rte-float .rte-bar { flex: none; max-height: 38%; overflow: auto; }
+::highlight(rp-f-0), ::highlight(rp-f-1), ::highlight(rp-f-2), ::highlight(rp-f-3), ::highlight(rp-f-4), ::highlight(rp-f-5), ::highlight(rp-f-6), ::highlight(rp-f-7), ::highlight(rp-f-8) { background-color: #ffe066; color: #000; }
+::highlight(rp-c-0), ::highlight(rp-c-1), ::highlight(rp-c-2), ::highlight(rp-c-3), ::highlight(rp-c-4), ::highlight(rp-c-5), ::highlight(rp-c-6), ::highlight(rp-c-7), ::highlight(rp-c-8) { background-color: #ff9f1c; color: #000; }

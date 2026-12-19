@@ -85,7 +85,22 @@
     ['Vazirmatn', 'وزير — Vazirmatn (حديث نظيف)'] ,
     ['Rakkas', 'رقّاص — Rakkas (عناوين زخرفية)'] ,
     ['Lemonada', 'ليمونادة — Lemonada (ودّي)'] ,
-    ['Readex Pro', 'ريدكس — Readex Pro (حديث)'] 
+    ['Readex Pro', 'ريدكس — Readex Pro (حديث)'] ,
+    ['Alyamama', 'اليمامة — Alyamama (نسخ إعلاني، مضمَّن)'],
+    ['Alyamama Light', 'اليمامة خفيف — Alyamama Light'],
+    ['Alyamama SemiBold', 'اليمامة شبه عريض — Alyamama SemiBold'],
+    ['Alyamama ExtraBold', 'اليمامة عريض جدًا — Alyamama ExtraBold'],
+    ['Alyamama Black', 'اليمامة أسود — Alyamama Black'],
+    ['Zain', 'زين — Zain (حديث، مضمَّن)'],
+    ['Zain ExtraLight', 'زين خفيف جدًا — Zain ExtraLight'],
+    ['Zain Light', 'زين خفيف — Zain Light'],
+    ['Zain ExtraBold', 'زين عريض جدًا — Zain ExtraBold'],
+    ['Zain Black', 'زين أسود — Zain Black'],
+    ['Amiri Quran', 'أميري قرآن — Amiri Quran (خط المصحف، مضمَّن)'],
+    ['AlMohanad', 'المهند (أربيس) — AlMohanad (مضمَّن)'],
+    ['FreeSerif', 'فري سيريف — FreeSerif (عربي + لاتيني، مضمَّن)'],
+    ['FreeSans', 'فري سانس — FreeSans (لاتيني فقط)'],
+    ['FreeMono', 'فري مونو — FreeMono (لاتيني، أحادي المسافة)']
   ];
 
   function person() {

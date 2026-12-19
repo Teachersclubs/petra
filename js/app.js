@@ -21,6 +21,7 @@
   let raf = 0;
   function changed() {
     App.save(S);
+    if (App.rtePro) App.rtePro.refreshAll();
     if (S.activeDoc === 'edit') { App.editor.pull(); return; }
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(renderPreview);
@@ -215,13 +216,10 @@
   }
 
   /* ---------- محرر النص المنسق ---------- */
+  /* أزرار الشريط الأساسي (الجدول/الصورة/الكشيدة)؛ بقية أدوات التنسيق تبنيها js/rte-pro.js بالعربية على طراز Atlantis */
   const RTE_BTNS = [
-    ['bold', '<b>B</b>', 'عريض'], ['italic', '<i style="font-family:serif">I</i>', 'مائل'], ['underline', '<u>U</u>', 'تسطير'], '|',
-    ['insertUnorderedList', '•≡', 'قائمة نقطية'], ['insertOrderedList', '1.', 'قائمة رقمية'], '|',
-    ['justifyRight', '⇥', 'محاذاة لليمين'], ['justifyCenter', '≡', 'توسيط'], ['justifyLeft', '⇤', 'محاذاة لليسار'], ['justifyFull', '☰', 'ضبط'], '|',
-    ['undo', '↶', 'تراجع'], ['redo', '↷', 'إعادة'], '|',
     ['table', '▦ جدول', 'إدراج جدول'],
-    ['image', '🖼 صورة', 'إدراج صورة داخل النص'], '|',
+    ['image', '🖼 صورة', 'إدراج صورة داخل النص'],
     ['kashida', 'ـــ كشيدة', 'مدّ الحرف (كشيدة): ضع المؤشر داخل الكلمة أو حدّد نصًا ثم اضغط'],
     ['unkashida', 'إزالة الكشيدة', 'إزالة الكشيدة من التحديد أو بجوار المؤشر']
   ];
@@ -375,7 +373,7 @@
       RTE_BTNS.forEach(b => {
         if (b === '|') { const s = document.createElement('span'); s.className = 'sep'; bar.appendChild(s); return; }
         const btn = document.createElement('button');
-        btn.type = 'button'; btn.innerHTML = b[1]; btn.title = b[2]; btn.setAttribute('aria-label', b[2]);
+        btn.type = 'button'; btn.innerHTML = b[1]; btn.title = b[2]; btn.setAttribute('aria-label', b[2]); btn.dataset.act = b[0];
         btn.addEventListener('mousedown', e => e.preventDefault());
         if (/^(table|image|kashida|unkashida)$/.test(b[0])) btn.style.padding = '0 8px';
         btn.addEventListener('click', () => {
@@ -454,6 +452,7 @@
       });
       const sync = () => { App.purgeUI(area); App.setPath(S, path, App.sanitize(area.innerHTML)); changed(); };
       area.addEventListener('input', sync);
+      if (App.rtePro) App.rtePro.mount({ rte, bar, area, sync });
       if (App.tables) App.tables.attach(area, sync, rte);
       area.addEventListener('keydown', e => {
         if (e.key !== 'Tab') return;
