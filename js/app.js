@@ -1401,7 +1401,6 @@
 
   /* ---------- التبويبات ---------- */
   function setDoc(type) {
-    if (App.auth && !App.auth.canDoc(type)) { const f = App.auth.firstDoc(); if (f) type = f; } // صلاحيات المستخدم
     S.activeDoc = type;
     App.attach.renderList();
     App.editor.show(type === 'edit'); document.body.classList.toggle('mode-leave', type === 'leave');
