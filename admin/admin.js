@@ -15,7 +15,7 @@
     del(k) { try { localStorage.removeItem(k); } catch (e) { /* تجاهل */ } delete mem[k]; }
   };
   const jget = (k, d) => { try { const v = LS.get(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
-  const KEY = { cfg: 'tceAdminCfg', email: 'tceAdminEmail', tok: 'tceAdminTok', seen: 'tceAdminSeen', pref: 'tceAdminPrefs' };
+  const KEY = { cfg: 'tceAdminCfg', email: 'tceAdminEmail', tok: 'tceAdminTok', seen: 'tceAdminSeen', pref: 'tceAdminPrefs', site: 'tceAdminSite' };
 
   /* ---------- حالة التطبيق ---------- */
   const S = { stage: 'boot', tab: 'users', users: [], sess: new Map(), cursor: '', bootMs: 0, gate: true, q: '', filter: 'all', unseen: 0, lastSeen: 0, seenAtOpen: 0, tok: null, live: false, prefs: Object.assign({ sound: true, vibrate: true, notify: false }, jget(KEY.pref, {})), installEv: null };
@@ -39,7 +39,12 @@
   }
   const fmt = ms => ms ? new Date(ms).toLocaleString('ar-u-nu-latn', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—';
   const normTs = s => { s = String(s || ''); const m = s.match(/^(.*?)(?:\.(\d+))?Z$/); return m ? m[1] + '.' + (m[2] || '').padEnd(9, '0') + 'Z' : s; };
-  const siteUrl = () => { try { return new URL('../', g.location.href).href.replace(/index\.html$/, ''); } catch (e) { return ''; } };
+  const normSite = v => { v = String(v || '').trim(); if (!v) return ''; if (!/^https?:\/\//i.test(v)) v = 'https://' + v; return v.replace(/index\.html$/, '').replace(/\/?$/, '/'); };
+  const siteUrl = () => {
+    const saved = LS.get(KEY.site); if (saved) return saved;
+    if (g.TCE_ADMIN_STANDALONE) return g.TCE_ADMIN_SITE || '';
+    try { return /^https?:$/.test(g.location.protocol) ? new URL('../', g.location.href).href.replace(/index\.html$/, '') : ''; } catch (e) { return ''; }
+  };
   const initial = n => (String(n || '?').trim()[0] || '?');
   let toastT = 0;
   function toast(m) { const t = $('#toast'); t.innerHTML = '<span>' + esc(m) + '</span>'; clearTimeout(toastT); toastT = setTimeout(() => { t.innerHTML = ''; }, 2600); }
@@ -189,6 +194,7 @@
       '<label class="field"><span>Project ID</span><input id="pid" class="ltr" autocapitalize="off" spellcheck="false" value="' + esc(p.projectId) + '"></label>' +
       '<label class="field"><span>API Key</span><input id="akey" class="ltr" autocapitalize="off" spellcheck="false" value="' + esc(p.apiKey) + '"></label>' +
       '<label class="field"><span>بريد المشرف (الذي أضفته في Authentication)</span><input id="aemail" type="email" class="ltr" autocapitalize="off" spellcheck="false" value="' + esc(p.email) + '"></label>' +
+      '<label class="field"><span>رابط الموقع (اختياري — يُرسل مع بيانات الدخول)</span><input id="asite" class="ltr" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="' + esc(siteUrl()) + '"></label>' +
       '<div id="serr"></div></div>' +
       '<div class="card"><h2>قواعد الأمان</h2><p class="hint">تُحدَّث تلقائيًا ببريد المشرف الذي كتبته. انسخها والصقها في Rules ثم Publish.</p><pre class="code" id="rules"></pre><button class="btn block" data-a="copyrules">نسخ القواعد</button></div>' +
       '<button class="btn primary block" data-a="savecfg">حفظ ومتابعة</button></div>';
@@ -272,7 +278,7 @@
   function settingsHTML() {
     const sw = (id, label, on) => '<label class="switch"><span>' + label + '</span><input type="checkbox" id="' + id + '"' + (on ? ' checked' : '') + '><i></i></label>';
     const notifState = g.Notification ? Notification.permission : 'unsupported';
-    return '<div class="card"><h2>الموقع</h2>' + sw('swGate', 'اشتراط تسجيل الدخول لفتح الموقع', S.gate) + '<p class="hint">عند الإيقاف يفتح الموقع للجميع بلا دخول (مفيد في الطوارئ). الرابط: <span class="ltr" dir="ltr">' + esc(siteUrl()) + '</span></p></div>' +
+    return '<div class="card"><h2>الموقع</h2>' + sw('swGate', 'اشتراط تسجيل الدخول لفتح الموقع', S.gate) + '<p class="hint">عند الإيقاف يفتح الموقع للجميع بلا دخول (مفيد في الطوارئ).</p><label class="field"><span>رابط الموقع (يُرسل مع بيانات الدخول)</span><input id="siteUrl" class="ltr" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…" value="' + esc(siteUrl()) + '"></label></div>' +
       '<div class="card"><h2>التنبيهات عند دخول مستخدم</h2>' + sw('swSound', 'صوت تنبيه', S.prefs.sound) + sw('swVib', 'اهتزاز', S.prefs.vibrate) + sw('swNot', 'إشعار النظام' + (notifState === 'denied' ? ' (محظور من المتصفح)' : ''), S.prefs.notify && notifState === 'granted') +
       '<p class="hint">تصلك التنبيهات والتطبيق مفتوح (أو في الخلفية). فتحه يعرض أي دخول حدث أثناء غيابك في تبويب «النشاط».</p></div>' +
       '<div class="card"><h2>الاتصال والأمان</h2><p class="hint">المشروع: <b dir="ltr">' + esc((cfg && cfg.projectId) || '') + '</b></p><button class="btn block" data-a="diag">اختبار الاتصال والقواعد</button></div>' +
@@ -313,7 +319,7 @@
       '<div class="acts"><button class="btn primary" id="saveNew" data-a="savenew" style="justify-content:center">إنشاء وعرض بيانات الدخول</button><button class="btn ghost" data-a="close" style="justify-content:center">إلغاء</button></div>', b => { $('#nn', b).focus(); });
   }
   function credSheet(u, pass, title) {
-    const text = 'بيانات الدخول إلى محرر الكتب الرسمية — أندية المعلمين والعاملين\nالرابط: ' + siteUrl() + '\nاسم الدخول: ' + u + '\nكلمة السر: ' + pass;
+    const text = 'بيانات الدخول إلى محرر الكتب الرسمية — أندية المعلمين والعاملين' + (siteUrl() ? '\nالرابط: ' + siteUrl() : '') + '\nاسم الدخول: ' + u + '\nكلمة السر: ' + pass;
     const bg = sheet('<h3>' + esc(title || 'بيانات الدخول') + '</h3><p class="hint"><b>انسخها الآن وأرسلها للمستخدم:</b> كلمة السر لا تُحفظ ولا يمكن عرضها لاحقًا (يمكنك فقط إنشاء كلمة جديدة).</p>' +
       '<div class="cred"><div><span>اسم الدخول</span><code>' + esc(u) + '</code></div><div><span>كلمة السر</span><code>' + esc(pass) + '</code></div></div>' +
       '<div class="acts"><button class="btn primary" data-a="copyall" style="justify-content:center">نسخ البيانات مع الرابط</button>' + (navigator.share ? '<button class="btn" data-a="share" style="justify-content:center">مشاركة (واتساب…)</button>' : '') + '<button class="btn ghost" data-a="close" style="justify-content:center">تم</button></div>');
@@ -444,6 +450,7 @@
   doc.addEventListener('change', async e => {
     const t = e.target;
     if (t.id === 'swGate') setGate(t.checked, t);
+    else if (t.id === 'siteUrl') { const v = normSite(t.value); if (v) LS.set(KEY.site, v); else LS.del(KEY.site); t.value = siteUrl(); toast('تم حفظ رابط الموقع'); }
     else if (t.id === 'swSound') { S.prefs.sound = t.checked; LS.set(KEY.pref, JSON.stringify(S.prefs)); if (t.checked) beep(); }
     else if (t.id === 'swVib') { S.prefs.vibrate = t.checked; LS.set(KEY.pref, JSON.stringify(S.prefs)); if (t.checked && navigator.vibrate) navigator.vibrate(80); }
     else if (t.id === 'swNot') {
@@ -492,7 +499,7 @@
         const pid = $('#pid').value.trim(), key = $('#akey').value.trim(), em = $('#aemail').value.trim();
         const err = !pid ? 'اكتب Project ID.' : !key ? 'اكتب API Key.' : !/^\S+@\S+\.\S+$/.test(em) ? 'اكتب بريد المشرف بصيغة صحيحة.' : '';
         if (err) { $('#serr').innerHTML = '<div class="err">' + err + '</div>'; return; }
-        LS.set(KEY.cfg, JSON.stringify({ projectId: pid, apiKey: key })); LS.set(KEY.email, em); loadCfg(); S.stage = 'login'; render(); break;
+        LS.set(KEY.cfg, JSON.stringify({ projectId: pid, apiKey: key })); LS.set(KEY.email, em); { const sv = normSite($('#asite') ? $('#asite').value : ''); if (sv) LS.set(KEY.site, sv); } loadCfg(); S.stage = 'login'; render(); break;
       }
       default: break;
     }
@@ -501,7 +508,7 @@
 
   /* ---------- الإقلاع ---------- */
   (async function boot() {
-    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('serviceWorker' in navigator && /^https?:$/.test(g.location.protocol) && !g.TCE_ADMIN_STANDALONE) navigator.serviceWorker.register('sw.js').catch(() => {});
     S.lastSeen = +LS.get(KEY.seen) || 0;
     loadCfg();
     render();
