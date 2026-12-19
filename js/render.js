@@ -20,7 +20,7 @@
   ];
 
   /* --- تنقية HTML نص المستند: وسوم وتنسيقات مسموحة فقط (جداول بدمج الخلايا والألوان والمحاذاة، ولون وحجم الخط) --- */
-  const ALLOWED = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', BR: 'br', P: 'p', DIV: 'div', UL: 'ul', OL: 'ol', LI: 'li', H1: 'p', H2: 'p', H3: 'p', TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TR: 'tr', TD: 'td', TH: 'th', COLGROUP: 'colgroup', COL: 'col' };
+  const ALLOWED = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u', BR: 'br', P: 'p', DIV: 'div', UL: 'ul', OL: 'ol', LI: 'li', H1: 'p', H2: 'p', H3: 'p', S: 's', STRIKE: 's', DEL: 's', SUB: 'sub', SUP: 'sup', TABLE: 'table', THEAD: 'thead', TBODY: 'tbody', TR: 'tr', TD: 'td', TH: 'th', COLGROUP: 'colgroup', COL: 'col' };
   const hex2 = n => ('0' + Math.max(0, Math.min(255, Math.round(+n))).toString(16)).slice(-2);
   /** يحوّل أي صيغة لون (#abc، #aabbcc، rgb()) إلى #rrggbb، أو '' إن كان فارغًا/شفافًا */
   function cssColor(v) {
@@ -31,6 +31,11 @@
     if (m) { if (m[4] != null && parseFloat(m[4]) === 0) return ''; return '#' + hex2(m[1]) + hex2(m[2]) + hex2(m[3]); }
     return '';
   }
+  /** اسم الخط من قيمة font-family (أول اسم)، بشرط أن يكون ضمن قائمة خطوط الموقع؛ وإلا فارغ */
+  const famOf = v => {
+    const nm = String(v || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase(); if (!nm) return '';
+    const f = ((g.App && g.App.FONTS) || []).find(x => x[0].toLowerCase() === nm); return f ? f[0] : '';
+  };
   const ptOf = v => { v = String(v || '').trim(); let m = /^([\d.]+)pt$/.exec(v); if (m) return +m[1]; m = /^([\d.]+)px$/.exec(v); if (m) return +m[1] * 0.75; return 0; };
   /* عناصر واجهة الموقع (أزرار/قوائم/ألوان/شرائط أدوات) لا يجوز أن تدخل نص أي مستند إطلاقًا، ولو لُصقت أو سُحبت بالخطأ */
   const DROP = /^(SCRIPT|STYLE|NOSCRIPT|BUTTON|TEXTAREA|SELECT|OPTION|OPTGROUP|DATALIST|INPUT|LABEL|LEGEND|FIELDSET|FORM|NAV|ASIDE|DIALOG|MENU|OUTPUT|PROGRESS|METER|TEMPLATE|HEAD|TITLE|SVG|IFRAME|OBJECT|EMBED|CANVAS|AUDIO|VIDEO|O:P|XML)$/;
@@ -44,7 +49,7 @@
      أو أحرف تحكّم/استخدام خاص/BOM لا تُرى لكنها قد تظهر كمربعات. تُزال من كل نص يُحفظ أو يُعرض أو يُصدَّر. */
   const AR_RNG = '\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFE';
   const LAT1 = '\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u00FF';
-  const STRAY_CTL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F­-﻿￼�]/g;
+  const STRAY_CTL = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B­-﻿￼�]/g;
   const STRAY_AFTER = new RegExp('([' + AR_RNG + '])[' + LAT1 + ']+', 'g');
   const STRAY_BEFORE = new RegExp('[' + LAT1 + ']+(?=[' + AR_RNG + '])', 'g');
   function cleanText(s) { return String(s == null ? '' : s).replace(STRAY_CTL, '').replace(STRAY_AFTER, '$1').replace(STRAY_BEFORE, ''); }
@@ -66,9 +71,13 @@
           const und = /underline/.test(st.textDecoration || st.textDecorationLine || '');
           const col = cssColor(st.color || n.getAttribute('color')), bg = cssColor(st.backgroundColor);
           let pt = ptOf(st.fontSize); if (pt && (pt < 6 || pt > 60)) pt = 0;
+          const fam = famOf(st.fontFamily || n.getAttribute('face'));
+          const strike = /line-through/.test((st.textDecoration || '') + ' ' + (st.textDecorationLine || '')), va = st.verticalAlign || '';
           let r = inner;
-          const css = (col ? 'color:' + col + ';' : '') + (pt ? 'font-size:' + (Math.round(pt * 2) / 2) + 'pt;' : '') + (bg ? 'background-color:' + bg + ';' : '');
+          const css = (fam ? 'font-family:' + fontCss(fam) + ';' : '') + (col ? 'color:' + col + ';' : '') + (pt ? 'font-size:' + (Math.round(pt * 2) / 2) + 'pt;' : '') + (bg ? 'background-color:' + bg + ';' : '');
           if (css) r = '<span style="' + css + '">' + r + '</span>';
+          if (va === 'sub') r = '<sub>' + r + '</sub>'; else if (va === 'super') r = '<sup>' + r + '</sup>';
+          if (strike) r = '<s>' + r + '</s>';
           if (und) r = '<u>' + r + '</u>'; if (ital) r = '<i>' + r + '</i>'; if (bold) r = '<b>' + r + '</b>';
           out += r; return;
         }
@@ -87,7 +96,17 @@
         }
         let attr = '';
         const ta = (st.textAlign) || n.getAttribute('align') || '';
-        if (/^(right|left|center|justify)$/.test(ta) && ['p', 'div', 'li', 'td', 'th'].includes(tag)) attr = ' style="text-align:' + ta + '"';
+        if (/^(right|left|center|justify)$/.test(ta) && ['td', 'th'].includes(tag)) attr = ' style="text-align:' + ta + '"';
+        if (['p', 'div', 'li'].includes(tag)) { // محاذاة + تباعد الأسطر + إزاحة الفقرة + مسافة أول السطر
+          let bc = '', bx = '';
+          if (/^(right|left|center|justify)$/.test(ta)) bc += 'text-align:' + ta + ';';
+          const lh = /^\d*\.?\d+$/.test(st.lineHeight || '') ? parseFloat(st.lineHeight) : 0;
+          if (lh >= 0.8 && lh <= 3.5) bc += 'line-height:' + (Math.round(lh * 100) / 100) + ';';
+          const ind = Math.max(0, Math.min(10, parseInt(n.getAttribute('data-in')) || 0));
+          if (ind) { bc += 'margin-inline-start:' + ind * 10 + 'mm;'; bx += ' data-in="' + ind + '"'; }
+          if (n.getAttribute('data-fi') === '1') { bc += 'text-indent:10mm;'; bx += ' data-fi="1"'; }
+          attr = (bc ? ' style="' + bc + '"' : '') + bx;
+        }
         if (tag === 'table') { const bd = n.getAttribute('data-bd'); if (/^(none|outer|thick)$/.test(bd || '')) attr = ' data-bd="' + bd + '"'; }
         let body = inner;
         if (tag === 'td' || tag === 'th') {

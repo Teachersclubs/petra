@@ -194,10 +194,23 @@
     try {
       if (document.fonts && document.fonts.ready) await document.fonts.ready;
       // الهواتف تضخّم الخطوط تلقائيًا (تكبير النص في النظام)، فتتباعد الكلمات في PDF؛ نعطّل ذلك داخل نسخة الالتقاط
+      /* html2canvas يرسم علامات القوائم (• و1.) على يسار الصفحة في الاتجاه العربي: نرسمها نحن كنص داخل البند ليبقى الشكل مطابقًا للمعاينة */
+      const fixLists = d => {
+        d.querySelectorAll('.body ul, .body ol').forEach(list => {
+          const ordered = list.tagName === 'OL'; let i = 0;
+          list.style.listStyle = 'none';
+          Array.from(list.children).forEach(li => {
+            if (li.tagName !== 'LI') return; i++;
+            const m = d.createElement('span'); m.textContent = ordered ? i + '.' : '\u2022'; m.style.cssText = 'display:inline-block;width:6mm;text-indent:0;text-align:start;';
+            li.style.listStyle = 'none'; li.style.paddingInlineStart = '6mm'; li.style.textIndent = '-6mm';
+            li.insertBefore(m, li.firstChild);
+          });
+        });
+      };
       const noBoost = d => { [d.documentElement, d.body].forEach(el => { if (el) { el.style.webkitTextSizeAdjust = 'none'; el.style.textSizeAdjust = 'none'; } }); };
       const wmImg = await App.wmTileImage(S);
       const opts = { scale: 2, backgroundColor: wmImg ? null : '#ffffff', useCORS: true, logging: false, onclone: async d => {
-        noBoost(d);
+        noBoost(d); fixLists(d);
         // نسخة الالتقاط وثيقة جديدة: ننتظر تحميل الخطوط فيها قبل القياس حتى لا يُقاس النص بخط بديل أعرض
         try {
           const names = [S.font, S.footer && S.footer.font, S[type] && S[type].bodyFont].concat((App.LETTER_FONT_KEYS || []).map(k => S[type] && S[type][k])).filter(Boolean);
