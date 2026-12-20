@@ -64,11 +64,20 @@
   /* ---------- إعداد البوابة العام (هل الدخول مطلوب؟) ---------- */
   async function gateOn() {
     try {
-      const d = await C.getDoc('config', 'site');
-      const on = !(d && d.gate === false);
+      let on = true;
+      try {
+        const d = await C.fs('GET', '/config/site');
+        const gv = d && d.fields && d.fields.gate;
+        on = !(gv && gv.booleanValue === false);
+      } catch (e) {
+        if (e.status === 404 && !/database/i.test(e.message || '')) on = true;          // المستند غير موجود: الدخول مطلوب افتراضيًا
+        else throw e;
+      }
       ls.set(K.cfg, JSON.stringify({ on, at: Date.now() })); return on;
     } catch (e) {
-      const c = jget(K.cfg, ls); return c ? !!c.on : true;     // بلا اتصال: آخر قيمة معروفة، وإلا نطلب الدخول
+      // إعداد Firebase غير مكتمل (قواعد غير منشورة أو قاعدة بيانات غير منشأة): لا نُقفل الموقع على الجميع
+      if (e.status === 403 || e.status === 404 || e.status === 400) return false;
+      const c = jget(K.cfg, ls); return c ? !!c.on : true;     // بلا اتصال/خطأ مؤقت: آخر قيمة معروفة، وإلا نطلب الدخول
     }
   }
 
