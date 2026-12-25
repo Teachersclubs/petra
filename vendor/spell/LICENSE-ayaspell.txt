@@ -1,0 +1,15 @@
+القاموس الإملائي العربي المضمَّن (ar-dict.js)
+================================================
+المصدر : Ayaspell — AyaSpell Arabic Dictionary for Spellchecking (hunspell-ar)
+المطوّر : Taha Zerrouki (http://tahadz.com) وفريق Ayaspell؛ جمع البيانات يدويًا: Mohamed Kebdani
+الموقع  : http://ayaspell.sourceforge.net  —  https://github.com/linuxscout/ayaspell
+الترخيص : ثلاثي الترخيص GPL 2.0 / LGPL 2.1 / MPL 1.1
+          (يجوز استخدام المحتوى وفق شروط أيٍّ منها)
+الصيغة  : أُخذت قائمة الكلمات المولَّدة من حزمة @cspell/dict-ar (النسخة 1.1.9، ترخيص LGPL-3.0)
+          وحُوِّلت إلى بنية DAWG مضغوطة للبحث السريع داخل المتصفح، دون أي تعديل على الكلمات.
+الاستخدام: بيانات فقط تُحمَّل عند الحاجة لتدقيق الإملاء؛ لا يُشتق منها كود الموقع.
+
+AyaSpell: GPL 2.0 / LGPL 2.1 / MPL 1.1 tri-license.
+The contents of this data may be used under the terms of the GNU General Public License Version 2 or later (the "GPL"),
+or the GNU Lesser General Public License Version 2.1 or later (the "LGPL"), or the Mozilla Public License Version 1.1 or later (the "MPL").
+Software distributed under these licenses is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY KIND, either express or implied.
