@@ -8,30 +8,44 @@
   const toast = m => { if (g.toast) g.toast(m); };
   const S = () => App.getState();
 
-  /* ---------- أيقونات خطّية موحّدة ---------- */
-  const P = {
-    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
-    redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>',
-    alR: '<path d="M3 6h18M9 10h12M3 14h18M9 18h12"/>', alC: '<path d="M3 6h18M6 10h12M3 14h18M6 18h12"/>',
-    alL: '<path d="M3 6h18M3 10h12M3 14h18M3 18h12"/>', alJ: '<path d="M3 6h18M3 10h18M3 14h18M3 18h18"/>',
-    ul: '<path d="M3 6h12M3 12h12M3 18h12"/><path d="M20 6h.01M20 12h.01M20 18h.01"/>',
-    ol: '<path d="M3 6h12M3 12h12M3 18h12"/><text x="17.2" y="8" font-size="6.5" fill="currentColor" stroke="none" font-family="Arial">1</text><text x="17.2" y="14" font-size="6.5" fill="currentColor" stroke="none" font-family="Arial">2</text><text x="17.2" y="20" font-size="6.5" fill="currentColor" stroke="none" font-family="Arial">3</text>',
-    indent: '<path d="M3 5h18M3 19h18M3 9h12M3 13h12"/><path d="M20 9l-3 3 3 3"/>',
-    outdent: '<path d="M3 5h18M3 19h18M3 9h12M3 13h12"/><path d="M17 9l3 3-3 3"/>',
-    first: '<path d="M3 6h14M3 10h18M3 14h18M3 18h12"/>',
-    lh: '<path d="M14 6h7M14 12h7M14 18h7"/><path d="M7 5v14M4 8l3-3 3 3M4 16l3 3 3-3"/>',
-    clear: '<path d="M7 21h11M5 15l9-9 5 5-6 6H8z"/>',
-    paint: '<path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-4 2-4 4 0 2-1 3-2 4 5 1 9 0 9-4"/>',
-    find: '<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/>',
-    sym: '<path d="M5 19h4v-2.2a7 7 0 1 1 6 0V19h4"/>',
-    cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
-    table: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 10h17M3.5 14.5h17M9.5 5v14M15 5v14"/>',
-    image: '<rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
-    caret: '<path d="M7 10l5 5 5-5"/>',
-    close: '<path d="M6 6l12 12M18 6L6 18"/>',
-    up: '<path d="M6 15l6-6 6 6"/>', down: '<path d="M6 9l6 6 6-6"/>'
+  /* أيقونات Fluent System Icons (Microsoft، ترخيص MIT) بمقاس 20 — المسار الخام فقط، بتلوين currentColor */
+  const FI = {
+    undo: [null,["M5 2.5a.5.5 0 0 0-1 0v4.9c0 .33.27.6.6.6h4.9a.5.5 0 0 0 0-1H5.9l3.48-3.02a4 4 0 0 1 5.25 6.04l-8.17 7.1a.5.5 0 0 0 .65.76l8.17-7.1a5 5 0 0 0-6.56-7.55L5 6.46z"]],
+    redo: [null,["M15 2.5a.5.5 0 0 1 1 0v4.9a.6.6 0 0 1-.6.6h-4.9a.5.5 0 0 1 0-1h3.6l-3.48-3.02a4 4 0 1 0-5.24 6.04l8.17 7.1a.5.5 0 1 1-.66.76l-8.17-7.1a5 5 0 1 1 6.56-7.55L15 6.46z"]],
+    bold: [null,["M5.5 4.25C5.5 3.56 6.06 3 6.75 3h3.5a4 4 0 0 1 3.17 6.44c.9.7 1.58 1.8 1.58 3.31A4.23 4.23 0 0 1 10.75 17h-4c-.69 0-1.25-.56-1.25-1.25zM8 11v3.5h2.75c.81 0 1.75-.62 1.75-1.75S11.56 11 10.75 11zm0-2.5h2.25a1.5 1.5 0 1 0 0-3H8z"]],
+    italic: [null,["M16 3a.5.5 0 0 1 0 1h-3.16L8.23 16h3.27a.5.5 0 0 1 0 1H4a.5.5 0 0 1 0-1h3.16l4.61-12H8.5a.5.5 0 0 1 0-1z"]],
+    underline: [null,["M6 3.5a.5.5 0 0 0-1 0v6.45A5 5 0 0 0 10 15c2.77 0 5-2.26 5-5.05V3.5a.5.5 0 0 0-1 0v6.45C14 12.2 12.2 14 10 14s-4-1.8-4-4.05zm-1 13c0-.28.22-.5.5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5"]],
+    strike: [null,["M6.53 4.03A6 6 0 0 1 10 3a6.2 6.2 0 0 1 4.9 2.2.5.5 0 0 1-.8.6A5.2 5.2 0 0 0 10 4c-1.15 0-2.18.35-2.9.85C6.36 5.35 6 5.98 6 6.5c0 .9.43 1.48 1.17 1.93q.54.32 1.25.57H6.23A3 3 0 0 1 5 6.5c0-.98.64-1.86 1.53-2.47M16.5 10a.5.5 0 0 1 0 1h-2.73A3 3 0 0 1 15 13.5c0 1.23-.72 2.12-1.68 2.68-.94.56-2.16.82-3.32.82a7 7 0 0 1-2.9-.48 4.6 4.6 0 0 1-2.02-1.74.5.5 0 0 1 .84-.56c.45.68.96 1.11 1.58 1.38.64.28 1.44.4 2.5.4 1.03 0 2.06-.24 2.82-.68.74-.44 1.18-1.05 1.18-1.82 0-.9-.43-1.48-1.17-1.93q-.54-.32-1.25-.57H3.5a.5.5 0 0 1 0-1z"]],
+    sub: [null,["M13.54 4.12c.2.18.23.5.05.7L9.16 10l4.08 4.77q-.29.43-.42 1.04L8.5 10.77l-4.34 5.06a.5.5 0 1 1-.75-.66L7.84 10 3.41 4.83a.5.5 0 1 1 .75-.66L8.5 9.23l4.33-5.06a.5.5 0 0 1 .7-.05M15.58 12c-.46 0-.83.42-.83.86a.5.5 0 0 1-1 0 1.87 1.87 0 0 1 3.42-1.04c.36.55.37 1.27-.04 1.98q-.34.53-.79.86l-.42.3-.06.05-.34.24q-.49.34-.67.75h2.1a.5.5 0 1 1 0 1h-2.7a.5.5 0 0 1-.5-.5c0-1.04.6-1.62 1.17-2.05l.36-.26.06-.04.38-.28q.36-.27.55-.58c.25-.43.19-.73.07-.92a.9.9 0 0 0-.76-.37"]],
+    sup: [null,["M15.58 3c-.46 0-.83.42-.83.86a.5.5 0 0 1-1 0 1.87 1.87 0 0 1 3.42-1.04c.36.55.37 1.27-.04 1.98q-.34.53-.79.86l-.42.3-.06.05-.34.24q-.49.34-.67.75h2.1a.5.5 0 1 1 0 1h-2.7a.5.5 0 0 1-.5-.5c0-1.04.6-1.62 1.17-2.05l.36-.26.06-.04.38-.28q.36-.28.55-.58c.25-.43.19-.73.07-.92a.9.9 0 0 0-.76-.37M12.8 4.22q.15.54.58.86L9.16 10l4.43 5.17a.5.5 0 1 1-.76.66L8.5 10.77l-4.34 5.06a.5.5 0 0 1-.75-.66L7.84 10 3.41 4.83a.5.5 0 1 1 .75-.66L8.5 9.23z"]],
+    clearfmt: [null,["M6 2c.2 0 .4.13.47.32l3.5 8.95a.5.5 0 0 1-.94.37L8.01 9H4l-1.04 2.68a.5.5 0 1 1-.94-.36l3.5-9A.5.5 0 0 1 6 2m0 1.88L4.4 8H7.6zM11.5 2c.28 0 .5.22.5.5v3.52a2.5 2.5 0 0 1 2.26-1.3q1.33 0 2.15 1 .82.99.82 2.64l-.01.42-.05-.05a2.5 2.5 0 0 0-1.15-.65 3 3 0 0 0-.53-1.62q-.54-.7-1.48-.7-.9 0-1.47.72-.44.56-.54 1.37v1.03q.08.64.37 1.12L11 11.37V2.5c0-.28.22-.5.5-.5M9.44 16.47a1.5 1.5 0 0 1 0-2.13l4.9-4.9a1.5 1.5 0 0 1 2.13 0l2.1 2.1a1.5 1.5 0 0 1-.01 2.12L14.22 18h2.53a.5.5 0 1 1 0 1h-4.1a1.5 1.5 0 0 1-1.12-.44zm5.61-6.32-3.6 3.6 2.8 2.8 3.6-3.6a.5.5 0 0 0 0-.7l-2.1-2.1a.5.5 0 0 0-.7 0m-1.5 7.1-2.8-2.8-.6.6a.5.5 0 0 0 0 .7l2.1 2.1c.19.2.5.2.7 0z"]],
+    fcolor: [null,["M10.46 2.31a.5.5 0 0 0-.92 0l-3 7.5a.5.5 0 1 0 .92.38L8.54 7.5h2.92l1.08 2.69a.5.5 0 1 0 .92-.38zM10 3.85l1.06 2.65H8.94zM4.5 12c-.83 0-1.5.67-1.5 1.5v3c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5v-3c0-.83-.67-1.5-1.5-1.5zM4 13.5c0-.28.22-.5.5-.5h11c.28 0 .5.22.5.5v3a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5z"]],
+    hl: [null,["M3.5 2c.28 0 .5.22.5.5v4c0 .28.22.5.5.5h11a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 1 0v4c0 .65-.42 1.2-1 1.41V9a2 2 0 0 1-2 2v2.07a2 2 0 0 1-1.1 1.8l-6.18 3.08A.5.5 0 0 1 6 17.5V11a2 2 0 0 1-2-2V7.91c-.58-.2-1-.76-1-1.41v-4c0-.28.22-.5.5-.5M5 8v1a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8zm2 3v5.7l5.45-2.73a1 1 0 0 0 .55-.9V11z"]],
+    painter: [null,["M5.5 2a.5.5 0 0 0-.5.5V11c0 1.1.9 2 2 2h1v3a2 2 0 1 0 4 0v-3h1a2 2 0 0 0 2-2V2.5a.5.5 0 0 0-.5-.5zm.5 8h8v1a1 1 0 0 1-1 1h-1.5a.5.5 0 0 0-.5.5V16a1 1 0 1 1-2 0v-3.5a.5.5 0 0 0-.5-.5H7a1 1 0 0 1-1-1zm8-1H6V3h4v1.5a.5.5 0 0 0 1 0V3h1v2.5a.5.5 0 0 0 1 0V3h1z"]],
+    ul: [null,["M17 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2m-3-1a.5.5 0 0 0-.5-.5h-11a.5.5 0 0 0 0 1h11a.5.5 0 0 0 .5-.5m0 5a.5.5 0 0 0-.5-.5h-11a.5.5 0 0 0 0 1h11a.5.5 0 0 0 .5-.5m-.5 4.5a.5.5 0 0 1 0 1h-11a.5.5 0 0 1 0-1zm2.5.5a1 1 0 1 0 2 0 1 1 0 0 0-2 0m1-4a1 1 0 1 1 0-2 1 1 0 0 1 0 2"]],
+    ol: [null,["M17 1.5a.5.5 0 0 0-.38-.49.5.5 0 0 0-.57.27l-.07.12-.25.35c-.22.28-.54.6-.95.8a.5.5 0 0 0 .44.9q.45-.23.78-.53V5.5a.5.5 0 1 0 1 0zm-2.35 6.15a.5.5 0 0 0 .7.7l.05-.04.2-.12c.17-.1.41-.19.71-.19q.35 0 .53.15.16.1.16.35a.5.5 0 0 1-.21.44q-.22.17-.62.35l-.14.08c-.32.15-.7.36-1 .7q-.51.51-.53 1.43c0 .28.22.5.5.5h2.5a.5.5 0 0 0 0-1h-1.91q.06-.16.17-.27a2.4 2.4 0 0 1 .83-.53c.27-.13.59-.29.84-.5.33-.27.57-.65.57-1.2 0-.5-.22-.9-.57-1.15a2 2 0 0 0-1.1-.35h-.01a2.5 2.5 0 0 0-1.66.63zm1.1 7.85c0-.28.22-.5.5-.5.34 0 .53-.1.63-.18q.14-.14.13-.3c-.01-.2-.19-.52-.76-.52-.41 0-.63.1-.72.17l-.1.07.02-.02v.01l-.01.01v.01a.5.5 0 0 1-.89-.47v-.01h.01v-.02l.11-.15q.1-.12.3-.27c.28-.18.7-.33 1.28-.33 1.03 0 1.73.67 1.76 1.48.01.37-.12.74-.4 1.02.28.28.41.65.4 1.02-.03.8-.73 1.48-1.76 1.48-.59 0-1-.15-1.28-.33a1.4 1.4 0 0 1-.4-.42l-.01-.01v-.01a.5.5 0 0 1 .88-.48q.02.03.09.08c.1.07.3.17.72.17.57 0 .75-.33.76-.52q0-.16-.13-.3c-.1-.08-.29-.18-.63-.18a.5.5 0 0 1-.5-.5M3.5 4a.5.5 0 0 0 0 1h8a.5.5 0 0 0 0-1zm0 5a.5.5 0 0 0 0 1h8a.5.5 0 0 0 0-1zm0 5a.5.5 0 1 0 0 1h8a.5.5 0 0 0 0-1z"]],
+    outdent: [null,["M5.5 4a.5.5 0 0 0 0 1h8a.5.5 0 0 0 0-1zm-3 5a.5.5 0 0 0 0 1h11a.5.5 0 0 0 0-1zM7 14.5c0-.28.22-.5.5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m9.45-6.76a.5.5 0 1 0-.7.7L16.8 9.5l-1.06 1.06a.5.5 0 1 0 .7.71l1.42-1.41a.5.5 0 0 0 0-.7z"]],
+    indent: [null,["M5 4.5c0-.28.22-.5.5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5m-3 5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5M7.5 14a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zm10.37-6.26a.5.5 0 0 0-.71 0l-1.41 1.41a.5.5 0 0 0 0 .7l1.41 1.42a.5.5 0 1 0 .7-.7L16.82 9.5l1.06-1.06a.5.5 0 0 0 0-.7"]],
+    alR: [null,["M6 4.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m-4 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5M9.5 14a.5.5 0 0 0 0 1h8a.5.5 0 0 0 0-1z"]],
+    alC: [null,["M4 4.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m-2 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5M6.5 14a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z"]],
+    alL: [null,["M2 4.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5m.5 4.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1z"]],
+    alJ: [null,["M2 4.5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5m0 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5m.5 4.5a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1z"]],
+    lh: [null,["M15 3.7v4.8a.5.5 0 0 0 1 0V3.7l1.15 1.15a.5.5 0 0 0 .7-.7l-2-2a.5.5 0 0 0-.7 0l-2 2a.5.5 0 0 0 .7.7zM2 4.5c0-.28.22-.5.5-.5h6a.5.5 0 0 1 0 1h-6a.5.5 0 0 1-.5-.5m0 5c0-.28.22-.5.5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5m.5 4.5a.5.5 0 0 0 0 1h6a.5.5 0 0 0 0-1zM15 16.3v-4.8a.5.5 0 0 1 1 0v4.8l1.15-1.15a.5.5 0 0 1 .7.7l-2 2a.5.5 0 0 1-.7 0l-2-2a.5.5 0 0 1 .7-.7z"]],
+    first: [null,["M3.35 3.15a.5.5 0 1 0-.7.7L3.79 5 2.65 6.15a.5.5 0 1 0 .7.7l1.5-1.5a.5.5 0 0 0 0-.7zM7.5 4a.5.5 0 0 0 0 1h10a.5.5 0 0 0 0-1zm-5 10a.5.5 0 0 0 0 1h15a.5.5 0 0 0 0-1zM2 9.5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5"]],
+    table: [null,["M17 5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5zm-13 9V13h3v3H5.36A1.5 1.5 0 0 1 4 14.5m8-1.5v3H8v-3zm2.5 3H13v-3h3v1.64A1.5 1.5 0 0 1 14.5 16M12 8v4H8V8zm1 0h3v4h-3zm-1-4v3H8V4zm1 0h1.64A1.5 1.5 0 0 1 16 5.5V7h-3zM7 4v3H4V5.36A1.5 1.5 0 0 1 5.5 4zm0 4v4H4V8z"]],
+    image: [null,["M14 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm3-2a2 2 0 0 0-2 2v8q0 .56.28 1.02l4.67-4.59a1.5 1.5 0 0 1 2.1 0l4.67 4.59Q16 14.56 16 14V6a2 2 0 0 0-2-2zm0 12h8a2 2 0 0 0 1.01-.27l-4.66-4.58a.5.5 0 0 0-.7 0l-4.66 4.58A2 2 0 0 0 6 16"]],
+    sym: [null,["M14.14 7.97c.2.2.51.2.7 0l2.56-2.55a2 2 0 1 0-2.83-2.83l-.07.08-.08-.08a2 2 0 0 0-2.83 2.83zM12.3 4.71a1 1 0 1 1 1.42-1.41l.79.78.5-.5.28-.28a1 1 0 0 1 1.43 0 1 1 0 0 1 0 1.4L14.5 6.92zM2 5.51a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0M5.5 3q-.76.01-1.38.4L7.6 6.89q.4-.6.41-1.38A2.5 2.5 0 0 0 5.5 3M3 5.5a2.5 2.5 0 0 0 3.88 2.08L3.4 4.12q-.4.6-.41 1.38m9.34 7.74A2.5 2.5 0 0 1 16.5 13h-1a.5.5 0 1 0 0 1h2a.5.5 0 0 0 .5-.5v-2a.5.5 0 0 0-1 0v.55a3.5 3.5 0 0 0-5.53.7.5.5 0 0 0 .87.5m-.34 3.7v.55a.5.5 0 0 1-1 0v-2c0-.28.22-.5.5-.5h2a.5.5 0 1 1 0 1h-1a2.5 2.5 0 0 0 4.17-.25.5.5 0 0 1 .86.5 3.5 3.5 0 0 1-5.53.7M5.5 11c.28 0 .5.23.5.5V14h2.5a.5.5 0 1 1 0 1H6v2.5a.5.5 0 0 1-1 0V15H2.5a.5.5 0 1 1 0-1H5v-2.5c0-.27.22-.5.5-.5"]],
+    date: [null,["M7 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m2-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m2-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2m4-5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5zM4 7h12v7.5c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5zm1.5-3h9c.83 0 1.5.67 1.5 1.5V6H4v-.5C4 4.67 4.67 4 5.5 4"]],
+    find: [null,["M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.63.77l-.07-.06zm-.71-.71A5.5 5.5 0 0 0 15 9.5a5.5 5.5 0 1 0-1.98 4.23"]],
+    settings: [null,["M1.91 7.38A8.5 8.5 0 0 1 3.7 4.3a.5.5 0 0 1 .54-.13l1.92.68a1 1 0 0 0 1.32-.76l.36-2a.5.5 0 0 1 .4-.4 9 9 0 0 1 3.55 0q.32.08.38.4l.37 2a1 1 0 0 0 1.32.76l1.92-.68a.5.5 0 0 1 .54.13 8.5 8.5 0 0 1 1.78 3.08q.08.31-.15.54l-1.56 1.32a1 1 0 0 0 0 1.52l1.56 1.32a.5.5 0 0 1 .15.54 8.5 8.5 0 0 1-1.78 3.08.5.5 0 0 1-.54.13l-1.92-.68a1 1 0 0 0-1.32.76l-.37 2a.5.5 0 0 1-.38.4 8.5 8.5 0 0 1-3.56 0 .5.5 0 0 1-.39-.4l-.36-2a1 1 0 0 0-1.32-.76l-1.92.68a.5.5 0 0 1-.54-.13 8.5 8.5 0 0 1-1.78-3.08.5.5 0 0 1 .15-.54l1.56-1.32a1 1 0 0 0 0-1.52L2.06 7.92a.5.5 0 0 1-.15-.54m1.06 0 1.3 1.1a2 2 0 0 1 0 3.04l-1.3 1.1q.45 1.19 1.25 2.16l1.6-.58a2 2 0 0 1 2.63 1.53l.3 1.67a8 8 0 0 0 2.5 0l.3-1.67a2 2 0 0 1 2.64-1.53l1.6.58a8 8 0 0 0 1.24-2.16l-1.3-1.1a2 2 0 0 1 0-3.04l1.3-1.1a8 8 0 0 0-1.25-2.16l-1.6.58a2 2 0 0 1-2.63-1.53l-.3-1.67a8 8 0 0 0-2.5 0l-.3 1.67A2 2 0 0 1 5.81 5.8l-1.6-.58a8 8 0 0 0-1.24 2.16M7.5 10a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0m1 0a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0"]],
+    spell: [null,["M4.94 3c.21 0 .4.14.47.33l1.77 5a.5.5 0 0 1-.94.34l-.26-.73V8H3.73l-.26.68a.5.5 0 1 1-.94-.36l1.94-5A.5.5 0 0 1 4.94 3m-.02 1.94L4.12 7h1.53zm12.49-.41c-.25-.69-.6-1.1-1.06-1.33-.4-.2-.83-.2-1.1-.2h-.03c-.55 0-1 .19-1.33.49-.32.29-.52.65-.64.99A4 4 0 0 0 13 5.77v.05c0 .39 0 1.09.25 1.73.13.33.33.67.66.93q.48.41 1.25.5c.42.05 1.67.02 2.23-1.24a.5.5 0 1 0-.9-.4c-.3.64-.94.68-1.22.65a1.3 1.3 0 0 1-.73-.28 1.3 1.3 0 0 1-.36-.52A4 4 0 0 1 14 5.8V5.8l.02-.28q.04-.31.16-.68.14-.37.38-.6a1 1 0 0 1 .66-.23c.3 0 .5 0 .7.1.15.08.36.25.55.77a.5.5 0 1 0 .94-.34m-5.94 1.3q.31-.4.32-1.07 0-.57-.22-.96a1.4 1.4 0 0 0-.56-.57c-.4-.23-.84-.23-1-.23H8.5a.5.5 0 0 0-.5.5v5c0 .28.22.5.5.5h1.75c.22 0 .66-.03 1.07-.27.45-.26.8-.74.8-1.49q0-.57-.25-.98a2 2 0 0 0-.4-.42m-.95-1.73q.1.06.18.18a1 1 0 0 1 .1.48c0 .4-.16.54-.28.62-.17.1-.38.12-.5.12H9V4h1q.26-.02.52.1M9.36 6.5h.83c.18 0 .43 0 .62.1q.14.07.2.18.1.12.1.46c0 .38-.14.54-.3.62-.18.11-.42.14-.56.14H9V6.5zm4.4 4.32a.5.5 0 1 0-.78-.64l-3.74 4.58-1.89-1.89a.5.5 0 0 0-.7.71l2.27 2.27a.5.5 0 0 0 .74-.03z"]],
+    caret: ["0 0 12 12",["M2.15 4.65c.2-.2.5-.2.7 0L6 7.79l3.15-3.14a.5.5 0 1 1 .7.7l-3.5 3.5a.5.5 0 0 1-.7 0l-3.5-3.5a.5.5 0 0 1 0-.7"]],
+    close: [null,["m4.09 4.22.06-.07a.5.5 0 0 1 .63-.06l.07.06L10 9.29l5.15-5.14a.5.5 0 0 1 .63-.06l.07.06c.18.17.2.44.06.63l-.06.07L10.71 10l5.14 5.15c.18.17.2.44.06.63l-.06.07a.5.5 0 0 1-.63.06l-.07-.06L10 10.71l-5.15 5.14a.5.5 0 0 1-.63.06l-.07-.06a.5.5 0 0 1-.06-.63l.06-.07L9.29 10 4.15 4.85a.5.5 0 0 1-.06-.63l.06-.07z"]],
+    check: [null,["M3.37 10.17a.5.5 0 0 0-.74.66l4 4.5c.19.22.52.23.72.02l10.5-10.5a.5.5 0 0 0-.7-.7L7.02 14.27z"]],
+    dict: [null,["M4 4v12c0 1.1.9 2 2 2h9.5a.5.5 0 0 0 0-1H6a1 1 0 0 1-1-1h10a1 1 0 0 0 1-1V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2m10-1a1 1 0 0 1 1 1v11H5V4a1 1 0 0 1 1-1zm-4 2c.2 0 .38.12.46.3l3 7a.5.5 0 0 1-.92.4l-.73-1.7H8.2l-.73 1.7a.5.5 0 0 1-.92-.4l3-7A.5.5 0 0 1 10 5m-1.38 5h2.76L10 6.77z"]]
   };
-  const ic = (n, sz) => '<svg viewBox="0 0 24 24" width="' + (sz || 16) + '" height="' + (sz || 16) + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[n] + '</svg>';
+  const FLIP = { undo: 1, redo: 1, first: 1 }; // أيقونات تُعكس أفقيًا لتناسب الاتجاه العربي
+  const ico = (n, sz) => { const o = FI[n], s = sz || 18; return '<svg class="rp-i' + (FLIP[n] ? ' rp-flip' : '') + '" viewBox="' + (o[0] || '0 0 20 20') + '" width="' + s + '" height="' + s + '" fill="currentColor" aria-hidden="true" focusable="false">' + o[1].map(d => '<path d="' + d + '"/>').join('') + '</svg>'; };
 
   const SIZES = [8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22, 24, 26, 28, 32, 36, 40, 48];
   const STYLES = [
@@ -84,6 +98,7 @@
 
   /* ---------- النسخ الحيّة ---------- */
   const instances = [];
+  let ribbonCollapsed = false; try { ribbonCollapsed = localStorage.getItem('rteRibbon') === '1'; } catch (e) { /* لا شيء */ }
   let zoomPref = 100; try { zoomPref = Math.max(60, Math.min(200, +localStorage.getItem('rteZoom') || 100)); } catch (e) { /* لا شيء */ }
 
   function mount(ctx) {
@@ -241,9 +256,45 @@
     /* --- حالة المؤشر الحالي --- */
     function curEl() { const s = getSelection(); if (!s.rangeCount) return null; let n = s.anchorNode; if (n && n.nodeType === 3) n = n.parentElement; return n && area.contains(n) ? n : null; }
 
-    /* ================= بناء الواجهة ================= */
+    /* ================= بناء الواجهة: شريط على طراز Office 365 (تبويبات + مجموعات بعناوينها) ================= */
     const wrap = mk('div', 'rp-wrap'); wrap.setAttribute('data-ui', '');
-    const row1 = mk('div', 'rp-row'), row2 = mk('div', 'rp-row');
+    const tabsEl = mk('div', 'rp-tabs'); tabsEl.setAttribute('role', 'tablist'); tabsEl.setAttribute('aria-label', 'تبويبات شريط التحرير');
+    const panelsEl = mk('div', 'rp-panels');
+    const tabs = {}; let activeTab = 'home';
+    const stamp = 'rp' + instances.length;
+    function addTab(key, label) {
+      const t = mk('button', 'rp-tab', '<span>' + label + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.tab = key; t.dataset.label = label; t.id = stamp + '-t-' + key;
+      const p = mk('div', 'rp-panel'); p.setAttribute('role', 'tabpanel'); p.dataset.tab = key; p.setAttribute('aria-labelledby', t.id); p.hidden = true;
+      t.addEventListener('mousedown', e => e.preventDefault());
+      t.addEventListener('click', () => { if (wrap.classList.contains('rp-collapsed')) setCollapsed(false); showTab(key); });
+      t.addEventListener('dblclick', () => setCollapsed(!wrap.classList.contains('rp-collapsed')));
+      t.addEventListener('keydown', e => { // الاتجاه عربي: السهم الأيسر = التبويب التالي
+        const ks = Object.keys(tabs), i = ks.indexOf(key); let n = -1;
+        if (e.key === 'ArrowLeft') n = (i + 1) % ks.length; else if (e.key === 'ArrowRight') n = (i - 1 + ks.length) % ks.length; else if (e.key === 'Home') n = 0; else if (e.key === 'End') n = ks.length - 1;
+        if (n >= 0) { e.preventDefault(); showTab(ks[n]); tabs[ks[n]].t.focus(); }
+      });
+      tabsEl.insertBefore(t, tabsEl.querySelector('.rp-collapse')); panelsEl.appendChild(p); tabs[key] = { t, p }; return p;
+    }
+    function showTab(key) {
+      if (!tabs[key]) return; activeTab = key;
+      Object.keys(tabs).forEach(k => { const on = k === key; tabs[k].t.setAttribute('aria-selected', on ? 'true' : 'false'); tabs[k].t.tabIndex = on ? 0 : -1; tabs[k].t.classList.toggle('on', on); tabs[k].p.hidden = !on; });
+    }
+    const colBtn = btn(ico('caret', 12), 'إخفاء الشريط (انقر مرتين على أي تبويب للتبديل)', () => setCollapsed(!wrap.classList.contains('rp-collapsed')), 'rp-collapse');
+    colBtn.setAttribute('aria-expanded', 'true'); tabsEl.appendChild(colBtn);
+    function setCollapsed(v, fromAll) {
+      wrap.classList.toggle('rp-collapsed', !!v); colBtn.setAttribute('aria-expanded', v ? 'false' : 'true');
+      colBtn.title = v ? 'إظهار الشريط' : 'إخفاء الشريط (انقر مرتين على أي تبويب للتبديل)';
+      if (!fromAll) { ribbonCollapsed = !!v; try { localStorage.setItem('rteRibbon', v ? '1' : '0'); } catch (e) { /* لا شيء */ } instances.forEach(i => { if (i.setCollapsed) i.setCollapsed(!!v, true); }); }
+    }
+
+    /* لبنات الواجهة: مجموعة بعنوان، صفّان متراكبان، زر كبير (أيقونة فوق نص)، زر صغير */
+    const row = (...k) => { const r = mk('span', 'rp-r'); k.forEach(x => x && r.appendChild(x)); return r; };
+    const stack = (...rows) => { const s = mk('span', 'rp-st'); rows.forEach(r => r && s.appendChild(r)); return s; };
+    const grp = (label, ...kids) => { const g1 = mk('span', 'rp-g'), gb = mk('span', 'rp-gb'); g1.setAttribute('role', 'group'); g1.setAttribute('aria-label', label); kids.forEach(k => k && gb.appendChild(k)); g1.append(gb, mk('span', 'rp-gl', label)); return g1; };
+    const lg = (icon, label, title, fn) => btn(ico(icon, 24) + '<span class="rp-ll">' + label + '</span>', title, fn, 'rp-lg');
+    const sm = (icon, title, fn, text) => btn((icon ? ico(icon, 18) : '') + (text ? '<span>' + text + '</span>' : ''), title, fn, text ? 'rp-txt' : '');
+    const split = (a, b) => { const s = mk('span', 'rp-split'); s.append(a, b); return s; };
+    const selw = (sel, icon) => { const w = mk('span', 'rp-selw' + (icon ? ' rp-hasi' : '')); if (icon) w.innerHTML = ico(icon, 16); w.appendChild(sel); return w; };
 
     const selStyle = mk('select', 'rp-sel rp-style'); selStyle.title = 'نمط الفقرة'; selStyle.setAttribute('aria-label', 'نمط الفقرة');
     selStyle.innerHTML = '<option value="" hidden>النمط</option>' + STYLES.map(x => '<option value="' + x[0] + '">' + x[1] + '</option>').join('');
@@ -257,15 +308,16 @@
     selSize.innerHTML = '<option value="" hidden>الحجم</option>' + SIZES.map(x => '<option value="' + x + '">' + x + '</option>').join('');
     selSize.addEventListener('change', () => { if (selSize.value) applySize(+selSize.value); });
 
-    const T = (html, title, c, cls) => btn(html, title, () => cmd(c), cls);
-    const bB = T('<b>ع</b>', 'عريض (Ctrl+B)', 'bold', 'rp-t'), bI = T('<i>م</i>', 'مائل (Ctrl+I)', 'italic', 'rp-t'), bU = T('<u>ت</u>', 'تسطير (Ctrl+U)', 'underline', 'rp-t');
-    const bS = T('<s>ط</s>', 'يتوسطه خط', 'strikeThrough', 'rp-t'), bSub = T('س<sub>٢</sub>', 'نص سفلي', 'subscript', 'rp-t'), bSup = T('س<sup>٢</sup>', 'نص علوي', 'superscript', 'rp-t');
-    const bBig = btn('أ<sup>+</sup>', 'تكبير الخط', () => stepSize(1), 'rp-t'), bSmall = btn('أ<sup>−</sup>', 'تصغير الخط', () => stepSize(-1), 'rp-t');
+    const T = (icon, title, c) => btn(ico(icon, 18), title, () => cmd(c));
+    const bB = T('bold', 'عريض (Ctrl+B)', 'bold'), bI = T('italic', 'مائل (Ctrl+I)', 'italic'), bU = T('underline', 'تسطير (Ctrl+U)', 'underline');
+    const bS = T('strike', 'يتوسطه خط', 'strikeThrough'), bSub = T('sub', 'نص سفلي', 'subscript'), bSup = T('sup', 'نص علوي', 'superscript');
+    const aGlyph = up => '<span class="rp-ag"><b>A</b><svg viewBox="0 0 12 12" width="8" height="8" fill="currentColor" aria-hidden="true"' + (up ? ' style="transform:scaleY(-1)"' : '') + '><path d="' + FI.caret[1][0] + '"/></svg></span>';
+    const bBig = btn(aGlyph(true), 'تكبير الخط', () => stepSize(1), 'rp-ga'), bSmall = btn(aGlyph(false), 'تصغير الخط', () => stepSize(-1), 'rp-ga rp-ga-s');
 
     function colorBtn(kind) {
       const isFore = kind === 'fore', label = isFore ? 'لون الخط' : 'لون التظليل';
-      const main = btn(isFore ? '<span class="rp-aa">أ</span>' : '<span class="rp-aa rp-hl">أ</span>', label + ' — اضغط لتطبيق اللون الحالي', null, 'rp-t rp-col');
-      const arrow = btn(ic('caret', 12), 'اختيار ' + label, null, 'rp-arrow');
+      const main = btn(ico(isFore ? 'fcolor' : 'hl', 18) + '<i class="rp-cbar"></i>', label + ' — اضغط لتطبيق اللون الحالي', null, 'rp-col');
+      const arrow = btn(ico('caret', 10), 'اختيار ' + label, null, 'rp-arrow');
       const setBar = () => main.style.setProperty('--c', isFore ? curColor : curHl);
       const applyC = c => { restore(); doc.execCommand('styleWithCSS', false, true); doc.execCommand(isFore ? 'foreColor' : 'hiliteColor', false, c); finish(); };
       main.addEventListener('click', () => applyC(isFore ? curColor : curHl));
@@ -287,8 +339,8 @@
     }
     const [bCol, bColA] = colorBtn('fore'), [bHl, bHlA] = colorBtn('back');
 
-    const bClear = btn(ic('clear'), 'مسح التنسيق (يزيل الخط واللون والتظليل من التحديد)', clearFormat);
-    const bPaint = btn(ic('paint'), 'نسخ التنسيق: ضع المؤشر على نص منسَّق ثم اضغط هنا ثم حدّد النص المراد تنسيقه', () => {
+    const bClear = sm('clearfmt', 'مسح التنسيق (يزيل الخط واللون والتظليل من التحديد)', clearFormat);
+    const bPaint = lg('painter', 'نسخ<br>التنسيق', 'نسخ التنسيق: ضع المؤشر على نص منسَّق ثم اضغط هنا ثم حدّد النص المراد تنسيقه', () => {
       if (painter) { painter = null; bPaint.classList.remove('on'); return; }
       painter = readFmt(); if (!painter) { toast('ضع المؤشر داخل نص منسَّق أولًا'); return; }
       bPaint.classList.add('on'); toast('حدّد الآن النص الذي تريد تطبيق التنسيق عليه');
@@ -298,21 +350,19 @@
       const f = painter; painter = null; bPaint.classList.remove('on'); keep(); paintFmt(f);
     });
 
-    row1.append(group('النمط والخط', selStyle, selFont, selSize, bBig, bSmall), group('تنسيق الحروف', bB, bI, bU, bS, bSub, bSup), group('الألوان', bCol, bColA, bHl, bHlA), group('أدوات', bClear, bPaint));
-
-    const bAl = [['alR', 'محاذاة لليمين', 'justifyRight'], ['alC', 'توسيط', 'justifyCenter'], ['alL', 'محاذاة لليسار', 'justifyLeft'], ['alJ', 'ضبط (توزيع)', 'justifyFull']].map(x => btn(ic(x[0]), x[1], () => cmd(x[2]), null));
-    const bUl = btn(ic('ul'), 'قائمة نقطية', () => cmd('insertUnorderedList')), bOl = btn(ic('ol'), 'قائمة رقمية', () => cmd('insertOrderedList'));
-    const bOut = btn(ic('outdent'), 'تقليل المسافة البادئة', () => indentBy(-1)), bIn = btn(ic('indent'), 'زيادة المسافة البادئة', () => indentBy(1)), bFirst = btn(ic('first'), 'مسافة أول السطر (تبديل)', firstLine);
+    const bAl = [['alR', 'محاذاة لليمين', 'justifyRight'], ['alC', 'توسيط', 'justifyCenter'], ['alL', 'محاذاة لليسار', 'justifyLeft'], ['alJ', 'ضبط (توزيع)', 'justifyFull']].map(x => sm(x[0], x[1], () => cmd(x[2])));
+    const bUl = sm('ul', 'قائمة نقطية', () => cmd('insertUnorderedList')), bOl = sm('ol', 'قائمة رقمية', () => cmd('insertOrderedList'));
+    const bOut = sm('outdent', 'تقليل المسافة البادئة', () => indentBy(-1)), bIn = sm('indent', 'زيادة المسافة البادئة', () => indentBy(1)), bFirst = sm('first', 'مسافة أول السطر (تبديل)', firstLine);
     const selLh = mk('select', 'rp-sel rp-lh'); selLh.title = 'تباعد الأسطر'; selLh.setAttribute('aria-label', 'تباعد الأسطر');
     selLh.innerHTML = LINES.map(x => '<option value="' + x[0] + '"' + (x[0] === '' ? ' hidden' : '') + '>' + x[1] + '</option>').join('') + '<option value="reset">افتراضي</option>';
     selLh.addEventListener('change', () => { const v = selLh.value; if (v === '') return; setLine(v === 'reset' ? '' : v); });
-    const bUndo = btn(ic('undo'), 'تراجع (Ctrl+Z)', () => cmd('undo')), bRedo = btn(ic('redo'), 'إعادة (Ctrl+Y)', () => cmd('redo'));
-    const bFind = btn(ic('find') + '<span>بحث</span>', 'بحث واستبدال (Ctrl+F)', () => toggleFind(), 'rp-txt');
-    const bSym = btn(ic('sym'), 'إدراج رمز', () => {
+    const bUndo = sm('undo', 'تراجع (Ctrl+Z)', () => cmd('undo')), bRedo = sm('redo', 'إعادة (Ctrl+Y)', () => cmd('redo'));
+    const bFind = sm('find', 'بحث واستبدال (Ctrl+F)', () => toggleFind(), 'بحث');
+    const bSym = lg('sym', 'رمز', 'إدراج رمز', () => {
       const grid = mk('div', 'rp-sym'); SYMBOLS.forEach(ch => { const b = mk('button', 'rp-symb', ch); b.type = 'button'; b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', () => { restore(); doc.execCommand('insertText', false, ch); finish(); }); grid.appendChild(b); });
       Pop.open(bSym, grid);
     });
-    const bDate = btn(ic('cal'), 'إدراج تاريخ اليوم', () => {
+    const bDate = lg('date', 'التاريخ', 'إدراج تاريخ اليوم', () => {
       const box = mk('div', 'rp-menu'), now = new Date();
       const fmt = cal => { try { return new Intl.DateTimeFormat('ar-JO-u-nu-latn' + (cal ? '-ca-' + cal : ''), { day: 'numeric', month: 'long', year: 'numeric' }).format(now); } catch (e) { return ''; } };
       [['التاريخ الميلادي', fmt('gregory')], ['التاريخ الهجري', fmt('islamic-umalqura') + ' هـ'], ['اليوم والتاريخ', (() => { try { return new Intl.DateTimeFormat('ar-JO-u-nu-latn', { weekday: 'long' }).format(now) + '، ' + fmt('gregory'); } catch (e) { return ''; } })()]].forEach(([t, v]) => {
@@ -322,19 +372,25 @@
       Pop.open(bDate, box);
     });
 
-    const insG = group('إدراج'); // يُملأ بأزرار الجدول والصورة والكشيدة من الشريط الأساسي
-    row2.append(group('المحاذاة', ...bAl), group('القوائم والمسافات', bUl, bOl, bOut, bIn, bFirst, selLh), insG, group('رموز وتاريخ', bSym, bDate), group('تحرير', bUndo, bRedo, bFind));
-    wrap.append(row1, row2);
+    /* --- تبويب «الرئيسية» --- */
+    const pHome = addTab('home', 'الرئيسية'), pIns = addTab('insert', 'إدراج');
+    pHome.append(
+      grp('التحرير', stack(row(bUndo, bRedo), row(bFind))),
+      grp('الحافظة', bPaint),
+      grp('الخط', stack(row(selw(selFont), selw(selSize), bBig, bSmall, bClear), row(bB, bI, bU, bS, bSub, bSup, split(bCol, bColA), split(bHl, bHlA)))),
+      grp('الفقرة', stack(row(bUl, bOl, bOut, bIn, bFirst), row(...bAl))),
+      grp('الأنماط', stack(row(selw(selStyle)), row(selw(selLh, 'lh'))))
+    );
 
-    /* نقل أزرار الشريط الأساسي (جدول/صورة/كشيدة) إلى مجموعة الإدراج */
-    ['table', 'image', 'kashida'].forEach(a => { const b = $('[data-act="' + a + '"]', bar); if (b) insG.appendChild(b); });
-    const kl = $('.k-level', bar); if (kl) insG.appendChild(kl);
-    const uk = $('[data-act="unkashida"]', bar); if (uk) insG.appendChild(uk);
-    const tb = $('[data-act="table"]', insG); if (tb) tb.innerHTML = ic('table') + '<span>جدول</span>';
-    const ib = $('[data-act="image"]', insG); if (ib) ib.innerHTML = ic('image') + '<span>صورة</span>';
-    [tb, ib].forEach(b => { if (b) b.classList.add('rp-txt'); });
-    $$('[data-act^="kashida"],[data-act="unkashida"]', insG).forEach(b => b.classList.add('rp-txt'));
-    bar.insertBefore(wrap, bar.firstChild);
+    /* --- تبويب «إدراج»: أزرار الجدول والصورة والكشيدة تأتي من الشريط الأساسي فتُعاد صياغتها هنا --- */
+    const tb = $('[data-act="table"]', bar), ib = $('[data-act="image"]', bar), kb = $('[data-act="kashida"]', bar), ukb = $('[data-act="unkashida"]', bar), kl = $('.k-level', bar);
+    const reskin = (b, cls, html) => { if (!b) return null; b.style.padding = ''; b.className = 'rp-b ' + cls; b.innerHTML = html; return b; };
+    reskin(tb, 'rp-lg', ico('table', 24) + '<span class="rp-ll">جدول</span>'); reskin(ib, 'rp-lg', ico('image', 24) + '<span class="rp-ll">صورة</span>');
+    reskin(kb, 'rp-txt', '<span class="rp-kg">ـــ</span><span>كشيدة</span>'); reskin(ukb, 'rp-txt', '<span class="rp-kg">ـ</span><span>إزالة الكشيدة</span>');
+    if (kl) { kl.classList.add('rp-sel'); kl.setAttribute('aria-label', 'طول الكشيدة'); }
+    pIns.append(grp('جداول', tb), grp('رسوم توضيحية', ib), grp('رموز وتاريخ', bSym, bDate), grp('الكشيدة', stack(row(kb, kl && selw(kl)), row(ukb))));
+    bar.insertBefore(wrap, bar.firstChild); wrap.append(tabsEl, panelsEl);
+    showTab('home'); if (ribbonCollapsed) setCollapsed(true, true);
 
     /* ================= بحث واستبدال ================= */
     const fp = mk('div', 'rp-find'); fp.hidden = true; fp.setAttribute('data-ui', '');
@@ -435,7 +491,8 @@
       if (font) area.style.fontFamily = fontCss(font); if (size) area.style.fontSize = size + 'pt';
     }
     refreshBase(); count();
-    instances.push({ area, refreshBase, setZoom, refresh });
+    if (App.rteSpell) { const pRev = addTab('review', 'مراجعة'); App.rteSpell.mount({ area, rte, panel: pRev, grp, stack, row, lg, sm, ico, Pop, finish, toast }); } // تبويب المراجعة: المدقق الإملائي واللغوي
+    instances.push({ area, refreshBase, setZoom, refresh, setCollapsed, showTab });
   }
 
   function refreshAll() { instances.forEach(i => { try { i.refreshBase(); } catch (e) { /* لا شيء */ } }); }

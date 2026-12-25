@@ -1,4 +1,3 @@
-/* إعدادات Firebase للموقع (معرّفات عامة وليست أسراراً).
- * اتركها فارغة = الموقع مفتوح بلا تسجيل دخول.
- * تُملأ بعد إعداد المشروع من تطبيق المشرف (admin/): projectId و apiKey. */
-window.TCE_CLOUD = { projectId: '', apiKey: '' };
+/* إعدادات Firebase للموقع (معرّفات عامة وليست أسراراً؛ الحماية في قواعد Firestore).
+ * فارغة = الموقع مفتوح بلا تسجيل دخول. */
+window.TCE_CLOUD = { projectId: 'petra-club-d0b6b', apiKey: 'AIzaSyAvOVAYJuBdJiQRZzvO-My04eegmdIQ9AM' };

@@ -288,7 +288,7 @@
       },
       people: {
         head: person(), manager: person(),
-        signSize: 16, stampSize: 22, stampPos: 'right', removeBg: true,
+        signSize: 16, stampSize: 22, stampPos: 'right', removeBg: true, bgLevel: 'auto',
         mode: 'below', modeV2: 1, gapName: 2, gapImg: 2, protect: true
       },
       send: { email: '', whatsapp: '', format: 'pdf', subject: '', message: '', mailApp: 'gmail', useShare: false },

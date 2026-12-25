@@ -484,6 +484,12 @@
           const cx = c.getContext('2d');
           cx.drawImage(im, 0, 0, c.width, c.height);
           if (keyWhite) {
+            /* معالجة احترافية (js/imgclean.js): تقدير الخلفية محليًا، ألفا ناعمة، حذف الغبار، قصّ الهوامش */
+            try {
+              const k2 = Math.min(1, 1600 / Math.max(w0, h0)), full = document.createElement('canvas'); full.width = Math.max(1, Math.round(w0 * k2)); full.height = Math.max(1, Math.round(h0 * k2)); full.getContext('2d').drawImage(im, 0, 0, full.width, full.height);
+              const out = App.imgClean && App.imgClean.fromCanvas(full, { level: (S.people && S.people.bgLevel) || 'auto' });
+              if (out) { resolve(out.toDataURL('image/png')); return; }
+            } catch (e) { /* نعود للطريقة البسيطة */ }
             const id = cx.getImageData(0, 0, c.width, c.height), px = id.data;
             for (let i = 0; i < px.length; i += 4) {
               const mn = Math.min(px[i], px[i + 1], px[i + 2]);

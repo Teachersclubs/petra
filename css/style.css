@@ -976,29 +976,82 @@ dialog#libDlg { width: min(680px, 94vw); }
 .lib-empty { text-align: center; padding: 14px 6px; }
 
 /* ===== صندوق التحرير المتقدّم (على طراز Atlantis): شريط أدوات عربي بصفّين + بحث واستبدال + شريط حالة ===== */
-.rte-bar { display: block; padding: 6px; }
-.rte-bar .rp-wrap { display: flex; flex-direction: column; gap: 5px; width: 100%; }
-.rte-bar .rp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.rte-bar .rp-g { display: inline-flex; align-items: center; gap: 2px; padding-inline-end: 8px; border-inline-end: 1px solid var(--line); }
-.rte-bar .rp-g:last-child { border-inline-end: 0; padding-inline-end: 0; }
-.rte-bar .rp-b { min-width: 28px; height: 28px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1; }
-.rte-bar .rp-b:hover { background: var(--brand-soft); color: var(--brand); }
-.rte-bar .rp-b.on { background: color-mix(in srgb, var(--brand) 20%, var(--surface)); border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); color: var(--brand); }
+/* ===== شريط التحرير على طراز Office 365: تبويبات + مجموعات بعناوينها (أيقونات Fluent) ===== */
+.rte-bar { display: block; padding: 0; background: transparent; border-bottom: 0; }
+.rte-bar .rp-wrap { --o-acc: #185abd; --o-tabbg: #ffffff; --o-bg: #f3f2f1; --o-line: #e1dfdd; --o-ink: #201f1e; --o-mute: #605e5c; --o-hover: #e1dfdd; --o-press: #d2d0ce; --o-on: #cfe3f8; --o-onb: #78b0e8; --o-fld: #ffffff; --o-fb: #c8c6c4; --o-fbh: #8a8886; display: block; width: 100%; color: var(--o-ink); font-size: 12px; }
+:root[data-theme="dark"] .rte-bar .rp-wrap { --o-acc: #6cb2f0; --o-tabbg: #1f1f1f; --o-bg: #292929; --o-line: #3b3a39; --o-ink: #f3f2f1; --o-mute: #c8c6c4; --o-hover: #3b3a39; --o-press: #4a4846; --o-on: #1d3b5c; --o-onb: #3f78b5; --o-fld: #1b1a19; --o-fb: #605e5c; --o-fbh: #a19f9d; }
+/* صف التبويبات */
+.rp-tabs { display: flex; align-items: stretch; padding: 0 6px; background: var(--o-tabbg); border-bottom: 1px solid var(--o-line); border-radius: 8px 8px 0 0; }
+.rte-bar .rp-tab { position: relative; height: 32px; min-width: 0; padding: 0 14px; border: 0; border-radius: 0; background: transparent; color: var(--o-ink); font-size: 13px; font-weight: 400; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; }
+.rte-bar .rp-tab::after { content: attr(data-label); font-weight: 700; height: 0; overflow: hidden; visibility: hidden; } /* يثبّت العرض عند التبديل للخط الغليظ */
+.rte-bar .rp-tab > span { line-height: 1.2; }
+.rte-bar .rp-tab:hover { background: var(--o-hover); }
+.rte-bar .rp-tab.on { color: var(--o-acc); font-weight: 700; background: transparent; }
+.rte-bar .rp-tab.on::before { content: ''; position: absolute; inset-inline: 10px; bottom: 0; height: 2px; border-radius: 2px 2px 0 0; background: var(--o-acc); }
+.rte-bar .rp-tab:focus-visible, .rte-bar .rp-collapse:focus-visible { outline: 2px solid var(--o-acc); outline-offset: -3px; }
+.rte-bar .rp-collapse { margin-inline-start: auto; align-self: center; min-width: 26px; width: 26px; height: 24px; padding: 0; transform: scaleY(-1); }
+.rte-bar .rp-wrap.rp-collapsed .rp-collapse { transform: none; }
+/* لوحة الشريط */
+.rp-panels { background: var(--o-bg); border-bottom: 1px solid var(--o-line); }
+.rp-wrap.rp-collapsed .rp-panels { display: none; }
+.rp-wrap.rp-collapsed .rp-tabs { border-bottom: 0; }
+.rp-panel { display: flex; flex-wrap: wrap; align-items: stretch; padding: 4px 4px 2px; }
+.rp-panel[hidden] { display: none; }
+.rp-g { display: flex; flex-direction: column; align-items: center; padding: 0 6px; border-inline-end: 1px solid var(--o-line); }
+.rp-g:last-child { border-inline-end: 0; }
+.rp-gb { display: flex; align-items: center; justify-content: center; gap: 2px; flex: 1; min-height: 58px; }
+.rp-gl { padding-top: 2px; font-size: 11px; line-height: 14px; color: var(--o-mute); white-space: nowrap; }
+.rp-st { display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.rp-r { display: flex; align-items: center; gap: 1px; }
+/* الأزرار */
+.rte-bar .rp-b { min-width: 26px; height: 26px; padding: 0 4px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--o-ink); font: inherit; font-size: 12px; font-weight: 400; line-height: 1; cursor: pointer; }
+.rte-bar .rp-b:hover { background: var(--o-hover); color: var(--o-ink); }
+.rte-bar .rp-b:active { background: var(--o-press); }
+.rte-bar .rp-b.on, .rte-bar .rp-b[aria-pressed="true"] { background: var(--o-on); border-color: var(--o-onb); color: var(--o-ink); }
+.rte-bar .rp-b.on:hover, .rte-bar .rp-b[aria-pressed="true"]:hover { background: color-mix(in srgb, var(--o-on) 82%, var(--o-onb)); }
+.rte-bar .rp-b:focus-visible, .rte-bar .rp-sel:focus-visible { outline: 2px solid var(--o-acc); outline-offset: 1px; }
 .rte-bar .rp-b svg { flex: none; }
-.rte-bar .rp-b.rp-txt { padding: 0 8px; font-size: 12px; font-weight: 600; }
-.rte-bar .rp-b.rp-t { font-size: 15px; min-width: 28px; }
-.rte-bar .rp-b sub, .rte-bar .rp-b sup { font-size: 10px; line-height: 0; }
-.rte-bar .rp-arrow { min-width: 16px; width: 16px; padding: 0; margin-inline-start: -3px; border-radius: 4px; }
-.rte-bar .rp-col { position: relative; flex-direction: column; gap: 0; }
-.rte-bar .rp-aa { font-size: 15px; font-weight: 800; line-height: 1.05; padding: 0 2px; border-bottom: 3px solid var(--c, #c00000); }
-.rte-bar .rp-aa.rp-hl { background: color-mix(in srgb, var(--c, #ffff00) 55%, transparent); border-bottom-color: var(--c, #ffff00); }
-.rte-bar .rp-sel { height: 28px; min-width: 0; width: auto; padding: 0 6px; font: inherit; font-size: 12.5px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
-.rte-bar .rp-sel.rp-style { width: 92px; }
-.rte-bar .rp-sel.rp-font { width: 150px; }
-.rte-bar .rp-sel.rp-size { width: 70px; }
-.rte-bar .rp-sel.rp-lh { width: 96px; }
-.rte-bar .rp-sel:focus-visible, .rte-bar .rp-b:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-.rte-bar .k-level { height: 28px; }
+.rp-flip { transform: scaleX(-1); }
+.rte-bar .rp-lg { flex-direction: column; justify-content: flex-start; gap: 3px; min-width: 50px; height: 58px; padding: 4px 6px 2px; font-size: 11.5px; line-height: 1.1; }
+.rte-bar .rp-lg .rp-ll { white-space: nowrap; text-align: center; }
+.rte-bar .rp-txt { justify-content: flex-start; padding: 0 7px 0 8px; font-size: 12px; white-space: nowrap; }
+.rte-bar .rp-st > .rp-r > .rp-txt { min-width: 58px; }
+.rp-kg { font-weight: 700; font-size: 15px; line-height: 1; min-width: 14px; text-align: center; }
+/* أ± (تكبير/تصغير الخط) */
+.rte-bar .rp-ga { min-width: 26px; padding: 0 3px; }
+.rp-ag { display: inline-flex; align-items: flex-start; gap: 1px; direction: ltr; font-family: 'Segoe UI', Arial, sans-serif; }
+.rp-ag b { font-size: 16px; line-height: 1; font-weight: 600; }
+.rp-ag svg { margin-top: 1px; }
+.rte-bar .rp-ga-s .rp-ag b { font-size: 12.5px; margin-top: 3px; }
+.rte-bar .rp-ga-s .rp-ag svg { margin-top: 4px; }
+/* زر اللون المنقسم: أيقونة + شريط اللون + سهم */
+.rp-split { display: inline-flex; align-items: center; border-radius: 4px; }
+.rp-split:hover .rp-b { background: var(--o-hover); }
+.rte-bar .rp-split .rp-b:hover { background: var(--o-press); }
+.rte-bar .rp-col { position: relative; min-width: 26px; padding: 0 3px; border-start-end-radius: 0; border-end-end-radius: 0; }
+.rp-cbar { position: absolute; inset-inline: 5px; bottom: 2px; height: 3px; border-radius: 1px; background: var(--c, #c00000); }
+.rte-bar .rp-arrow { min-width: 14px; width: 14px; padding: 0; border-start-start-radius: 0; border-end-start-radius: 0; color: var(--o-mute); }
+/* القوائم المنسدلة بشكل مربّع التحرير والسرد */
+.rp-selw { position: relative; display: inline-flex; align-items: center; }
+.rp-selw::after { content: ''; position: absolute; inset-inline-end: 6px; top: 50%; width: 9px; height: 9px; margin-top: -4px; background: var(--o-mute); pointer-events: none; -webkit-mask: var(--o-caret) center / contain no-repeat; mask: var(--o-caret) center / contain no-repeat; --o-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.15 4.65c.2-.2.5-.2.7 0L6 7.79l3.15-3.14a.5.5 0 1 1 .7.7l-3.5 3.5a.5.5 0 0 1-.7 0l-3.5-3.5a.5.5 0 0 1 0-.7'/%3E%3C/svg%3E"); }
+.rp-hasi > svg { position: absolute; inset-inline-start: 6px; color: var(--o-mute); pointer-events: none; }
+.rte-bar .rp-sel { appearance: none; -webkit-appearance: none; height: 26px; min-width: 0; padding: 0 8px; padding-inline-end: 22px; border: 1px solid var(--o-fb); border-radius: 4px; background: var(--o-fld); color: var(--o-ink); font: inherit; font-size: 12px; font-weight: 400; cursor: pointer; text-overflow: ellipsis; }
+.rte-bar .rp-hasi .rp-sel { padding-inline-start: 26px; }
+.rte-bar .rp-sel:hover { border-color: var(--o-fbh); }
+.rte-bar .rp-sel.rp-style { width: 112px; }
+.rte-bar .rp-sel.rp-font { width: 120px; }
+.rte-bar .rp-sel.rp-size { width: 52px; }
+.rte-bar .rp-sel.rp-lh { width: 112px; }
+.rte-bar .k-level { width: 70px; }
+/* الجوّال: صفّ واحد قابل للتمرير أفقيًا بدل تراكم الأسطر فوق مساحة الكتابة */
+@media (max-width: 600px) {
+  .rp-panel { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+  .rp-g { flex: none; }
+  .rte-bar .rp-wrap { contain: inline-size; min-width: 0; }
+}
+/* أدوات الجدول والصورة السياقية تحت الشريط */
+.rte-bar .tbl-tools { padding: 0 8px; }
+.rte-bar .tbl-tools.on { padding: 4px 8px; border-top: 1px solid var(--line); background: var(--surface-2); flex-wrap: wrap; }
 .rp-pop { position: fixed; z-index: 400; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 36px rgba(0, 0, 0, .28); padding: 8px; max-width: min(94vw, 340px); }
 .rp-pal { display: grid; grid-template-columns: repeat(10, 22px); gap: 3px; margin: 6px 0; }
 .rp-sw { width: 22px; height: 22px; padding: 0; border: 1px solid rgba(0, 0, 0, .25); border-radius: 4px; cursor: pointer; }
@@ -1030,6 +1083,49 @@ dialog#libDlg { width: min(680px, 94vw); }
 .rp-zoom output { min-width: 34px; text-align: center; font-weight: 700; }
 .rte.rte-float .rp-status { flex: none; }
 .rte.rte-float .rp-find { flex: none; }
-.rte.rte-float .rte-bar { flex: none; max-height: 38%; overflow: auto; }
+.rte.rte-float .rte-bar { flex: none; max-height: 48%; overflow: auto; }
 ::highlight(rp-f-0), ::highlight(rp-f-1), ::highlight(rp-f-2), ::highlight(rp-f-3), ::highlight(rp-f-4), ::highlight(rp-f-5), ::highlight(rp-f-6), ::highlight(rp-f-7), ::highlight(rp-f-8) { background-color: #ffe066; color: #000; }
 ::highlight(rp-c-0), ::highlight(rp-c-1), ::highlight(rp-c-2), ::highlight(rp-c-3), ::highlight(rp-c-4), ::highlight(rp-c-5), ::highlight(rp-c-6), ::highlight(rp-c-7), ::highlight(rp-c-8) { background-color: #ff9f1c; color: #000; }
+
+/* ===== المدقق الإملائي واللغوي (تبويب «مراجعة») ===== */
+::highlight(sp-err) { text-decoration: underline wavy #d13438; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+::highlight(sp-rule) { text-decoration: underline wavy #0f6cbd; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+::highlight(sp-punct) { text-decoration: underline dotted #0f6cbd; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.rte-bar .rp-lg { position: relative; }
+.rp-badge { position: absolute; top: 1px; inset-inline-end: 3px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #d13438; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; line-height: 16px; text-align: center; }
+.rp-sp-st { margin-inline-end: 8px; padding: 1px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-2); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.rp-sp-st:hover { background: var(--brand-soft); }
+.rp-sp-st.ok { color: #107c10; } .rp-sp-st.bad { color: #c4314b; } .rp-sp-st.load { opacity: .7; }
+:root[data-theme="dark"] .rp-sp-st.ok { color: #6ccb5f; } :root[data-theme="dark"] .rp-sp-st.bad { color: #ff8a9a; }
+.rp-spell { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.rp-spell[hidden] { display: none; }
+.rp-sphead { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.rp-spcnt { margin-inline-start: auto; font-size: 12px; color: var(--ink-2); font-weight: 700; }
+.rp-spok { padding: 6px 4px; font-size: 13px; color: var(--ink-2); }
+.rp-spc { display: flex; flex-direction: column; gap: 7px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.rp-sph { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.rp-sik { padding: 1px 9px; border-radius: 10px; background: #d13438; color: #fff; font-size: 11px; font-weight: 700; }
+.rp-sik.k-rule, .rp-sik.k-punct, .rp-sik.k-repeat { background: #0f6cbd; }
+.rp-siw { font-size: 16px; }
+.rp-sim { font-size: 12px; color: var(--ink-2); }
+.rp-sis, .rp-sia { display: flex; flex-wrap: wrap; gap: 5px; }
+.rp-chip { padding: 3px 13px; border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line)); border-radius: 14px; background: var(--brand-soft); color: var(--brand); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.rp-chip:hover { background: var(--brand); color: var(--on-brand); }
+.rp-splist { display: flex; flex-wrap: wrap; gap: 4px; max-height: 76px; overflow: auto; }
+.rp-sli { display: inline-flex; align-items: center; gap: 5px; max-width: 150px; padding: 2px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-size: 12px; cursor: pointer; }
+.rp-sli.on { border-color: var(--brand); background: var(--brand-soft); }
+.rp-slw { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rp-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #d13438; }
+.rp-sli.k-rule .rp-dot, .rp-sli.k-punct .rp-dot, .rp-sli.k-repeat .rp-dot { background: #0f6cbd; }
+.rte.rte-float .rp-spell { flex: none; max-height: 42%; overflow: auto; }
+.rp-dictpop { min-width: 250px; }
+.rp-dictbox, .rp-optbox { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.rp-dadd { display: flex; gap: 6px; }
+.rp-dadd input { flex: 1; min-width: 0; height: 28px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); font: inherit; }
+.rp-dlist { display: flex; flex-direction: column; gap: 2px; max-height: 190px; overflow: auto; }
+.rp-drow { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 6px; border-radius: 6px; }
+.rp-drow:hover { background: var(--brand-soft); }
+.rp-opt { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.rp-opt input { width: auto; }
+.rp-mhead { display: block; padding: 2px 10px 4px; color: var(--ink-2); font-size: 11.5px; line-height: 1.5; }
+.rp-msug { font-weight: 700; color: var(--brand); }
