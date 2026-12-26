@@ -995,9 +995,10 @@ dialog#libDlg { width: min(680px, 94vw); }
 .rp-panels { background: var(--o-bg); border-bottom: 1px solid var(--o-line); }
 .rp-wrap.rp-collapsed .rp-panels { display: none; }
 .rp-wrap.rp-collapsed .rp-tabs { border-bottom: 0; }
-.rp-panel { display: flex; flex-wrap: wrap; align-items: stretch; padding: 4px 4px 2px; }
+.rp-panel { display: flex; flex-wrap: nowrap; align-items: stretch; padding: 4px 4px 2px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.rp-panel::-webkit-scrollbar { display: none; }
 .rp-panel[hidden] { display: none; }
-.rp-g { display: flex; flex-direction: column; align-items: center; padding: 0 6px; border-inline-end: 1px solid var(--o-line); }
+.rp-g { flex: none; display: flex; flex-direction: column; align-items: center; padding: 0 6px; border-inline-end: 1px solid var(--o-line); }
 .rp-g:last-child { border-inline-end: 0; }
 .rp-gb { display: flex; align-items: center; justify-content: center; gap: 2px; flex: 1; min-height: 58px; }
 .rp-gl { padding-top: 2px; font-size: 11px; line-height: 14px; color: var(--o-mute); white-space: nowrap; }
@@ -1043,12 +1044,15 @@ dialog#libDlg { width: min(680px, 94vw); }
 .rte-bar .rp-sel.rp-size { width: 52px; }
 .rte-bar .rp-sel.rp-lh { width: 112px; }
 .rte-bar .k-level { width: 70px; }
-/* الجوّال: صفّ واحد قابل للتمرير أفقيًا بدل تراكم الأسطر فوق مساحة الكتابة */
-@media (max-width: 600px) {
-  .rp-panel { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
-  .rp-g { flex: none; }
-  .rte-bar .rp-wrap { contain: inline-size; min-width: 0; }
-}
+/* صفّ أفقي واحد دائمًا؛ احتواء المقاس الأفقي يمنع تمدّد الصندوق بمحتوى الشريط */
+.rte-bar .rp-wrap { contain: inline-size; min-width: 0; }
+.rp-panels { position: relative; }
+.rte-bar .rp-sc { position: absolute; top: 0; bottom: 18px; z-index: 3; min-width: 24px; width: 24px; height: auto; padding: 0; border-radius: 0; color: var(--o-ink); }
+.rte-bar .rp-sc[hidden] { display: none; }
+.rte-bar .rp-sc-s { inset-inline-start: 0; background: linear-gradient(to left, var(--o-bg) 60%, transparent); }
+.rte-bar .rp-sc-e { inset-inline-end: 0; background: linear-gradient(to right, var(--o-bg) 60%, transparent); }
+.rte-bar .rp-sc-s svg { transform: rotate(-90deg); }
+.rte-bar .rp-sc-e svg { transform: rotate(90deg); }
 /* أدوات الجدول والصورة السياقية تحت الشريط */
 .rte-bar .tbl-tools { padding: 0 8px; }
 .rte-bar .tbl-tools.on { padding: 4px 8px; border-top: 1px solid var(--line); background: var(--surface-2); flex-wrap: wrap; }
@@ -1129,3 +1133,7 @@ dialog#libDlg { width: min(680px, 94vw); }
 .rp-opt input { width: auto; }
 .rp-mhead { display: block; padding: 2px 10px 4px; color: var(--ink-2); font-size: 11.5px; line-height: 1.5; }
 .rp-msug { font-weight: 700; color: var(--brand); }
+
+/* الوضع الليلي: نص/خلفية صريحان يتطابقان مع لون الصندوق يُعدَّلان للعرض فقط (لا يتغيّر المحفوظ ولا المطبوع) */
+.rte-area [data-dk="l"] { color: var(--ink) !important; }
+.rte-area [data-dk="d"] { color: #1b2530 !important; }

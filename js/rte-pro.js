@@ -6,6 +6,18 @@
   const App = g.App, doc = document;
   const $ = (s, r) => (r || doc).querySelector(s), $$ = (s, r) => Array.from((r || doc).querySelectorAll(s));
   const toast = m => { if (g.toast) g.toast(m); };
+  /* قراءة أي لون CSS بواسطة canvas (يوحّد الصيغ: أسماء، hex، rgb) ثم حساب سطوعه */
+  const cvx = (() => { try { return document.createElement('canvas').getContext('2d'); } catch (e) { return null; } })();
+  const rgbOf = c => {
+    if (!c || !cvx) return null;
+    try {
+      cvx.fillStyle = '#010203'; cvx.fillStyle = String(c); const v = cvx.fillStyle; if (v === '#010203' && !/^(#010203|rgb\(1,\s*2,\s*3\))$/i.test(String(c).trim())) return null;
+      let m = /^#([0-9a-f]{6})$/i.exec(v); if (m) { const n = parseInt(m[1], 16); return { r: n >> 16, g: (n >> 8) & 255, b: n & 255, a: 1 }; }
+      m = /^rgba?\(([^)]+)\)/.exec(v); if (m) { const q = m[1].split(',').map(parseFloat); return { r: q[0], g: q[1], b: q[2], a: q[3] == null ? 1 : q[3] }; }
+    } catch (e) { /* لا شيء */ }
+    return null;
+  };
+  const lumOf = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
   const S = () => App.getState();
 
   /* أيقونات Fluent System Icons (Microsoft، ترخيص MIT) بمقاس 20 — المسار الخام فقط، بتلوين currentColor */
@@ -265,6 +277,10 @@
     function addTab(key, label) {
       const t = mk('button', 'rp-tab', '<span>' + label + '</span>'); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.tab = key; t.dataset.label = label; t.id = stamp + '-t-' + key;
       const p = mk('div', 'rp-panel'); p.setAttribute('role', 'tabpanel'); p.dataset.tab = key; p.setAttribute('aria-labelledby', t.id); p.hidden = true;
+      p.addEventListener('scroll', () => scState(), { passive: true });
+      p.addEventListener('wheel', e => { // عجلة الفأرة العمودية تحرّك الشريط أفقيًا كما في Office
+        if (e.deltaX || p.scrollWidth <= p.clientWidth + 2) return; e.preventDefault(); p.scrollLeft -= e.deltaY;
+      }, { passive: false });
       t.addEventListener('mousedown', e => e.preventDefault());
       t.addEventListener('click', () => { if (wrap.classList.contains('rp-collapsed')) setCollapsed(false); showTab(key); });
       t.addEventListener('dblclick', () => setCollapsed(!wrap.classList.contains('rp-collapsed')));
@@ -278,9 +294,20 @@
     function showTab(key) {
       if (!tabs[key]) return; activeTab = key;
       Object.keys(tabs).forEach(k => { const on = k === key; tabs[k].t.setAttribute('aria-selected', on ? 'true' : 'false'); tabs[k].t.tabIndex = on ? 0 : -1; tabs[k].t.classList.toggle('on', on); tabs[k].p.hidden = !on; });
+      scState();
     }
     const colBtn = btn(ico('caret', 12), 'إخفاء الشريط (انقر مرتين على أي تبويب للتبديل)', () => setCollapsed(!wrap.classList.contains('rp-collapsed')), 'rp-collapse');
     colBtn.setAttribute('aria-expanded', 'true'); tabsEl.appendChild(colBtn);
+    /* الشريط صفّ أفقي واحد دائمًا (كما في Office 365)؛ إن ضاق العرض ظهر سهما تمرير على الطرفين وتعمل عجلة الفأرة واللمس */
+    const scS = btn(ico('caret', 12), 'تمرير الشريط نحو البداية', () => nudge(1), 'rp-sc rp-sc-s'), scE = btn(ico('caret', 12), 'تمرير الشريط نحو النهاية', () => nudge(-1), 'rp-sc rp-sc-e');
+    scS.hidden = scE.hidden = true; panelsEl.append(scS, scE);
+    function nudge(d) { const q = tabs[activeTab] && tabs[activeTab].p; if (q) q.scrollBy({ left: d * Math.max(140, q.clientWidth * 0.6), behavior: 'smooth' }); }
+    function scState() {
+      const q = tabs[activeTab] && tabs[activeTab].p; if (!q) return;
+      const max = q.scrollWidth - q.clientWidth, pos = Math.abs(q.scrollLeft);
+      scS.hidden = !(max > 2 && pos > 2); scE.hidden = !(max > 2 && pos < max - 2);
+    }
+    if (g.ResizeObserver) new ResizeObserver(() => scState()).observe(panelsEl);
     function setCollapsed(v, fromAll) {
       wrap.classList.toggle('rp-collapsed', !!v); colBtn.setAttribute('aria-expanded', v ? 'false' : 'true');
       colBtn.title = v ? 'إظهار الشريط' : 'إخفاء الشريط (انقر مرتين على أي تبويب للتبديل)';
@@ -320,11 +347,25 @@
       const arrow = btn(ico('caret', 10), 'اختيار ' + label, null, 'rp-arrow');
       const setBar = () => main.style.setProperty('--c', isFore ? curColor : curHl);
       const applyC = c => { restore(); doc.execCommand('styleWithCSS', false, true); doc.execCommand(isFore ? 'foreColor' : 'hiliteColor', false, c); finish(); };
+      /* «تلقائي»/«بدون تظليل»: نزيل اللون الصريح من التحديد ليتبع لون الصندوق (نهارًا أو ليلًا) بدل تثبيت الأسود/الأبيض داخل النص */
+      const autoC = () => {
+        restore();
+        const s2 = getSelection(); if (!s2.rangeCount || s2.isCollapsed) { toast('حدّد النص أولًا ثم اختر «' + (isFore ? 'تلقائي' : 'بدون تظليل') + '»'); return; }
+        doc.execCommand('styleWithCSS', false, true); doc.execCommand(isFore ? 'foreColor' : 'hiliteColor', false, '#010203');
+        const MARK = /^rgb\(1,\s*2,\s*3\)$/;
+        area.querySelectorAll('[style],font[color]').forEach(e => {
+          if (isFore) { if (MARK.test(e.style.color)) e.style.removeProperty('color'); if (e.tagName === 'FONT' && /^#010203$/i.test(e.getAttribute('color') || '')) e.removeAttribute('color'); }
+          else if (MARK.test(e.style.backgroundColor)) e.style.removeProperty('background-color');
+          if (e.getAttribute('style') === '') e.removeAttribute('style');
+          if ((e.tagName === 'SPAN' || e.tagName === 'FONT') && !e.attributes.length) { while (e.firstChild) e.parentNode.insertBefore(e.firstChild, e); e.remove(); }
+        });
+        finish();
+      };
       main.addEventListener('click', () => applyC(isFore ? curColor : curHl));
       arrow.addEventListener('click', () => {
         const box = mk('div', 'rp-palbox');
-        const auto = mk('button', 'rp-auto', isFore ? 'تلقائي (أسود)' : 'بدون تظليل'); auto.type = 'button';
-        auto.addEventListener('mousedown', e => e.preventDefault()); auto.addEventListener('click', () => { Pop.close(); applyC(isFore ? '#000000' : 'transparent'); });
+        const auto = mk('button', 'rp-auto', isFore ? 'تلقائي (يتبع الصندوق)' : 'بدون تظليل'); auto.type = 'button';
+        auto.addEventListener('mousedown', e => e.preventDefault()); auto.addEventListener('click', () => { Pop.close(); autoC(); });
         box.appendChild(auto);
         const grid = mk('div', 'rp-pal');
         PALETTE.forEach(rw => rw.forEach(c => { const sw = mk('button', 'rp-sw'); sw.type = 'button'; sw.style.background = c; sw.title = c; sw.setAttribute('aria-label', c); sw.addEventListener('mousedown', e => e.preventDefault()); sw.addEventListener('click', () => { if (isFore) curColor = c; else curHl = c; setBar(); Pop.close(); applyC(c); }); grid.appendChild(sw); }));
@@ -491,10 +532,28 @@
       if (font) area.style.fontFamily = fontCss(font); if (size) area.style.fontSize = size + 'pt';
     }
     refreshBase(); count();
+    /* الوضع الليلي: النص الأسود الصريح (من «تلقائي» القديمة أو اللصق) أو الخلفية البيضاء الملصوقة تُعدَّل في العرض فقط (data-dk) كي لا يتطابق النص مع الخلفية.
+       المحتوى المحفوظ والمعاينة والطباعة وPDF/Word لا تتغيّر، والوسم يُحذف عند التنقية. */
+    const fixDark = () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      area.querySelectorAll('[data-dk]').forEach(e => { if (!dark) e.removeAttribute('data-dk'); });
+      if (!dark) return;
+      area.querySelectorAll('[style],font[color]').forEach(e => {
+        const st = e.style, c = rgbOf(st.color || e.getAttribute('color')), bg = rgbOf(st.backgroundColor); let v = '';
+        if (bg && bg.a > 0.3 && lumOf(bg) > 0.5) v = (c && lumOf(c) < 0.3) ? '' : 'd';   // خلفية فاتحة ← نص داكن
+        else if (c && lumOf(c) < 0.06) v = 'l';                                            // نص داكن جدًا على الصندوق الليلي ← نص فاتح
+        if (v) { if (e.getAttribute('data-dk') !== v) e.setAttribute('data-dk', v); } else if (e.hasAttribute('data-dk')) e.removeAttribute('data-dk');
+      });
+    };
+    let dkRaf = 0; const dkSoon = () => { if (!dkRaf) dkRaf = requestAnimationFrame(() => { dkRaf = 0; fixDark(); }); };
+    new MutationObserver(dkSoon).observe(area, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'color'] });
+    fixDark();
     if (App.rteSpell) { const pRev = addTab('review', 'مراجعة'); App.rteSpell.mount({ area, rte, panel: pRev, grp, stack, row, lg, sm, ico, Pop, finish, toast }); } // تبويب المراجعة: المدقق الإملائي واللغوي
-    instances.push({ area, refreshBase, setZoom, refresh, setCollapsed, showTab });
+    instances.push({ area, refreshBase, setZoom, refresh, setCollapsed, showTab, fixDark });
   }
 
   function refreshAll() { instances.forEach(i => { try { i.refreshBase(); } catch (e) { /* لا شيء */ } }); }
+  /* تبديل السمة (نهاري/ليلي) يعيد ضبط ألوان كل الصناديق */
+  new MutationObserver(() => instances.forEach(i => i.fixDark && i.fixDark())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   g.App.rtePro = { mount, refreshAll };
 })(window);
