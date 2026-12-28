@@ -1137,3 +1137,36 @@ dialog#libDlg { width: min(680px, 94vw); }
 /* الوضع الليلي: نص/خلفية صريحان يتطابقان مع لون الصندوق يُعدَّلان للعرض فقط (لا يتغيّر المحفوظ ولا المطبوع) */
 .rte-area [data-dk="l"] { color: var(--ink) !important; }
 .rte-area [data-dk="d"] { color: #1b2530 !important; }
+
+/* ===== مستطيل التاريخ والساعة في الترويسة (بنمط التبويبات: حواف دائرية + شريط علوي ملوّن + أيقونات داخل مربعات صغيرة) ===== */
+.brand-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 4px; }
+.brand-line > p.slogan { margin: 0; }
+.hdr-clock { position: relative; display: inline-flex; align-items: stretch; flex: none; max-width: 100%; box-sizing: border-box; overflow: hidden; line-height: 1; white-space: nowrap; font-weight: 800; color: var(--ink);
+  background: var(--tab-off-bg); border: 1px solid var(--tab-off-line); border-radius: 12px; box-shadow: 0 1px 7px rgba(15, 30, 45, .10); }
+.hdr-clock::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, #c9a227, var(--brand) 55%, #c9a227); pointer-events: none; }
+.hdr-clock .hc-seg { --tc: var(--brand); display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px 4px; }
+.hdr-clock .hc-time { --tc: #b45309; }
+:root[data-theme="dark"] .hdr-clock .hc-time { --tc: #fbbf24; }
+.hdr-clock .hc-sep { width: 1px; margin: 8px 0 5px; background: var(--tab-off-line); flex: none; }
+.hdr-clock .hc-ico { width: 14px; height: 14px; padding: 3px; box-sizing: content-box; border-radius: 7px; flex: none; color: color-mix(in srgb, var(--tc) 78%, #000); background: color-mix(in srgb, var(--tc) 18%, #fff); }
+:root[data-theme="dark"] .hdr-clock .hc-ico { color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, #10151c); }
+.hdr-clock .hc-txt { display: inline-flex; align-items: baseline; gap: 6px; }
+.hdr-clock .hc-day { font-size: 13px; font-weight: 800; color: color-mix(in srgb, var(--tc) 82%, #000); }
+:root[data-theme="dark"] .hdr-clock .hc-day { color: var(--tc); }
+.hdr-clock .hc-dt { font-size: 13px; font-weight: 700; color: var(--ink); }
+.hdr-clock .hc-tm { display: inline-flex; align-items: baseline; gap: 5px; font-size: 14px; font-weight: 800; letter-spacing: .2px; font-variant-numeric: tabular-nums; color: var(--ink); }
+.hdr-clock .hc-num { display: inline-flex; align-items: baseline; unicode-bidi: isolate; }
+.hdr-clock .hc-ss { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.hdr-clock .hc-ap { font-size: 12px; font-weight: 800; color: color-mix(in srgb, var(--tc) 82%, #000); }
+:root[data-theme="dark"] .hdr-clock .hc-ap { color: var(--tc); }
+@media (max-width: 760px) {
+  .brand-line { gap: 5px 8px; }
+  .hdr-clock { border-radius: 11px; }
+  .hdr-clock .hc-seg { gap: 5px; padding: 7px 8px 4px; }
+  .hdr-clock .hc-ico { width: 13px; height: 13px; padding: 2.5px; border-radius: 6px; }
+  .hdr-clock .hc-day, .hdr-clock .hc-dt { font-size: 11.5px; }
+  .hdr-clock .hc-tm { font-size: 12.5px; }
+  .hdr-clock .hc-ss { font-size: 10px; }
+  .hdr-clock .hc-ap { font-size: 11px; }
+}
+@media (max-width: 400px) { .hdr-clock .hc-txt { gap: 4px; } .hdr-clock .hc-seg { gap: 4px; padding-inline: 5px; } .hdr-clock .hc-ico { width: 11px; height: 11px; padding: 2.5px; border-radius: 5px; } .hdr-clock .hc-day, .hdr-clock .hc-dt { font-size: 10.5px; } .hdr-clock .hc-tm { font-size: 11.5px; gap: 3px; } .hdr-clock .hc-ss { font-size: 9.5px; } .hdr-clock .hc-ap { font-size: 10.5px; } }
