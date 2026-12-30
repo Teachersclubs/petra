@@ -1417,6 +1417,7 @@
   }
   function setSection(sec) {
     $$('.side-tab').forEach(b => b.classList.toggle('active', b.dataset.sec === sec));
+    const sa = $('.side-tab.active'); if (sa && sa.scrollIntoView) { try { sa.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) { /* لا شيء */ } }
     $$('.panel').forEach(p => { p.hidden = p.id !== 'sec-' + sec; p.classList.toggle('active', !p.hidden); });
   }
   /* ---------- التصدير ---------- */
